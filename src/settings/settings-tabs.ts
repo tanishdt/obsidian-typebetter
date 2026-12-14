@@ -59,7 +59,7 @@ export function renderSettingsTabBar(
 ): void {
 	const bar = containerEl.createDiv({
 		cls: 'inkwell-settings-tabs',
-		attr: { role: 'tablist', 'aria-label': 'Sections des réglages d’Inkwell' },
+		attr: { role: 'tablist', 'aria-label': 'Sections des réglages d’TypeBetter' },
 	});
 	const tabs = SETTINGS_TABS.filter((t) => visible.includes(t.id));
 	tabs.forEach((tab, index) => {

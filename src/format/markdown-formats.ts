@@ -5,7 +5,7 @@
  *   Markdown delimiters (**, *, ~~) -> <u> -> <span data-inkwell="1"> -> inner text
  */
 
-import { parseLine, hasDecoration } from './color-spans';
+import { parseLine, hasDecoration, findStyledSegmentAtCaret } from './color-spans';
 
 export type FormatType = 'bold' | 'italic' | 'strikethrough' | 'underline';
 export type FormatState = 'none' | 'all' | 'mixed';
@@ -489,8 +489,15 @@ export function analyzeSelectionFormatting(
 	from: number,
 	to: number,
 ): FormattingStateMap {
-	const min = Math.min(from, to);
-	const max = Math.max(from, to);
+	let min = Math.min(from, to);
+	let max = Math.max(from, to);
+	if (min === max) {
+		const span = findStyledSegmentAtCaret(parseLine(line), min);
+		if (span) {
+			min = span.innerStart;
+			max = span.innerStart + span.text.length;
+		}
+	}
 
 	const boldRanges = findBoldRanges(line);
 	const italicRanges = findItalicRanges(line);

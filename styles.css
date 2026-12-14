@@ -4770,3 +4770,56 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 	flex-basis: 100%;
 	margin: 8px 0 0;
 }
+
+/* TypeBetter surfaces share formatting controls but have independent visibility. */
+.typebetter-toolbar-brand {
+	color: var(--text-accent);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	padding-inline: 6px;
+	white-space: nowrap;
+}
+
+.typebetter-selection-toolbar {
+	flex-wrap: wrap;
+	background-color: var(--background-primary-alt, var(--background-primary));
+	border-color: var(--interactive-accent);
+	padding: 5px 7px;
+}
+
+.typebetter-note-toolbar {
+	position: relative;
+	z-index: 2;
+	flex: 0 0 auto;
+	flex-wrap: wrap;
+	gap: 4px;
+	width: 100%;
+	padding: 6px 10px;
+	box-sizing: border-box;
+	border: 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	background-color: var(--background-secondary);
+	box-shadow: none;
+	backdrop-filter: none;
+}
+
+.typebetter-note-toolbar .inkwell-toolbar-btn {
+	width: 30px;
+	height: 30px;
+}
+
+.typebetter-note-toolbar .inkwell-toolbar-group {
+	flex-shrink: 0;
+	padding-inline: 2px;
+}
+
+.typebetter-selection-toolbar .inkwell-toolbar-group {
+	flex-shrink: 0;
+}
+
+.is-mobile .typebetter-note-toolbar .inkwell-toolbar-btn,
+.is-mobile .typebetter-selection-toolbar .inkwell-toolbar-btn {
+	width: 34px;
+	height: 34px;
+}

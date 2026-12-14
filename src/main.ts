@@ -1,3 +1,4 @@
+import { NoteToolbarManager } from './ui/note-toolbar';
 import { Plugin } from 'obsidian';
 import { registerCommands } from './commands';
 import {
@@ -37,6 +38,7 @@ export default class InkwellPlugin extends Plugin {
 	settings!: InkwellSettings;
 	tracker!: EmbedSelectionTracker;
 	toolbarManager!: FloatingToolbarManager;
+	noteToolbarManager!: NoteToolbarManager;
 	editPopover!: EditStyledTextPopover;
 	tagNavigation!: TagNavigationManager;
 	calloutResizer!: CalloutColumnResizer;
@@ -97,6 +99,7 @@ export default class InkwellPlugin extends Plugin {
 		registerCommands(this, this.tracker);
 
 		this.toolbarManager = new FloatingToolbarManager(this, this.tracker);
+		this.noteToolbarManager = new NoteToolbarManager(this, this.tracker);
 		this.registerEditorExtension(createSlashMenuExtension(this));
 
 		// Register comparative prototype extensions ('notion', 'widget', 'callout')
@@ -118,6 +121,7 @@ export default class InkwellPlugin extends Plugin {
 		document.body.classList.remove('inkwell-page-full-width');
 		this.editPopover?.close(false);
 		this.toolbarManager?.destroy();
+		this.noteToolbarManager?.destroy();
 	}
 
 	updateColumnPrototypeBodyClass(): void {
@@ -148,6 +152,7 @@ export default class InkwellPlugin extends Plugin {
 
 	onToolbarSettingChanged(): void {
 		this.toolbarManager?.onSettingChanged();
+		this.noteToolbarManager?.refresh();
 	}
 
 	onTagNavigationSettingChanged(): void {

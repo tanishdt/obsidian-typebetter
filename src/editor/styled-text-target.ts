@@ -81,7 +81,7 @@ export function analyzeStyledSpanTarget(
 	if (overlappingSpans.length === 0) {
 		return {
 			success: false,
-			reason: 'Aucun passage coloré Inkwell sous le curseur ou dans la sélection.',
+			reason: 'Aucun passage coloré TypeBetter sous le curseur ou dans la sélection.',
 		};
 	}
 
@@ -121,7 +121,7 @@ export function analyzeStyledSpanTarget(
 	if (!parsedAttrs.isInkwell) {
 		return {
 			success: false,
-			reason: 'Le span détecté n’est pas géré par Inkwell (absence de data-inkwell).',
+			reason: 'Le span détecté n’est pas géré par TypeBetter (absence de data-inkwell).',
 		};
 	}
 
@@ -149,7 +149,7 @@ export function analyzeStyledSpanTarget(
 	if (!parsedAttrs.color) {
 		return {
 			success: false,
-			reason: 'Le passage Inkwell ne possède aucune couleur de texte définie.',
+			reason: 'Le passage TypeBetter ne possède aucune couleur de texte définie.',
 		};
 	}
 

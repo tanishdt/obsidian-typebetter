@@ -10,10 +10,10 @@ export type GuardRefusal =
 	| 'partial-bold';
 
 export const REFUSAL_MESSAGES: Record<GuardRefusal, string> = {
-	tag: 'Inkwell : modification de balise.',
-	newline: 'Inkwell : retour à la ligne.',
-	'special-char': 'Inkwell : caractère spécial.',
-	'partial-bold': 'Inkwell : formatage gras partiel.',
+	tag: 'TypeBetter : modification de balise.',
+	newline: 'TypeBetter : retour à la ligne.',
+	'special-char': 'TypeBetter : caractère spécial.',
+	'partial-bold': 'TypeBetter : formatage gras partiel.',
 };
 
 export type ChangeDecision =

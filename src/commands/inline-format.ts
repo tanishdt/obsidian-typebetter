@@ -52,7 +52,7 @@ export function toggleSelectionFormat(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette balise n’est pas gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette balise n’est pas gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		}
 		return false;

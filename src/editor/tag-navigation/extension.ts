@@ -370,7 +370,9 @@ export function executeInlineFormatOnView(
 			line.from + res.result.from,
 			line.from + res.result.to,
 		),
-		userEvent: 'input',
+		// This transaction contains complete, already-validated formatting markup.
+		// The typing guard only applies to raw user edits.
+		userEvent: 'typebetter.format',
 	});
 	view.dispatch(tr);
 	return true;

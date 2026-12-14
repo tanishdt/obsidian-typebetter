@@ -297,7 +297,7 @@ export class VisualSyncedBlockController {
 			body = parsed.body;
 			this.lastSavedBody = body;
 		} catch (e) {
-			console.error('[Inkwell] Failed to read source file:', e);
+			console.error('[TypeBetter] Failed to read source file:', e);
 		} finally {
 			this.plugin.syncedBlockManager.endResolution(sourceFile.path);
 		}
@@ -715,7 +715,7 @@ export class VisualSyncedBlockController {
 				const raw = await this.plugin.app.vault.read(sourceFile);
 				body = extractSourceContent(raw).body;
 			} catch (e) {
-				console.error('[Inkwell] Failed to read source for dissociation:', e);
+				console.error('[TypeBetter] Failed to read source for dissociation:', e);
 			}
 		}
 

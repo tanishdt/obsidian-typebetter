@@ -73,23 +73,31 @@ export class FloatingToolbarManager {
 	private formatButtons: Partial<Record<FormatType, HTMLButtonElement>> = {};
 	private focusedButtonIndex = 0;
 	private isDestroyed = false;
-
-	constructor(plugin: InkwellPlugin, tracker: EmbedSelectionTracker) {
+	private pinnedEvents: AbortController | null = null;
+	
+	constructor(plugin: InkwellPlugin, tracker: EmbedSelectionTracker, private noteView?: MarkdownView) {
 		this.plugin = plugin;
 		this.tracker = tracker;
 		this.buildToolbarDOM();
-		this.registerListeners();
+		if (this.noteView) this.registerPinnedListeners();
+		else this.registerListeners();
 	}
 
 	private buildToolbarDOM(): void {
 		// Main window document, not whichever window is active while the plugin loads
 		// (e.g. a popout during an in-session update). It is moved on demand to the
 		// editor's window in update().
-		const doc = this.plugin.app.workspace.containerEl.doc;
+		const doc = this.noteView?.contentEl.ownerDocument ?? this.plugin.app.workspace.containerEl.doc;
 		this.toolbarEl = doc.createElement('div');
-		this.toolbarEl.className = 'inkwell-floating-toolbar is-hidden';
+		this.toolbarEl.className = this.noteView
+			? 'inkwell-floating-toolbar typebetter-note-toolbar'
+			: 'inkwell-floating-toolbar typebetter-selection-toolbar is-hidden';
 		this.toolbarEl.setAttribute('role', 'toolbar');
-		this.toolbarEl.setAttribute('aria-label', 'Barre d’outils Inkwell');
+		this.toolbarEl.setAttribute('aria-label', this.noteView ? 'TypeBetter note formatting' : 'TypeBetter selection formatting');
+		const brand = doc.createElement('span');
+		brand.className = 'typebetter-toolbar-brand';
+		brand.textContent = 'TypeBetter';
+		this.toolbarEl.appendChild(brand);
 
 		// Decorative material layers (visible only with the "glass-figma" style).
 		// Order matters: Fill + Shadow below, Glass Effect above; both ignore pointer events.
@@ -110,28 +118,28 @@ export class FloatingToolbarManager {
 		});
 
 		// Group 1: Text formatting (Bold, Italic, Underline, Strikethrough)
-		const grpFormat = this.createGroup('Mise en forme');
+		const grpFormat = this.createGroup('Text formatting');
 		const btnBold = this.createButton(
 			'lucide-bold',
-			'Gras',
+			'Bold',
 			() => this.executeToggleFormat('bold'),
 			grpFormat,
 		);
 		const btnItalic = this.createButton(
 			'lucide-italic',
-			'Italique',
+			'Italic',
 			() => this.executeToggleFormat('italic'),
 			grpFormat,
 		);
 		const btnUnderline = this.createButton(
 			'lucide-underline',
-			'Souligné',
+			'Underline',
 			() => this.executeToggleFormat('underline'),
 			grpFormat,
 		);
 		const btnStrikethrough = this.createButton(
 			'lucide-strikethrough',
-			'Barré',
+			'Strikethrough',
 			() => this.executeToggleFormat('strikethrough'),
 			grpFormat,
 		);
@@ -148,25 +156,25 @@ export class FloatingToolbarManager {
 		const grpStyles = this.createGroup('Styles');
 		const btnColor = this.createButton(
 			'lucide-palette',
-			'Couleur du texte',
+			'Text color',
 			() => this.togglePopover('color'),
 			grpStyles,
 		);
 		const btnHighlight = this.createButton(
 			'lucide-highlighter',
-			'Surlignage',
+			'Highlight',
 			() => this.togglePopover('highlight'),
 			grpStyles,
 		);
 		const btnSize = this.createButton(
 			'lucide-type',
-			'Taille / titres',
+			'Size and headings',
 			() => this.togglePopover('size'),
 			grpStyles,
 		);
 		const btnFontFamily = this.createButton(
 			'lucide-case-sensitive',
-			'Police',
+			'Font family',
 			() => this.togglePopover('font'),
 			grpStyles,
 		);
@@ -174,10 +182,10 @@ export class FloatingToolbarManager {
 		this.addSeparator();
 
 		// Group 3: Contextual edit
-		const grpEdit = this.createGroup('Édition');
+		const grpEdit = this.createGroup('Edit text');
 		const btnEditText = this.createButton(
 			'lucide-pencil',
-			'Modifier le passage entier',
+			'Edit styled text',
 			() => {
 				if (this.currentEditor) {
 					this.plugin.editPopover.open(this.currentEditor, btnEditText);
@@ -189,16 +197,16 @@ export class FloatingToolbarManager {
 		this.addSeparator();
 
 		// Group 4: Cleanup
-		const grpCleanup = this.createGroup('Nettoyage');
+		const grpCleanup = this.createGroup('Clear formatting');
 		const btnCleanupMenu = this.createButton(
 			'lucide-eraser',
-			'Retirer un style (couleur, surlignage)',
+			'Remove color or highlight',
 			() => this.togglePopover('cleanup'),
 			grpCleanup,
 		);
 		const btnClearAll = this.createButton(
 			'lucide-remove-formatting',
-			'Retirer tous les styles Inkwell',
+			'Clear TypeBetter formatting',
 			() => this.executeClearAll(),
 			grpCleanup,
 		);
@@ -219,11 +227,12 @@ export class FloatingToolbarManager {
 
 		this.updateRovingTabIndex(0);
 		this.applyThemeClasses();
-		doc.body.appendChild(this.toolbarEl);
+		if (this.noteView) this.mountRibbon();
+		else doc.body.appendChild(this.toolbarEl);
 	}
 
 	private createGroup(label: string): HTMLElement {
-		const grp = activeWindow.document.createElement('div');
+		const grp = (this.toolbarEl?.ownerDocument ?? activeWindow.document).createElement('div');
 		grp.className = 'inkwell-toolbar-group';
 		grp.setAttribute('role', 'group');
 		grp.setAttribute('aria-label', label);
@@ -237,7 +246,7 @@ export class FloatingToolbarManager {
 		onClick: () => void,
 		container?: HTMLElement,
 	): HTMLButtonElement {
-		const btn = activeWindow.document.createElement('button');
+		const btn = (this.toolbarEl?.ownerDocument ?? activeWindow.document).createElement('button');
 		btn.className = 'inkwell-toolbar-btn';
 		btn.setAttribute('type', 'button');
 		btn.setAttribute('aria-label', title);
@@ -248,6 +257,7 @@ export class FloatingToolbarManager {
 
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
+			if (this.noteView) this.update();
 			if (!btn.disabled) {
 				onClick();
 			}
@@ -258,7 +268,7 @@ export class FloatingToolbarManager {
 	}
 
 	private addSeparator(): void {
-		const sep = activeWindow.document.createElement('div');
+		const sep = (this.toolbarEl?.ownerDocument ?? activeWindow.document).createElement('div');
 		sep.className = 'inkwell-toolbar-separator';
 		sep.setAttribute('role', 'separator');
 		this.toolbarEl?.appendChild(sep);
@@ -269,6 +279,33 @@ export class FloatingToolbarManager {
 		this.buttons.forEach((btn, idx) => {
 			btn.tabIndex = idx === this.focusedButtonIndex ? 0 : -1;
 		});
+	}
+
+	/** Re-attach if Obsidian rebuilt this note's editing view. */
+	public mountRibbon(): void {
+		if (!this.noteView || !this.toolbarEl) return;
+		const host = this.noteView.contentEl.querySelector('.markdown-source-view');
+		if (host && this.toolbarEl.parentElement !== host) host.prepend(this.toolbarEl);
+	}
+
+	private registerPinnedListeners(): void {
+		const doc = this.toolbarEl?.ownerDocument;
+		if (!doc || !this.noteView) return;
+		this.pinnedEvents = new AbortController();
+		const { signal } = this.pinnedEvents;
+		const refresh = () => {
+			if (this.popoverEl) return;
+			if (doc.activeElement && this.noteView?.contentEl.contains(doc.activeElement)) this.update();
+		};
+		doc.addEventListener('selectionchange', refresh, { signal });
+		this.noteView.contentEl.addEventListener('focusin', refresh, { signal });
+		this.noteView.contentEl.addEventListener('mouseup', refresh, { signal });
+		doc.addEventListener('pointerdown', (event) => {
+			const node = event.target as Node;
+			if (!this.toolbarEl?.contains(node) && !this.popoverEl?.contains(node)) this.closePopover();
+		}, { signal });
+		doc.defaultView?.addEventListener('resize', () => this.reposition(), { signal, passive: true });
+		this.update();
 	}
 
 	private registerListeners(): void {
@@ -341,7 +378,7 @@ export class FloatingToolbarManager {
 
 	public focus(): void {
 		if (!this.isVisible() || this.buttons.length === 0) {
-			new Notice('La barre d’outils Inkwell n’est pas visible.');
+			new Notice('The TypeBetter selection toolbar is not visible.');
 			return;
 		}
 		const targetBtn = this.buttons[this.focusedButtonIndex] ?? this.buttons[0];
@@ -350,7 +387,7 @@ export class FloatingToolbarManager {
 
 	public onSettingChanged(): void {
 		this.applyThemeClasses();
-		if (!this.plugin.settings.toolbarEnabled) {
+		if (this.noteView ? !this.plugin.settings.noteToolbarEnabled : !this.plugin.settings.toolbarEnabled) {
 			this.hide();
 		} else {
 			this.update();
@@ -358,7 +395,7 @@ export class FloatingToolbarManager {
 	}
 
 	public applyThemeClasses(): void {
-		if (!this.toolbarEl) return;
+		if (!this.toolbarEl || this.noteView) return;
 		const isLiquidGlass = this.plugin.settings.toolbarStyle === 'liquid-glass';
 		const reduceTransparency = this.plugin.settings.toolbarReduceTransparency;
 
@@ -394,7 +431,7 @@ export class FloatingToolbarManager {
 	public hide(): void {
 		this.closePopover();
 		if (this.toolbarEl) {
-			this.toolbarEl.classList.add('is-hidden');
+			if (!this.noteView) this.toolbarEl.classList.add('is-hidden');
 		}
 		this.capturedSelection = null;
 		this.currentEditor = null;
@@ -403,6 +440,7 @@ export class FloatingToolbarManager {
 
 	public destroy(): void {
 		this.isDestroyed = true;
+		this.pinnedEvents?.abort();
 		this.hide();
 		this.toolbarEl?.remove();
 		this.popoverEl?.remove();
@@ -411,7 +449,7 @@ export class FloatingToolbarManager {
 	}
 
 	public update(): void {
-		if (this.isDestroyed || !this.plugin.settings.toolbarEnabled) {
+		if (this.isDestroyed || !(this.noteView ? this.plugin.settings.noteToolbarEnabled : this.plugin.settings.toolbarEnabled)) {
 			this.hide();
 			return;
 		}
@@ -419,11 +457,17 @@ export class FloatingToolbarManager {
 		const validation = this.validateCurrentSelection();
 		if (validation.type === 'hidden') {
 			this.hide();
+			if (this.noteView) this.buttons.forEach((button) => {
+				button.disabled = true;
+				button.removeAttribute('aria-pressed');
+				button.classList.remove('is-active', 'is-mixed');
+				setTooltip(button, 'Select text in this note first');
+			});
 			return;
 		}
 
 		const selKey = `${validation.captured.filePath}:${validation.captured.lineNo}:${validation.captured.fromCh}-${validation.captured.toCh}`;
-		if (this.dismissedKey && this.dismissedKey === selKey) {
+		if (!this.noteView && this.dismissedKey && this.dismissedKey === selKey) {
 			// User dismissed the toolbar for this exact selection range via Escape
 			return;
 		}
@@ -438,26 +482,26 @@ export class FloatingToolbarManager {
 		// Show the toolbar in the window of the editor holding the selection.
 		const editorDoc =
 			this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.containerEl.doc;
-		if (this.toolbarEl && relocateToDocument(this.toolbarEl, editorDoc)) {
+		if (!this.noteView && this.toolbarEl && relocateToDocument(this.toolbarEl, editorDoc)) {
 			this.closePopover();
 		}
 
 		this.applyButtonStates(validation);
-		this.reposition();
 		this.toolbarEl?.classList.remove('is-hidden');
+		this.reposition();
 	}
 
 	private validateCurrentSelection(): SelectionSupportStatus {
-		const leaf = this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
+		const leaf = this.noteView ?? this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
 		if (!leaf) return { type: 'hidden' };
 
 		// Strictly Live Preview: edit mode with sourceMode === false
 		const isLivePreview =
 			leaf.getMode() === 'source' && (leaf.currentMode as unknown as { sourceMode?: boolean }).sourceMode === false;
-		if (!isLivePreview) return { type: 'hidden' };
+		if (this.noteView ? leaf.getMode() !== 'source' : !isLivePreview) return { type: 'hidden' };
 
 		const editor = leaf.editor;
-		const activeFile = this.plugin.app.workspace.getActiveFile();
+		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
 		const captured = captureSelectionState(editor, this.tracker, activeFile?.path ?? null);
 
 		if (!captured.hasSelection) return { type: 'hidden' };
@@ -478,7 +522,7 @@ export class FloatingToolbarManager {
 				return {
 					type: 'disabled',
 					reason: 'link',
-					explanation: 'Les liens ne peuvent pas être modifiés par Inkwell.',
+					explanation: 'Les liens ne peuvent pas être modifiés par TypeBetter.',
 					captured,
 				};
 			}
@@ -554,10 +598,17 @@ export class FloatingToolbarManager {
 
 	private reposition(): void {
 		if (!this.toolbarEl || !this.currentEditor) return;
+		if (this.noteView) {
+			const win = this.toolbarEl.ownerDocument.defaultView;
+			if (win) this.repositionPopover({ top: 0, left: 0, right: win.innerWidth, bottom: win.innerHeight, width: win.innerWidth, height: win.innerHeight });
+			return;
+		}
 
+		this.toolbarEl.style.maxWidth = `${Math.max(100, this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.contentEl.clientWidth ?? 360) - 12}px`;
 		let selRect: Rect | null = null;
-		const sel = activeWindow.getSelection();
-		if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+		const sel = this.toolbarEl.ownerDocument.getSelection();
+		if (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.anchorNode
+			&& this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.contentEl.contains(sel.anchorNode)) {
 			const range = sel.getRangeAt(0);
 			const r = range.getBoundingClientRect();
 			if (r.width > 0 || r.height > 0) {
@@ -722,7 +773,7 @@ export class FloatingToolbarManager {
 		this.closePopover();
 		this.activePopover = 'cleanup';
 
-		const doc = activeWindow.document;
+		const doc = this.toolbarEl?.ownerDocument ?? activeWindow.document;
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-cleanup-popover';
 		this.popoverEl.setAttribute('role', 'menu');
@@ -791,7 +842,7 @@ export class FloatingToolbarManager {
 		this.closePopover();
 		this.activePopover = 'size';
 
-		const doc = activeWindow.document;
+		const doc = this.toolbarEl?.ownerDocument ?? activeWindow.document;
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-size-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
@@ -1040,7 +1091,7 @@ export class FloatingToolbarManager {
 		this.closePopover();
 		this.activePopover = 'font';
 
-		const doc = activeWindow.document;
+		const doc = this.toolbarEl?.ownerDocument ?? activeWindow.document;
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-font-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
@@ -1355,7 +1406,7 @@ export class FloatingToolbarManager {
 	): void {
 		contrastContainer.empty();
 
-		const doc = activeWindow.document;
+		const doc = this.toolbarEl?.ownerDocument ?? activeWindow.document;
 		const { background: themeBg, isRealMeasured, isDark } = resolveEffectiveThemeBackground(doc);
 
 		// 1. Current applied color or highlight
@@ -1441,7 +1492,7 @@ export class FloatingToolbarManager {
 		this.activePopover = type;
 		this.activePaletteTab = 'palette';
 
-		const doc = activeWindow.document;
+		const doc = this.toolbarEl?.ownerDocument ?? activeWindow.document;
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-palette-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
@@ -1712,7 +1763,7 @@ export class FloatingToolbarManager {
 
 	private validateBeforeEdit(): boolean {
 		if (!this.currentEditor || !this.capturedSelection) return false;
-		const activeFile = this.plugin.app.workspace.getActiveFile();
+		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
 		if (activeFile?.path !== this.capturedSelection.filePath) {
 			new Notice('Note has changed. Operation cancelled.');
 			this.hide();
@@ -1934,13 +1985,14 @@ export class FloatingToolbarManager {
 	 * We update captured selection state immediately, and schedule reposition on next frame.
 	 */
 	private afterEditSuccess(editor: Editor): void {
-		const activeFile = this.plugin.app.workspace.getActiveFile();
+		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
 		const updated = captureSelectionState(editor, this.tracker, activeFile?.path ?? null);
 		if (updated.hasSelection && updated.lineNo === updated.targetToLine) {
 			this.capturedSelection = updated;
 			this.currentEditor = editor;
 			this.currentFilePath = activeFile?.path ?? null;
-			window.requestAnimationFrame(() => {
+			this.applyButtonStates({ type: 'valid', captured: updated });
+			this.toolbarEl?.ownerDocument.defaultView?.requestAnimationFrame(() => {
 				if (this.isVisible()) {
 					this.reposition();
 				}
@@ -1963,8 +2015,9 @@ export class FloatingToolbarManager {
 				if (this.capturedSelection) {
 					this.dismissedKey = `${this.capturedSelection.filePath}:${this.capturedSelection.lineNo}:${this.capturedSelection.fromCh}-${this.capturedSelection.toCh}`;
 				}
+				const editor = this.currentEditor;
 				this.hide();
-				this.currentEditor?.focus();
+				editor?.focus();
 			}
 			return;
 		}

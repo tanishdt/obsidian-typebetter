@@ -17,6 +17,7 @@ export interface InkwellSettings {
 	defaultColor: string;
 	defaultHighlightColor: string;
 	toolbarEnabled: boolean;
+	noteToolbarEnabled: boolean;
 	experimentalTagNavigation: boolean;
 	experimentalColorBoldSupport: boolean;
 	slashMenuEnabled: boolean;
@@ -62,6 +63,7 @@ export const DEFAULT_SETTINGS: InkwellSettings = {
 	defaultColor: DEFAULT_TEXT_COLOR,
 	defaultHighlightColor: DEFAULT_HIGHLIGHT_COLOR,
 	toolbarEnabled: true,
+	noteToolbarEnabled: true,
 	toolbarLayout: 'horizontal',
 	toolbarStyle: 'classic',
 	toolbarReduceTransparency: false,
@@ -281,6 +283,7 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 		defaultColor,
 		defaultHighlightColor,
 		toolbarEnabled: rawToolbar,
+		noteToolbarEnabled: readBool(data.noteToolbarEnabled, DEFAULT_SETTINGS.noteToolbarEnabled),
 		toolbarLayout,
 		toolbarStyle,
 		toolbarReduceTransparency,

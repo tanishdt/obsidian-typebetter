@@ -16,19 +16,19 @@ const shownSessionNotices = new Set<string>();
 
 function showNoticeWithSettingsLink(plugin: InkwellPlugin, message: string): void {
 	if (typeof createFragment !== 'function') {
-		new Notice(`${message} (Paramètres → Inkwell)`, 12000);
+		new Notice(`${message} (Paramètres → TypeBetter)`, 12000);
 		return;
 	}
 	const fragment = createFragment((frag) => {
 		frag.createDiv({ text: message });
 		const link = frag.createEl('a', {
-			text: 'Ouvrir les réglages d’Inkwell',
+			text: 'Ouvrir les réglages d’TypeBetter',
 			href: '#',
 		});
 		link.addEventListener('click', (e) => {
 			e.preventDefault();
 			if (!openPluginSettings(plugin.app, plugin.manifest.id)) {
-				new Notice('Ouvrez Paramètres → Inkwell pour choisir le menu slash.');
+				new Notice('Ouvrez Paramètres → TypeBetter pour choisir le menu slash.');
 			}
 		});
 	});
@@ -37,12 +37,12 @@ function showNoticeWithSettingsLink(plugin: InkwellPlugin, message: string): voi
 
 const MESSAGES = {
 	'inkwell-off':
-		'Le menu d’insertion d’Inkwell est désactivé dans ses réglages : aucun « / » n’a été inséré.',
+		'Le menu d’insertion d’TypeBetter est désactivé dans ses réglages : aucun « / » n’a été inséré.',
 	'native-reenabled':
-		'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’Inkwell a été désactivé pour éviter deux menus simultanés. Vous pouvez le réactiver dans les réglages d’Inkwell.',
+		'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’TypeBetter a été désactivé pour éviter deux menus simultanés. Vous pouvez le réactiver dans les réglages d’TypeBetter.',
 	conflict:
-		'Les « Commandes slash » d’Obsidian sont actives : le menu slash d’Inkwell ne s’ouvre pas pour éviter deux menus simultanés. Choisissez le menu souhaité dans les réglages d’Inkwell.',
-	unknown: `L’état des « Commandes slash » d’Obsidian ne peut pas être détecté : le menu slash d’Inkwell ne s’ouvre pas. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
+		'Les « Commandes slash » d’Obsidian sont actives : le menu slash d’TypeBetter ne s’ouvre pas pour éviter deux menus simultanés. Choisissez le menu souhaité dans les réglages d’TypeBetter.',
+	unknown: `L’état des « Commandes slash » d’Obsidian ne peut pas être détecté : le menu slash d’TypeBetter ne s’ouvre pas. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 } as const;
 
 /**
@@ -132,19 +132,19 @@ export async function requestInkwellSlashMenu(
 
 	if (native === 'enabled') {
 		if (!(await confirm('disable-native'))) {
-			return { enabled: false, message: 'Aucun changement : le menu slash d’Inkwell reste désactivé.' };
+			return { enabled: false, message: 'Aucun changement : le menu slash d’TypeBetter reste désactivé.' };
 		}
 		const result = disableNativeSlash(plugin.app);
 		if (!result.ok) {
 			return {
 				enabled: false,
-				message: `${result.message} Le menu slash d’Inkwell reste désactivé. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
+				message: `${result.message} Le menu slash d’TypeBetter reste désactivé. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 			};
 		}
-		message = 'Les « Commandes slash » d’Obsidian ont été désactivées ; le menu slash d’Inkwell est actif.';
+		message = 'Les « Commandes slash » d’Obsidian ont été désactivées ; le menu slash d’TypeBetter est actif.';
 	} else if (native === 'unknown') {
 		if (!(await confirm('manual-confirm'))) {
-			return { enabled: false, message: 'Aucun changement : le menu slash d’Inkwell reste désactivé.' };
+			return { enabled: false, message: 'Aucun changement : le menu slash d’TypeBetter reste désactivé.' };
 		}
 		manuallyConfirmed = true;
 	}

@@ -83,7 +83,7 @@ export function applyFontFamilyToCapturedRange(
 				new Notice('Cannot format Markdown heading, list, or checkbox markers.');
 			} else if (res.errorReason === 'unmarked_span') {
 				new Notice(
-					'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+					'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 				);
 			}
 			return false;
@@ -102,7 +102,7 @@ export function applyFontFamilyToCapturedRange(
 			new Notice('Cannot format Markdown heading, list, or checkbox markers.');
 		} else if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		}
 		return false;

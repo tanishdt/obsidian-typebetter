@@ -2,15 +2,21 @@
 
 **Style your text in Obsidian without seeing the markup.**
 
-TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente89-lab/obsidian-inkwell), maintained by [Tanish Vijay](https://tanish.digital/). This version keeps Inkwell 2.0.0's formatting behavior under a separate name and plugin ID.
+TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente89-lab/obsidian-inkwell), maintained by [Tanish Vijay](https://tanish.digital/). It builds on Inkwell 2.0.0 with its own name, plugin ID, and editing toolbars.
 
 ## One toolbar for inline formatting
 
-Select a phrase in **Live Preview**. Use the floating toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Remove a style without clearing the others.
+Open a note for editing and use the **TypeBetter ribbon at the top**. In **Live Preview**, selecting text also opens a compact toolbar near the selection. Both are on by default. Turn off **Floating selection toolbar** or **Note editing toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
 
-![Upstream Inkwell toolbar, showing the formatting controls retained by TypeBetter](assets/inkwell_toolbar_compact.png)
+Use either toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Click an active **Bold**, **Italic**, **Underline**, or **Strikethrough** button again to remove just that style.
+
+[See the original Inkwell toolbar](assets/inkwell_toolbar_compact.png).
 
 Styling is saved as inline HTML in your Markdown. TypeBetter hides the tags during supported editing so you can work with the text directly. A plain-text editor will still show the tags. For multi-paragraph selections, style each paragraph separately.
+
+## Install with BRAT
+
+Add `tanishdt/obsidian-typebetter` as a beta plugin in BRAT, then enable **TypeBetter** under Obsidian's community plugins. Use the latest release when BRAT asks for a version.
 
 ## Install manually
 

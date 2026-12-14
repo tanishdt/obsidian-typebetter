@@ -1126,6 +1126,14 @@ export function absorbLegacyFormatting(
 	};
 }
 
+/** Use the visible text boundaries rather than including the surrounding tags. */
+export function findStyledSegmentAtCaret(segments: ParsedSegment[], raw: number): ParsedSegment | undefined {
+	return segments.find((segment) =>
+		segment.isInkwell && segment.text.length > 0 &&
+		raw >= segment.innerStart && raw <= segment.innerStart + segment.text.length,
+	);
+}
+
 export function isTargetFullyBold(segments: ParsedSegment[], from: number, to: number, initialBold?: boolean): boolean {
 	if (initialBold) return true;
 	const overlapping = segments.filter((s) => s.contentStart < to && s.contentStart + s.text.length > from);
@@ -1218,6 +1226,32 @@ export function transformLine(
 		}
 	}
 
+	// Caret / empty selection handling
+	if (cFrom === cTo) {
+		if (
+			op.type === 'set-color' ||
+			op.type === 'set-highlight' ||
+			op.type === 'set-highlight-appearance' ||
+			op.type === 'set-size' ||
+			op.type === 'set-font-family'
+		) {
+			return { success: false, errorReason: 'no_target' };
+		}
+		// Use raw offsets here so adjacent spans and surrounding plain text do
+		// not share an ambiguous content offset at their visual boundary.
+		const under = op.type.startsWith('toggle-')
+			? minRaw === maxRaw ? findStyledSegmentAtCaret(parsed, minRaw) : undefined
+			: parsed.find((segment) =>
+				segment.isInkwell && segment.contentStart <= cFrom &&
+				cFrom <= segment.contentStart + segment.text.length,
+			);
+		if (!under) {
+			return { success: false, errorReason: 'no_target' };
+		}
+		cFrom = under.contentStart;
+		cTo = under.contentStart + under.text.length;
+	}
+
 	// Resolve toggle operations
 	let effectiveOp: OperationType = op;
 	if (op.type === 'toggle-bold') {
@@ -1232,31 +1266,6 @@ export function transformLine(
 	} else if (op.type === 'toggle-strikethrough') {
 		const isFullyStrikethrough = isTargetFullyStrikethrough(parsed, cFrom, cTo, absorption.initialStrike);
 		effectiveOp = isFullyStrikethrough ? { type: 'remove-strikethrough' } : { type: 'set-strikethrough' };
-	}
-
-	// Caret / empty selection handling
-	if (cFrom === cTo) {
-		if (
-			effectiveOp.type === 'set-color' ||
-			effectiveOp.type === 'set-highlight' ||
-			effectiveOp.type === 'set-highlight-appearance' ||
-			effectiveOp.type === 'set-size' ||
-			effectiveOp.type === 'set-font-family'
-		) {
-			return { success: false, errorReason: 'no_target' };
-		}
-		// Look for Inkwell span under caret
-		const under = parsed.find(
-			(s) =>
-				s.isInkwell &&
-				s.contentStart <= cFrom &&
-				cFrom <= s.contentStart + s.text.length,
-		);
-		if (!under) {
-			return { success: false, errorReason: 'no_target' };
-		}
-		cFrom = under.contentStart;
-		cTo = under.contentStart + under.text.length;
 	}
 
 	const transformedSegments = splitAndTransform(parsed, cFrom, cTo, effectiveOp, absorption);

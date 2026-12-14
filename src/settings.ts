@@ -126,9 +126,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName('Fonctionnalités').setHeading();
 
 		new Setting(containerEl)
-			.setName('Barre d’outils à la sélection')
+			.setName('Floating selection toolbar')
 			.setDesc(
-				'Affiche une barre d’outils contextuelle lors de la sélection de texte en aperçu en direct. Sa personnalisation est conservée lorsqu’elle est désactivée.',
+				'Show formatting options above selected text in Live Preview. This does not affect formatting commands or shortcuts.',
 			)
 			.addToggle((toggle) => {
 				toggle.toggleEl.setAttribute(FOCUS_ATTR, 'toolbar-enabled');
@@ -140,6 +140,18 @@ export class InkwellSettingTab extends PluginSettingTab {
 						this.plugin.onToolbarSettingChanged();
 						this.display();
 					});
+			});
+
+		new Setting(containerEl)
+			.setName('Note editing toolbar')
+			.setDesc('Show a ribbon at the top of every Markdown note in editing mode. Formatting commands and shortcuts remain available when it is hidden.')
+			.addToggle((toggle) => {
+				toggle.toggleEl.setAttribute(FOCUS_ATTR, 'note-toolbar-enabled');
+				toggle.setValue(this.plugin.settings.noteToolbarEnabled).onChange(async (value) => {
+					this.plugin.settings.noteToolbarEnabled = value;
+					await this.plugin.saveSettings();
+					this.plugin.onToolbarSettingChanged();
+				});
 			});
 
 		new Setting(containerEl).setName('Couleurs par défaut').setHeading();
@@ -171,7 +183,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName('Navigation et masquage des balises')
 			.setDesc(
-				'Aperçu en direct (macOS Desktop). Les flèches franchissent en une fois les balises Inkwell et celles-ci sont masquées pendant l’édition. Activé par défaut pour les nouvelles installations. Ne modifie aucune note existante.',
+				'Aperçu en direct (macOS Desktop). Les flèches franchissent en une fois les balises TypeBetter et celles-ci sont masquées pendant l’édition. Activé par défaut pour les nouvelles installations. Ne modifie aucune note existante.',
 			)
 			.addToggle((toggle) => {
 				toggle
@@ -204,7 +216,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 			new Setting(containerEl)
 				.setName('Couleurs et polices')
 				.setDesc(
-					'Palettes et polices utilisées par les commandes d’Inkwell. Elles apparaissent dans l’onglet Toolbar lorsque la barre d’outils est activée.',
+					'Palettes et polices utilisées par les commandes de TypeBetter. Elles apparaissent dans l’onglet Toolbar lorsque la barre d’outils est activée.',
 				)
 				.setHeading();
 			this.renderColorsAndFonts(containerEl);
@@ -225,7 +237,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 						new ConfirmActionModal(
 							this.app,
 							'Rétablir tous les réglages par défaut ?',
-							'Tous les réglages d’Inkwell seront réinitialisés à leur configuration d’origine. Vos notes ne seront pas modifiées.',
+							'Tous les réglages de TypeBetter seront réinitialisés à leur configuration d’origine. Vos notes ne seront pas modifiées.',
 							'Tout réinitialiser',
 							() => {
 								void (async () => {
@@ -1134,7 +1146,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 									await this.app.vault.adapter.remove(font.relativePath);
 								}
 							} catch (err) {
-								console.warn('[Inkwell] Erreur lors de la suppression du fichier de police:', err);
+								console.warn('[TypeBetter] Erreur lors de la suppression du fichier de police:', err);
 							}
 							this.plugin.settings.customFonts.splice(index, 1);
 							await this.plugin.saveSettings();
@@ -1155,7 +1167,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 		);
 		const p2 = docCard.createEl('p', { cls: 'inkwell-fonts-doc-disclaimer' });
 		p2.setText(
-			'Remarque : le rendu de ces polices est assuré dans Obsidian avec Inkwell. Les applications externes ne disposant pas de ces polices installées sur le système utiliseront automatiquement une police de repli standard sans altérer votre texte.',
+			'Remarque : le rendu de ces polices est assuré dans Obsidian avec TypeBetter. Les applications externes ne disposant pas de ces polices installées sur le système utiliseront automatiquement une police de repli standard sans altérer votre texte.',
 		);
 	}
 }

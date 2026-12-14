@@ -84,7 +84,7 @@ export function applyHighlightToCapturedRange(
 		if (!res.success) {
 			if (res.errorReason === 'unmarked_span') {
 				new Notice(
-					'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+					'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 				);
 			}
 			return false;
@@ -101,7 +101,7 @@ export function applyHighlightToCapturedRange(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		}
 		return false;
@@ -201,7 +201,7 @@ export function setSelectionHighlight(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette balise n’est pas gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette balise n’est pas gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		} else {
 			new Notice('No highlight to remove here.');

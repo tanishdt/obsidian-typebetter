@@ -61,7 +61,7 @@ export function renderSlashMenuSetting(
 	const statusEl = setting.descEl.createDiv({ cls: 'setting-item-description' });
 	if (wasTurnedOff) {
 		statusEl.setText(
-			'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’Inkwell a été désactivé. Réactivez-le ici pour désactiver de nouveau celui d’Obsidian.',
+			'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’TypeBetter a été désactivé. Réactivez-le ici pour désactiver de nouveau celui d’Obsidian.',
 		);
 	} else if (native === 'enabled') {
 		statusEl.setText('État des « Commandes slash » d’Obsidian : actives.');
@@ -79,12 +79,12 @@ export function renderSlashMenuSetting(
 			.setName('Choisir le menu slash')
 			.setDesc(
 				decision === 'conflict'
-					? 'Les deux menus sont actifs : celui d’Inkwell ne s’ouvre pas tant qu’un choix n’est pas fait.'
-					: 'Le menu d’Inkwell ne s’ouvre pas tant que vous n’avez pas confirmé la désactivation manuelle du menu d’Obsidian.',
+					? 'Les deux menus sont actifs : celui d’TypeBetter ne s’ouvre pas tant qu’un choix n’est pas fait.'
+					: 'Le menu d’TypeBetter ne s’ouvre pas tant que vous n’avez pas confirmé la désactivation manuelle du menu d’Obsidian.',
 			)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Utiliser le menu d’Inkwell')
+					.setButtonText('Utiliser le menu d’TypeBetter')
 					.setCta()
 					.onClick(() => {
 						void chooseInkwell();
@@ -93,7 +93,7 @@ export function renderSlashMenuSetting(
 			.addButton((btn) => {
 				btn
 					.setButtonText(
-						decision === 'conflict' ? 'Garder le menu d’Obsidian' : 'Désactiver le menu d’Inkwell',
+						decision === 'conflict' ? 'Garder le menu d’Obsidian' : 'Désactiver le menu d’TypeBetter',
 					)
 					.onClick(() => {
 						void (async () => {

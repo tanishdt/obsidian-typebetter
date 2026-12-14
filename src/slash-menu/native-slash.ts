@@ -101,7 +101,7 @@ export function openPluginSettings(app: App, pluginId: string): boolean {
 }
 
 export const NATIVE_SLASH_MANUAL_PROCEDURE =
-	'Ouvrez Réglages → Modules principaux → Commandes slash et désactivez ce module, puis confirmez votre choix dans les réglages d’Inkwell.';
+	'Ouvrez Réglages → Modules principaux → Commandes slash et désactivez ce module, puis confirmez votre choix dans les réglages d’TypeBetter.';
 
 /* ------------------------------------------------------------------------- */
 /* Pure decision logic (no Obsidian dependency)                              */

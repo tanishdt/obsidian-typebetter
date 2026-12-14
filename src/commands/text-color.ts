@@ -81,7 +81,7 @@ export function applyColorToCapturedRange(
 		if (!res.success) {
 			if (res.errorReason === 'unmarked_span') {
 				new Notice(
-					'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+					'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 				);
 			}
 			return false;
@@ -98,7 +98,7 @@ export function applyColorToCapturedRange(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette sélection chevauche une balise HTML non gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette sélection chevauche une balise HTML non gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		}
 		return false;
@@ -140,7 +140,7 @@ export function setSelectionColor(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette balise n’est pas gérée par Inkwell. Utilisez la commande d’adoption pour la prendre en charge.',
+				'Cette balise n’est pas gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
 			);
 		} else {
 			new Notice('No text color to remove here.');

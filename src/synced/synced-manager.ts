@@ -81,7 +81,7 @@ export class SyncedBlockManager {
 			try {
 				listener(sourcePath, event);
 			} catch (e) {
-				console.error('[Inkwell] Error in synced block listener:', e);
+				console.error('[TypeBetter] Error in synced block listener:', e);
 			}
 		}
 	}
@@ -119,7 +119,7 @@ export class SyncedBlockManager {
 								return;
 							}
 						} catch (e) {
-							console.error('[Inkwell] Failed to check external modification:', e);
+							console.error('[TypeBetter] Failed to check external modification:', e);
 						}
 					}
 				}
@@ -220,7 +220,7 @@ export class SyncedBlockManager {
 				try {
 					await existing.flushAndRelease();
 				} catch (e) {
-					console.error('[Inkwell] Error during lease flush:', e);
+					console.error('[TypeBetter] Error during lease flush:', e);
 				}
 				// The previous holder refused to release (e.g. its conflicting draft
 				// could not be preserved): do not take the lease over it.
@@ -237,7 +237,7 @@ export class SyncedBlockManager {
 						baselineContent = extractSourceContent(await this.app.vault.read(file)).body;
 						baselineMtime = file.stat.mtime;
 					} catch (e) {
-						console.error('[Inkwell] Failed to re-read source after lease flush:', e);
+						console.error('[TypeBetter] Failed to re-read source after lease flush:', e);
 					}
 				}
 			} else {
@@ -455,7 +455,7 @@ export class SyncedBlockManager {
 				sourceBackupPath: snapshots.sourceBackupPath,
 			};
 		} catch (e) {
-			console.error('[Inkwell] Échec de la sauvegarde de récupération:', e);
+			console.error('[TypeBetter] Échec de la sauvegarde de récupération:', e);
 			return {
 				success: false,
 				localBackupPath: lease.preservation?.localBackupPath,
@@ -588,7 +588,7 @@ export class SyncedBlockManager {
 			sourceBackupPath = snapshots.sourceBackupPath;
 		} catch (e) {
 			// CRITICAL: If backup fails, DO NOT OVERWRITE! Keep conflict state open!
-			console.error('[Inkwell] Échec de la sauvegarde de récupération:', e);
+			console.error('[TypeBetter] Échec de la sauvegarde de récupération:', e);
 			return {
 				success: false,
 				resolvedBody: localDraft,

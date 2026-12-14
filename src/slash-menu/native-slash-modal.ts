@@ -26,20 +26,20 @@ export class NativeSlashChoiceModal extends Modal {
 		contentEl.empty();
 
 		if (this.mode === 'disable-native') {
-			contentEl.createEl('h3', { text: 'Utiliser le menu slash d’Inkwell ?' });
+			contentEl.createEl('h3', { text: 'Utiliser le menu slash d’TypeBetter ?' });
 			contentEl.createEl('p', {
 				text:
-					'Le module « Commandes slash » d’Obsidian est actif. Pour éviter deux menus simultanés, Inkwell va le désactiver dans les réglages de ce coffre.',
+					'Le module « Commandes slash » d’Obsidian est actif. Pour éviter deux menus simultanés, TypeBetter va le désactiver dans les réglages de ce coffre.',
 			});
 			contentEl.createEl('p', {
 				text:
-					'Vous pourrez le réactiver à tout moment dans les réglages d’Obsidian ; le menu slash d’Inkwell sera alors désactivé, sans toucher au reste d’Inkwell.',
+					'Vous pourrez le réactiver à tout moment dans les réglages d’Obsidian ; le menu slash d’TypeBetter sera alors désactivé, sans toucher au reste d’TypeBetter.',
 			});
 		} else {
 			contentEl.createEl('h3', { text: 'Détection indisponible' });
 			contentEl.createEl('p', {
 				text:
-					'Inkwell ne peut pas lire l’état du module « Commandes slash » d’Obsidian et ne le modifiera pas.',
+					'TypeBetter ne peut pas lire l’état du module « Commandes slash » d’Obsidian et ne le modifiera pas.',
 			});
 			contentEl.createEl('p', { text: NATIVE_SLASH_MANUAL_PROCEDURE });
 		}

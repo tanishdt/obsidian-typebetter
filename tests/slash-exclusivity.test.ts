@@ -173,7 +173,7 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(w.disableCalls, 0);
 		assert.equal(Notice.shown.length, 1, 'single notice');
 		assert.ok(noticeTexts()[0]?.includes('Choisissez le menu souhaité'));
-		assert.ok(noticeTexts()[0]?.includes('Paramètres → Inkwell'));
+		assert.ok(noticeTexts()[0]?.includes('Paramètres → TypeBetter'));
 		assert.equal(p.settings.slashConflictNoticeShown, true, 'notice remembered');
 	});
 
