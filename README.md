@@ -4,6 +4,12 @@
 
 TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente89-lab/obsidian-inkwell), maintained by [Tanish Vijay](https://tanish.digital/). It builds on Inkwell 2.0.0 with its own name, plugin ID, and editing toolbars.
 
+## Default font size for a note or Canvas
+
+With no text selected, open **Size and headings** in a note or **Text size** at the top of a Canvas. Check **Set as default for this note** or **Set as default for this Canvas**, then pick a size and apply it. Select **Default size** with the box checked (or **Reset Canvas default** in Canvas) to restore the theme size. With the box off, the existing typing-size action still applies only to what you type next. Selected text keeps the existing formatting behavior.
+
+The setting applies only to that file. Body text and Markdown headings resize without changing Canvas zoom or text labels inside charts. Existing fixed-size inline formatting is preserved. On Canvas only, optionally check **Resize text and note cards proportionally** to scale each eligible card’s width and height by the change in font size, keeping its top-left corner fixed. It skips new overlaps and cards that would outgrow their group. Images, links, and groups are not resized.
+
 ## One toolbar for inline formatting
 
 Open a note for editing and use the **TypeBetter ribbon at the top**. Selecting text in a Markdown note or an editable Canvas text card opens a compact, labeled TypeBetter toolbar near the selection. This also works in Markdown Source mode, where raw note syntax may remain visible. Both are on by default. Turn off **Floating selection toolbar** or **Note editing toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.

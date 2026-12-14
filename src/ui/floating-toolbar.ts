@@ -1,3 +1,5 @@
+import { addWholeDocumentCheckbox } from './document-size';
+import { parseDocumentSize } from '../editor/document-size-values';
 import { ViewPlugin, type EditorView } from '@codemirror/view';
 import { clearTypingStyle, readTypingStyle, setTypingStyle, type TypingStyle } from '../editor/typing-style';
 import { toolbarPortalDocument, toolbarSurfaceFromNode, toolbarSurfaceInDocument, toToolbarPortalRect, type ToolbarSurface } from '../editor/toolbar-surface';
@@ -70,6 +72,7 @@ export class FloatingToolbarManager {
 	private capturedSelection: CapturedEditorSelection | null = null;
 	private currentEditor: Editor | null = null;
 	private currentFilePath: string | null = null;
+	private defaultSizeScope?: { input: HTMLInputElement; path: string };
 	private surface: ToolbarSurface | undefined;
 	private dismissedEditor: Editor | null = null;
 
@@ -774,7 +777,7 @@ export class FloatingToolbarManager {
 		this.popoverEl.setAttribute('aria-label', 'Text size and Markdown headings');
 
 		this.popoverEl.addEventListener('mousedown', (e) => {
-			if ((e.target as HTMLElement)?.tagName === 'INPUT') {
+			if ((e.target as HTMLElement)?.closest('input, .typebetter-default-size-check')) {
 				return;
 			}
 			e.preventDefault();
@@ -906,6 +909,16 @@ export class FloatingToolbarManager {
 
 		this.popoverEl.appendChild(inputRow);
 
+		const notePath = this.noteView?.file?.path;
+		if (notePath && this.capturedSelection?.hasSelection === false) {
+			const checkbox = addWholeDocumentCheckbox(this.popoverEl, false);
+			this.defaultSizeScope = {input: checkbox, path: notePath};
+			checkbox.addEventListener('change', () => {
+				const size = this.plugin.settings.documentFontSizes[notePath];
+				if (checkbox.checked && !numInput.value && size !== undefined) numInput.value = String(size);
+			});
+		}
+
 		const hintEl = doc.createElement('div');
 		hintEl.className = 'inkwell-size-hint';
 		hintEl.setText('Enter a size from 4 to 144 pt');
@@ -997,7 +1010,7 @@ export class FloatingToolbarManager {
 
 	private getTypingView(): EditorView | undefined {
 		if (!this.noteView || this.capturedSelection?.hasSelection !== false) return undefined;
-		const cm = this.surface?.view ?? (this.currentEditor as (Editor & { cm?: EditorView }) | null)?.cm;
+		const cm = this.surface?.view ?? (this.currentEditor ? (this.currentEditor as Editor & { cm?: EditorView }).cm : undefined);
 		if (cm?.dom.isConnected && cm.state.selection.main.empty && !cm.state.readOnly) return cm;
 		return undefined;
 	}
@@ -1018,6 +1031,20 @@ export class FloatingToolbarManager {
 
 
 	private applySize(size: string | null): void {
+		const scope = this.defaultSizeScope;
+		if (scope?.input.checked) {
+			if (this.noteView?.file?.path !== scope.path || !this.getTypingView()) {
+				new Notice('Clear the selection and reopen the text-size menu first.');
+				this.closePopover();
+				return;
+			}
+			const value = size === null ? null : parseDocumentSize(size);
+			if (size !== null && value === null) return;
+			this.closePopover();
+			void this.plugin.documentSizeManager.set(scope.path, value)
+				.catch(() => new Notice('TypeBetter could not save the text size.'));
+			return;
+		}
 		if (this.applyTypingPatch({ size })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
@@ -1698,6 +1725,7 @@ export class FloatingToolbarManager {
 	}
 
 	public closePopover(): void {
+		this.defaultSizeScope = undefined;
 		if (this.popoverEl) {
 			this.popoverEl.remove();
 			this.popoverEl = null;

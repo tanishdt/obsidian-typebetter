@@ -1,3 +1,4 @@
+import { cleanDocumentSizes } from '../editor/document-size-values';
 import {
 	DEFAULT_HIGHLIGHT_COLOR,
 	DEFAULT_TEXT_COLOR,
@@ -18,6 +19,7 @@ export interface InkwellSettings {
 	defaultHighlightColor: string;
 	toolbarEnabled: boolean;
 	noteToolbarEnabled: boolean;
+	documentFontSizes: Record<string, number>;
 	experimentalTagNavigation: boolean;
 	experimentalColorBoldSupport: boolean;
 	slashMenuEnabled: boolean;
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: InkwellSettings = {
 	defaultHighlightColor: DEFAULT_HIGHLIGHT_COLOR,
 	toolbarEnabled: true,
 	noteToolbarEnabled: true,
+	documentFontSizes: {},
 	toolbarLayout: 'horizontal',
 	toolbarStyle: 'classic',
 	toolbarReduceTransparency: false,
@@ -295,6 +298,7 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 		defaultHighlightColor,
 		toolbarEnabled: rawToolbar,
 		noteToolbarEnabled: readBool(data.noteToolbarEnabled, DEFAULT_SETTINGS.noteToolbarEnabled),
+		documentFontSizes: cleanDocumentSizes(data.documentFontSizes),
 		toolbarLayout,
 		toolbarStyle,
 		toolbarReduceTransparency,

@@ -1,3 +1,4 @@
+import { DocumentSizeManager } from './ui/document-size';
 import { typingStyleExtension } from './editor/typing-style';
 import { NoteToolbarManager } from './ui/note-toolbar';
 import { Plugin } from 'obsidian';
@@ -37,6 +38,7 @@ import { registerButtonPostProcessor } from './button/button-preview';
 
 export default class InkwellPlugin extends Plugin {
 	settings!: InkwellSettings;
+	documentSizeManager!: DocumentSizeManager;
 	tracker!: EmbedSelectionTracker;
 	toolbarManager!: FloatingToolbarManager;
 	noteToolbarManager!: NoteToolbarManager;
@@ -47,6 +49,7 @@ export default class InkwellPlugin extends Plugin {
 
 	async onload(): Promise<void> {
 		await this.loadSettings();
+		this.documentSizeManager = new DocumentSizeManager(this);
 		this.addSettingTab(new InkwellSettingTab(this.app, this));
 
 		await loadAllCustomFonts(this.app.vault, this.settings.customFonts, undefined, this.app);
@@ -124,6 +127,7 @@ export default class InkwellPlugin extends Plugin {
 		this.editPopover?.close(false);
 		this.toolbarManager?.destroy();
 		this.noteToolbarManager?.destroy();
+		this.documentSizeManager?.destroy();
 	}
 
 	updateColumnPrototypeBodyClass(): void {
@@ -155,6 +159,7 @@ export default class InkwellPlugin extends Plugin {
 	onToolbarSettingChanged(): void {
 		this.toolbarManager?.onSettingChanged();
 		this.noteToolbarManager?.refresh();
+		this.documentSizeManager?.refresh();
 	}
 
 	onTagNavigationSettingChanged(): void {
