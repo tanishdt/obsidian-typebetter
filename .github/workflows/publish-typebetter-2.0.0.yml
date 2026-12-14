@@ -1,0 +1,36 @@
+name: Publish TypeBetter 2.0.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-typebetter-2.0.0.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.repository == 'tanishdt/obsidian-typebetter'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Test and build the release
+        run: |
+          npm ci
+          npm test
+          npm run build
+          node -e 'const m = require("./manifest.json"); if (m.name !== "TypeBetter" || m.id !== "typebetter" || m.version !== "2.0.0") process.exit(1)'
+          test -s main.js
+          test -s styles.css
+      - name: Publish this version with all install assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create '2.0.0' main.js manifest.json styles.css --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title 'TypeBetter 2.0.0' --notes 'First TypeBetter release, based on Inkwell 2.0.0. The fork has a new name and plugin ID; formatting behavior is unchanged. See the README for upstream credit.'
