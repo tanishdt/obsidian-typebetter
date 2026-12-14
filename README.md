@@ -4,15 +4,21 @@
 
 TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente89-lab/obsidian-inkwell), maintained by [Tanish Vijay](https://tanish.digital/). It builds on Inkwell 2.0.0 with its own name, plugin ID, and editing toolbars.
 
+## Latest release
+
+[2.4.0](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.4.0)
+
+Canvas now has the full TypeBetter toolbar pinned at the top left, with **Text size** in the bar. Set a default for a whole note or Canvas, or just style what you type next. Optional resizing applies only to eligible plain-text Canvas cards. It does not repair sizes changed by older versions. See [font sizes and card safety](#default-font-size-for-a-note-or-canvas).
+
 ## Default font size for a note or Canvas
 
 With no text selected, open **Size and headings** in a note or **Text size** in the pinned TypeBetter toolbar at the top-left of a Canvas. Check **Set as default for this note** or **Set as default for this Canvas**, then pick a size and apply it. Select **Default size** with the box checked (or **Reset Canvas default** in Canvas) to restore the theme size. With the box off, the existing typing-size action still applies only to what you type next. Selected text keeps the existing formatting behavior.
 
-The setting applies only to that file. Body text and Markdown headings resize without changing Canvas zoom or text labels inside charts. Existing fixed-size inline formatting is preserved. On Canvas only, optionally check **Resize plain-text cards proportionally** to scale eligible cards’ width and height by the change in font size, keeping their top-left corners fixed. Complex cards with SketchGraph, code blocks, embeds, tables, or linked notes are excluded from automatic card resizing. Cards that would overlap more or outgrow their group are skipped. When a card renders a chart or other large embedded content, it also keeps its original text styling in reading view. Images, links, and groups are not resized.
+The setting applies only to that file. New unformatted text uses this size as you type. Body text and Markdown headings resize without changing Canvas zoom or text labels inside charts. Existing fixed-size inline formatting is preserved. On Canvas only, optionally check **Resize plain-text cards proportionally** to scale eligible cards’ width and height by the change in font size, keeping their top-left corners fixed. This option is off by default. Complex cards with SketchGraph, code blocks, embeds, tables, or linked notes are excluded from automatic card resizing. Cards that would overlap more or outgrow their group are skipped. When a card renders a chart or other large embedded content, it also keeps its original text styling in reading view. Images, links, and groups are not resized.
 
 ## One toolbar for inline formatting
 
-Open a note for editing and use the **TypeBetter ribbon at the top**. Selecting text in a Markdown note or an editable Canvas text card opens a compact, labeled TypeBetter toolbar near the selection. This also works in Markdown Source mode, where raw note syntax may remain visible. Both are on by default. Turn off **Floating selection toolbar** or **Note editing toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
+Open a note for editing and use the **TypeBetter ribbon at the top**. Selecting text in a Markdown note or an editable Canvas text card opens a compact, labeled TypeBetter toolbar near the selection. This also works in Markdown Source mode, where raw note syntax may remain visible. Both are on by default. Turn off **Floating selection toolbar** or **Top formatting toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
 
 Use either toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Click an active **Bold**, **Italic**, **Underline**, or **Strikethrough** button again to remove just that style. To format new text, place the caret without selecting anything, click the styles you want in the note ribbon, then type. The ribbon applies those styles to what you type next, without changing existing words.
 
