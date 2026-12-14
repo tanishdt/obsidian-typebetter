@@ -1,9 +1,10 @@
 {
-	"id": "inkwell",
-	"name": "Inkwell",
+	"id": "typebetter",
+	"name": "TypeBetter",
 	"version": "2.0.0",
 	"minAppVersion": "1.4.4",
-	"description": "Color, highlight, size and style font families for selected text with inline HTML spans.",
-	"author": "westkronos147",
-	"isDesktopOnly": false
+	"description": "Stack text color, highlight, size, bold, italic, underline, and strikethrough from one floating toolbar.",
+	"author": "Tanish Vijay",
+	"isDesktopOnly": false,
+	"authorUrl": "https://tanish.digital/"
 }
