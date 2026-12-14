@@ -57,7 +57,7 @@ export function disableNativeSlash(app: App): DisableNativeSlashResult {
 		return {
 			ok: false,
 			reason: 'unavailable',
-			message: 'La détection du module « Commandes slash » d’Obsidian est indisponible.',
+			message: 'TypeBetter cannot detect whether Obsidian Slash commands is on.',
 		};
 	}
 	if (!wrapper.enabled) return { ok: true };
@@ -77,7 +77,7 @@ export function disableNativeSlash(app: App): DisableNativeSlashResult {
 			ok: false,
 			reason: 'still-enabled',
 			message:
-				'Le module « Commandes slash » d’Obsidian est toujours actif (il est peut-être imposé par une configuration gérée).',
+				'Obsidian Slash commands is still on. A managed setting may enforce it.',
 		};
 	}
 	return { ok: true };
@@ -101,7 +101,7 @@ export function openPluginSettings(app: App, pluginId: string): boolean {
 }
 
 export const NATIVE_SLASH_MANUAL_PROCEDURE =
-	'Ouvrez Réglages → Modules principaux → Commandes slash et désactivez ce module, puis confirmez votre choix dans les réglages d’TypeBetter.';
+	'Turn off Slash commands in Settings → Core plugins, then confirm in TypeBetter settings.';
 
 /* ------------------------------------------------------------------------- */
 /* Pure decision logic (no Obsidian dependency)                              */

@@ -286,8 +286,8 @@ class BlockGutterViewPlugin {
 			type: 'button',
 			cls: 'inkwell-block-gutter-btn inkwell-block-plus-btn',
 			attr: {
-				'aria-label': 'Ajouter un bloc',
-				title: 'Cliquez pour insérer un bloc (Alt+clic : insérer au-dessus)',
+				'aria-label': 'Add a block',
+				title: 'Click to insert a block (Alt-click to insert above)',
 			},
 		});
 		setIcon(this.plusBtn, 'plus');
@@ -296,8 +296,8 @@ class BlockGutterViewPlugin {
 			type: 'button',
 			cls: 'inkwell-block-gutter-btn inkwell-block-handle-btn',
 			attr: {
-				'aria-label': 'Déplacer ou ouvrir les actions du bloc',
-				title: 'Glisser pour déplacer ou cliquer pour les actions du bloc',
+				'aria-label': 'Move block or open block actions',
+				title: 'Drag to move, or click for block actions',
 			},
 		});
 		setIcon(this.handleBtn, 'grip-vertical');
@@ -512,7 +512,7 @@ class BlockGutterViewPlugin {
 				.trim();
 			this.dragGhostEl = document.body.createDiv({
 				cls: 'inkwell-block-drag-ghost',
-				text: rawPreview.length > 42 ? `${rawPreview.slice(0, 42)}…` : rawPreview || 'Bloc',
+				text: rawPreview.length > 42 ? `${rawPreview.slice(0, 42)}…` : rawPreview || 'Block',
 			});
 		}
 	}
@@ -617,8 +617,8 @@ class BlockGutterViewPlugin {
 			this.dropIndicatorEl.style.width = `${Math.round(r.width)}px`;
 			this.dropLabelEl.textContent =
 				target.block.location.scope === 'column'
-					? `Déposer dans la colonne ${target.block.location.colIndex + 1} (au-dessus)`
-					: 'Déposer au-dessus';
+					? `Drop into column ${target.block.location.colIndex + 1} (above)`
+					: 'Drop above';
 		} else if (zone === 'after') {
 			this.dropIndicatorEl.className = 'inkwell-block-drop-indicator is-horizontal';
 			this.dropIndicatorEl.style.left = `${Math.round(r.left)}px`;
@@ -626,8 +626,8 @@ class BlockGutterViewPlugin {
 			this.dropIndicatorEl.style.width = `${Math.round(r.width)}px`;
 			this.dropLabelEl.textContent =
 				target.block.location.scope === 'column'
-					? `Déposer dans la colonne ${target.block.location.colIndex + 1} (en dessous)`
-					: 'Déposer en dessous';
+					? `Drop into column ${target.block.location.colIndex + 1} (below)`
+					: 'Drop below';
 		} else {
 			// Lateral drop: 'left' or 'right'
 			const isColumnTarget = target.block.location.scope === 'column';
@@ -650,11 +650,11 @@ class BlockGutterViewPlugin {
 				const slotNum = zone === 'left' ? colIdx + 1 : colIdx + 2;
 				this.dropLabelEl.textContent =
 					zone === 'left'
-						? `Ajouter une colonne ici (col. ${slotNum}/${nextTotal})`
-						: `Ajouter une colonne ici (col. ${slotNum}/${nextTotal})`;
+						? `Add a column here (${slotNum}/${nextTotal})`
+						: `Add a column here (${slotNum}/${nextTotal})`;
 			} else {
 				this.dropLabelEl.textContent =
-					zone === 'left' ? 'Créer une colonne à gauche' : 'Créer une colonne à droite';
+					zone === 'left' ? 'Create a column on the left' : 'Create a column on the right';
 			}
 		}
 	}
@@ -757,25 +757,25 @@ class BlockGutterViewPlugin {
 	private getBlockUnitLabel(block: MovableBlock): string {
 		switch (block.kind) {
 			case 'heading':
-				return `Unité : Titre ${block.headingLevel ?? 1}`;
+				return `Block: Heading ${block.headingLevel ?? 1}`;
 			case 'list':
-				return 'Unité : Liste complète';
+				return 'Block: Full list';
 			case 'quote':
-				return 'Unité : Citation / Encadré / Dépliant';
+				return 'Block: Quote / Callout / Toggle';
 			case 'hr':
-				return 'Unité : Séparateur';
+				return 'Block: Divider';
 			case 'code':
-				return 'Unité : Bloc de code';
+				return 'Block: Code block';
 			case 'table':
-				return 'Unité : Tableau';
+				return 'Block: Table';
 			case 'math':
-				return 'Unité : Équation ($$)';
+				return 'Block: Equation ($$)';
 			case 'media':
-				return 'Unité : Média intégré';
+				return 'Block: Media embed';
 			case 'tabs':
-				return 'Unité : Onglets';
+				return 'Block: Tabs';
 			default:
-				return 'Unité : Paragraphe';
+				return 'Block: Paragraph';
 		}
 	}
 
@@ -816,10 +816,10 @@ class BlockGutterViewPlugin {
 		);
 
 		if (target.block.location.scope === 'root') {
-			addActionItem('◫ Mettre en colonne à gauche du voisin', () =>
+			addActionItem('◫ Move into a column to the left', () =>
 				this.runRelativeAction(target.block.id, 'pair-left', target.availableWidthPx),
 			);
-			addActionItem('◫ Mettre en colonne à droite du voisin', () =>
+			addActionItem('◫ Move into a column to the right', () =>
 				this.runRelativeAction(target.block.id, 'pair-right', target.availableWidthPx),
 			);
 		} else {
@@ -827,20 +827,20 @@ class BlockGutterViewPlugin {
 			const totalCols = target.totalColsInGroup ?? 2;
 
 			if (colIdx > 0) {
-				addActionItem(`← Déplacer vers la colonne ${colIdx}`, () =>
+				addActionItem(`← Move to column ${colIdx}`, () =>
 					this.runRelativeAction(target.block.id, 'to-prev-col', target.availableWidthPx),
 				);
 			}
 			if (colIdx < totalCols - 1) {
-				addActionItem(`→ Déplacer vers la colonne ${colIdx + 2}`, () =>
+				addActionItem(`→ Move to column ${colIdx + 2}`, () =>
 					this.runRelativeAction(target.block.id, 'to-next-col', target.availableWidthPx),
 				);
 			}
 			if ((target.blocksInThisColumn ?? 1) >= 2) {
-				addActionItem('◫ Isoler dans une nouvelle colonne à gauche', () =>
+				addActionItem('◫ Move into a new column on the left', () =>
 					this.runRelativeAction(target.block.id, 'split-col-left', target.availableWidthPx),
 				);
-				addActionItem('◫ Isoler dans une nouvelle colonne à droite', () =>
+				addActionItem('◫ Move into a new column on the right', () =>
 					this.runRelativeAction(target.block.id, 'split-col-right', target.availableWidthPx),
 				);
 			}
@@ -861,20 +861,20 @@ class BlockGutterViewPlugin {
 		) {
 			addSectionTitle('Transformer en');
 			const conversions: { label: string; kind: ConvertibleBlockKind }[] = [
-				{ label: 'Texte (Paragraphe)', kind: 'paragraph' },
-				{ label: 'Titre 1 (#)', kind: 'h1' },
-				{ label: 'Titre 2 (##)', kind: 'h2' },
-				{ label: 'Titre 3 (###)', kind: 'h3' },
-				{ label: 'Titre 4 (####)', kind: 'h4' },
-				{ label: 'Titre dépliant 1 (▸ #)', kind: 'toggle-h1' },
-				{ label: 'Titre dépliant 2 (▸ ##)', kind: 'toggle-h2' },
-				{ label: 'Titre dépliant 3 (▸ ###)', kind: 'toggle-h3' },
-				{ label: 'Liste à puces (-)', kind: 'bullet-list' },
-				{ label: 'Liste numérotée (1.)', kind: 'numbered-list' },
-				{ label: 'Liste de tâches ([ ])', kind: 'task-list' },
-				{ label: 'Citation (>)', kind: 'quote' },
-				{ label: 'Encadré ([!NOTE])', kind: 'callout' },
-				{ label: 'Menu dépliant (▸)', kind: 'toggle' },
+				{ label: 'Text (paragraph)', kind: 'paragraph' },
+				{ label: 'Heading 1 (#)', kind: 'h1' },
+				{ label: 'Heading 2 (##)', kind: 'h2' },
+				{ label: 'Heading 3 (###)', kind: 'h3' },
+				{ label: 'Heading 4 (####)', kind: 'h4' },
+				{ label: 'Collapsible heading 1 (▸ #)', kind: 'toggle-h1' },
+				{ label: 'Collapsible heading 2 (▸ ##)', kind: 'toggle-h2' },
+				{ label: 'Collapsible heading 3 (▸ ###)', kind: 'toggle-h3' },
+				{ label: 'Bullet list (-)', kind: 'bullet-list' },
+				{ label: 'Numbered list (1.)', kind: 'numbered-list' },
+				{ label: 'Task list ([ ])', kind: 'task-list' },
+				{ label: 'Quote (>)', kind: 'quote' },
+				{ label: 'Callout ([!NOTE])', kind: 'callout' },
+				{ label: 'Toggle block (▸)', kind: 'toggle' },
 			];
 			for (const c of conversions) {
 				addActionItem(c.label, () =>
@@ -920,7 +920,7 @@ class BlockGutterViewPlugin {
 			action === 'split-col-right'
 		) {
 			new Notice(
-				'Impossible d’ajouter une colonne supplémentaire à cet endroit (largeur disponible insuffisante).',
+				'Not enough room to add another column here.',
 			);
 		}
 	}

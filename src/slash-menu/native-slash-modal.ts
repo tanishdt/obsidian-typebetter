@@ -29,31 +29,31 @@ export class NativeSlashChoiceModal extends Modal {
 			contentEl.createEl('h3', { text: 'Utiliser le menu slash d’TypeBetter ?' });
 			contentEl.createEl('p', {
 				text:
-					'Le module « Commandes slash » d’Obsidian est actif. Pour éviter deux menus simultanés, TypeBetter va le désactiver dans les réglages de ce coffre.',
+					'Obsidian Slash commands is on. TypeBetter can turn it off for this vault so only one slash menu opens.',
 			});
 			contentEl.createEl('p', {
 				text:
-					'Vous pourrez le réactiver à tout moment dans les réglages d’Obsidian ; le menu slash d’TypeBetter sera alors désactivé, sans toucher au reste d’TypeBetter.',
+					'You can turn Obsidian Slash commands back on at any time. Doing so turns off only the TypeBetter slash menu.',
 			});
 		} else {
-			contentEl.createEl('h3', { text: 'Détection indisponible' });
+			contentEl.createEl('h3', { text: 'Cannot detect setting' });
 			contentEl.createEl('p', {
 				text:
-					'TypeBetter ne peut pas lire l’état du module « Commandes slash » d’Obsidian et ne le modifiera pas.',
+					'TypeBetter cannot read the Obsidian Slash commands setting and will not change it.',
 			});
 			contentEl.createEl('p', { text: NATIVE_SLASH_MANUAL_PROCEDURE });
 		}
 
 		const actions = new Setting(contentEl);
 		actions.addButton((btn) => {
-			btn.setButtonText('Annuler').onClick(() => this.close());
+			btn.setButtonText('Cancel').onClick(() => this.close());
 		});
 		actions.addButton((btn) => {
 			btn
 				.setButtonText(
 					this.mode === 'disable-native'
-						? 'Désactiver le menu d’Obsidian'
-						: 'Je l’ai désactivé',
+						? 'Turn off the Obsidian menu'
+						: 'I turned it off',
 				)
 				.setCta()
 				.onClick(() => {

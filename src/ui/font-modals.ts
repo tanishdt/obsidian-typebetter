@@ -31,7 +31,7 @@ export class RenameFontModal extends Modal {
 
 		new Setting(contentEl)
 			.setName('Nom d’affichage de la police')
-			.setDesc('Ce nom apparaîtra dans la barre flottante et les menus')
+			.setDesc('This name appears in the floating toolbar and menus.')
 			.addText((text) => {
 				text.setValue(this.currentName).onChange((val) => {
 					this.currentName = val.trim();
@@ -95,7 +95,7 @@ export class ConfirmDeleteFontModal extends Modal {
 
 		const actions = new Setting(contentEl);
 		actions.addButton((btn) => {
-			btn.setButtonText('Annuler').onClick(() => {
+			btn.setButtonText('Cancel').onClick(() => {
 				this.close();
 			});
 		});

@@ -11,8 +11,8 @@ export type GuardRefusal =
 
 export const REFUSAL_MESSAGES: Record<GuardRefusal, string> = {
 	tag: 'TypeBetter : modification de balise.',
-	newline: 'TypeBetter : retour à la ligne.',
-	'special-char': 'TypeBetter : caractère spécial.',
+	newline: 'TypeBetter: line break.',
+	'special-char': 'TypeBetter: special character.',
 	'partial-bold': 'TypeBetter : formatage gras partiel.',
 };
 

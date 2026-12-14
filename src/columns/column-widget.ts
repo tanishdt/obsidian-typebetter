@@ -176,8 +176,8 @@ export class ColumnWidgetController {
 		const resetRatioBtn = document.createElement('button');
 		resetRatioBtn.type = 'button';
 		resetRatioBtn.className = 'inkwell-col-btn';
-		resetRatioBtn.textContent = '= Équilibrer';
-		resetRatioBtn.title = 'Répartir les largeurs de manière équilibrée (total 100%)';
+		resetRatioBtn.textContent = '= Balance';
+		resetRatioBtn.title = 'Set equal column widths (100% total)';
 		resetRatioBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -188,8 +188,8 @@ export class ColumnWidgetController {
 		const exitTopBtn = document.createElement('button');
 		exitTopBtn.type = 'button';
 		exitTopBtn.className = 'inkwell-col-btn inkwell-col-btn-exit-top';
-		exitTopBtn.textContent = '↵ Écrire sous les colonnes';
-		exitTopBtn.title = 'Sortir du conteneur et placer le curseur en dessous (Échap)';
+		exitTopBtn.textContent = '↵ Write below columns';
+		exitTopBtn.title = 'Leave the columns and move the cursor below (Esc)';
 		exitTopBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -212,7 +212,7 @@ export class ColumnWidgetController {
 		exitBottomBtn.type = 'button';
 		exitBottomBtn.className = 'inkwell-col-btn-exit';
 		exitBottomBtn.textContent =
-			'Cliquer ici ou appuyer sur Échap pour écrire en dessous des colonnes';
+			'Click here or press Esc to write below the columns';
 		exitBottomBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
 			e.stopPropagation();

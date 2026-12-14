@@ -173,7 +173,7 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(w.disableCalls, 0);
 		assert.equal(Notice.shown.length, 1, 'single notice');
 		assert.ok(noticeTexts()[0]?.includes('Choisissez le menu souhaité'));
-		assert.ok(noticeTexts()[0]?.includes('Paramètres → TypeBetter'));
+		assert.ok(noticeTexts()[0]?.includes('Settings → TypeBetter'));
 		assert.equal(p.settings.slashConflictNoticeShown, true, 'notice remembered');
 	});
 
@@ -273,7 +273,7 @@ void describe('slash exclusivity: explicit choice in settings', () => {
 		const p = fakePlugin(appWith(w), { slashMenuEnabled: false });
 		const res = await requestInkwellSlashMenu(asPlugin(p), () => Promise.resolve(true));
 		assert.equal(res.enabled, false);
-		assert.ok(res.message?.includes('toujours actif'));
+		assert.ok(res.message?.includes('still on'));
 		assert.equal(p.settings.slashMenuEnabled, false);
 		assert.equal(p.settings.inkwellSlashChosen, false);
 		assert.equal(p.saves, 0);

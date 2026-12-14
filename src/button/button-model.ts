@@ -149,7 +149,7 @@ export function parseButton(markdown: string): ButtonParseResult {
 			data: null,
 			rawMarkdown: raw,
 			isValid: false,
-			validationError: 'Format d’en-tête de bouton non reconnu',
+			validationError: 'Unrecognized button header format',
 		};
 	}
 

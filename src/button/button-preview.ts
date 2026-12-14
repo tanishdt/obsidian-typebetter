@@ -84,7 +84,7 @@ function decorateButtonCalloutInReadingMode(
 
 		btnEl.addEventListener('click', () => {
 			new Notice(
-				`Bouton désactivé : ${parseResult.validationError || 'configuration invalide'}.`,
+				`Bouton désactivé : ${parseResult.validationError || 'invalid configuration'}.`,
 				6000,
 			);
 		});
@@ -126,7 +126,7 @@ function decorateButtonCalloutInReadingMode(
 				const url = data.target.trim();
 				if (!isValidWebUrl(url)) {
 					new Notice(
-						'Protocole de lien non autorisé. Seules les adresses HTTP et HTTPS sont acceptées.',
+						'Unsupported link protocol. Use an HTTP or HTTPS address.',
 						6000,
 					);
 					return;
@@ -147,7 +147,7 @@ function decorateButtonCalloutInReadingMode(
 					context,
 				);
 				if (!validation.canExecute) {
-					new Notice(validation.reason || 'Commande non exécutable.', 6000);
+					new Notice(validation.reason || 'This command cannot be run.', 6000);
 					return;
 				}
 
@@ -156,7 +156,7 @@ function decorateButtonCalloutInReadingMode(
 					getCommandInfo(plugin.app, commandId) || {
 						id: commandId,
 						name: commandId,
-						origin: 'Origine non déterminée',
+						origin: 'Unknown origin',
 						requiresEditor: false,
 					};
 
@@ -168,7 +168,7 @@ function decorateButtonCalloutInReadingMode(
 						isActionLocked = false;
 						const res = executeCommandSafely(plugin.app, commandId, context);
 						if (!res.success) {
-							new Notice(res.error || 'Erreur lors de l’exécution de la commande.', 6000);
+							new Notice(res.error || 'Could not run the command.', 6000);
 						}
 					},
 					onCancel: () => {

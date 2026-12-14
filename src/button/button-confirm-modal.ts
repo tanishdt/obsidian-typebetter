@@ -27,7 +27,7 @@ export class CommandConfirmModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('inkwell-button-confirm-modal');
 
-		contentEl.createEl('h2', { text: 'Exécuter la commande ?' });
+		contentEl.createEl('h2', { text: 'Run the command?' });
 
 		const infoBox = contentEl.createDiv({ cls: 'inkwell-button-confirm-info' });
 
@@ -42,13 +42,13 @@ export class CommandConfirmModal extends Modal {
 		addInfoRow('Origine :', this.options.commandItem.origin);
 		addInfoRow(
 			'Note source :',
-			this.options.context.sourcePath || 'Non spécifiée',
+			this.options.context.sourcePath || 'Not specified',
 		);
 
 		const warningBox = contentEl.createDiv({ cls: 'inkwell-button-confirm-warning' });
-		warningBox.createEl('strong', { text: '⚠️ Avertissement d’exécution' });
+		warningBox.createEl('strong', { text: '⚠️ Before running this command' });
 		warningBox.createEl('p', {
-			text: 'Cette commande peut modifier des fichiers ou déclencher des actions externes. Ses effets ne sont pas automatiquement annulables par le bouton.',
+			text: 'This command can modify files or trigger external actions. The button cannot automatically undo its effects.',
 		});
 
 		const btnRow = contentEl.createDiv({ cls: 'inkwell-button-confirm-btn-row' });
@@ -64,7 +64,7 @@ export class CommandConfirmModal extends Modal {
 
 		const confirmBtn = btnRow.createEl('button', {
 			cls: 'mod-warning',
-			text: 'Confirmer et exécuter',
+			text: 'Confirm and run',
 		});
 		confirmBtn.addEventListener('click', () => {
 			if (this.isActionLocked) return;
@@ -77,7 +77,7 @@ export class CommandConfirmModal extends Modal {
 				(!activeFile || activeFile.path !== this.options.context.sourcePath)
 			) {
 				new Notice(
-					'La note active a changé pendant la confirmation. Exécution annulée par sécurité.',
+					'The active note changed during confirmation. The command was cancelled.',
 					6000,
 				);
 				this.close();
@@ -92,7 +92,7 @@ export class CommandConfirmModal extends Modal {
 				this.options.context,
 			);
 			if (!validation.canExecute) {
-				new Notice(validation.reason || 'Exécution impossible dans le contexte actuel.', 6000);
+				new Notice(validation.reason || 'Cannot run the command here.', 6000);
 				this.close();
 				this.options.onCancel?.();
 				return;

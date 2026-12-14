@@ -351,7 +351,7 @@ describe('palette and settings validation (V0.3.0)', () => {
 
 	it('finds highlight color info by value', () => {
 		const info = getHighlightColorByValue('rgba(255, 212, 59, 0.35)');
-		assert.equal(info?.name, 'Jaune');
+		assert.equal(info?.name, 'Yellow');
 	});
 
 	it('preserves V0.2 defaultColor when updating to V0.3', () => {

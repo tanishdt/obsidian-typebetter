@@ -19,7 +19,7 @@ export function createDefaultPalettes(): CustomPalette[] {
 	return [
 		{
 			id: BUILTIN_TEXT_PALETTE_ID,
-			name: 'Palette intégrée',
+			name: 'Built-in colors',
 			type: 'text',
 			isBuiltIn: true,
 			colors: COLOR_PALETTE.map((c) => ({
@@ -30,7 +30,7 @@ export function createDefaultPalettes(): CustomPalette[] {
 		},
 		{
 			id: BUILTIN_HIGHLIGHT_PALETTE_ID,
-			name: 'Surlignages intégrés',
+			name: 'Built-in highlights',
 			type: 'highlight',
 			isBuiltIn: true,
 			colors: HIGHLIGHT_PALETTE.map((h) => ({
@@ -119,10 +119,10 @@ export function validateImportedPalettesJson(raw: unknown): ImportValidationResu
 		}
 		const data = obj as Record<string, unknown>;
 		if (data.schemaVersion !== 1) {
-			return { valid: false, error: 'Version de schéma non supportée (schemaVersion attendu: 1).' };
+			return { valid: false, error: 'Unsupported schema version. Expected schemaVersion 1.' };
 		}
 		if (!Array.isArray(data.palettes)) {
-			return { valid: false, error: 'Le champ "palettes" doit être une liste.' };
+			return { valid: false, error: 'The "palettes" field must be a list.' };
 		}
 
 		const validatedPalettes: CustomPalette[] = [];
@@ -157,7 +157,7 @@ export function validateImportedPalettesJson(raw: unknown): ImportValidationResu
 		}
 
 		if (validatedPalettes.length === 0) {
-			return { valid: false, error: 'Aucune palette valide n’a été trouvée dans le fichier.' };
+			return { valid: false, error: 'No valid palettes were found in the file.' };
 		}
 
 		return { valid: true, palettes: validatedPalettes };

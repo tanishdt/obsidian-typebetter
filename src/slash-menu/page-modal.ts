@@ -18,7 +18,7 @@ export class PageModal extends Modal {
 	}
 
 	onOpen(): void {
-		this.titleEl.setText('Créer ou lier une page');
+		this.titleEl.setText('Create or link a page');
 		this.renderInputView();
 	}
 
@@ -57,7 +57,7 @@ export class PageModal extends Modal {
 
 		inputSetting.addButton((btn) => {
 			btn
-				.setButtonText('Créer la page')
+				.setButtonText('Create page')
 				.setCta()
 				.onClick(() => {
 					void this.handleSubmit();
@@ -66,7 +66,7 @@ export class PageModal extends Modal {
 
 		inputSetting.addButton((btn) => {
 			btn
-				.setButtonText('Annuler')
+				.setButtonText('Cancel')
 				.onClick(() => {
 					this.close();
 				});
@@ -81,7 +81,7 @@ export class PageModal extends Modal {
 		}
 
 		if (/[\\/:*?"<>|]/.test(name)) {
-			new Notice('Le nom contient des caractères interdits (\\ / : * ? " < > |).');
+			new Notice('The name contains invalid characters (\\ / : * ? " < > |).');
 			return;
 		}
 
@@ -106,7 +106,7 @@ export class PageModal extends Modal {
 			this.close();
 			this.callbacks.onSubmit(name, false);
 		} catch (err) {
-			new Notice('Impossible de créer le fichier : ' + String(err));
+			new Notice('Could not create the file: ' + String(err));
 		}
 	}
 
@@ -114,7 +114,7 @@ export class PageModal extends Modal {
 		this.contentEl.empty();
 
 		const warningEl = this.contentEl.createDiv({ cls: 'inkwell-page-conflict-warning' });
-		warningEl.setText(`Une note nommée « ${existing.basename} » existe déjà dans votre coffre.`);
+		warningEl.setText(`A note named “${existing.basename}” already exists in your vault.`);
 
 		new Setting(this.contentEl)
 			.addButton((btn) => {
@@ -129,14 +129,14 @@ export class PageModal extends Modal {
 			})
 			.addButton((btn) => {
 				btn
-					.setButtonText('Choisir un autre nom')
+					.setButtonText('Choose another name')
 					.onClick(() => {
 						this.renderInputView();
 					});
 			})
 			.addButton((btn) => {
 				btn
-					.setButtonText('Annuler')
+					.setButtonText('Cancel')
 					.onClick(() => {
 						this.close();
 					});

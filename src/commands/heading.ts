@@ -15,12 +15,12 @@ export function applyHeadingToCapturedRange(
 	level: number | null,
 ): boolean {
 	if (captured.filePath !== currentFilePath) {
-		new Notice('La note a changé. Opération annulée.');
+		new Notice('The note changed. The edit was cancelled.');
 		return false;
 	}
 
 	if (captured.lineNo >= editor.lineCount()) {
-		new Notice('Le contenu a changé. Opération annulée.');
+		new Notice('The text changed. The edit was cancelled.');
 		return false;
 	}
 

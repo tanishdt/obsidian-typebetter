@@ -14,14 +14,14 @@ export interface HighlightColor {
  * 8-color palette for text colors (Inkwell V0.2.0+).
  */
 export const COLOR_PALETTE: PaletteColor[] = [
-	{ id: 'red', name: 'Rouge', hex: '#e03131' },
+	{ id: 'red', name: 'Red', hex: '#e03131' },
 	{ id: 'orange', name: 'Orange', hex: '#e8590c' },
-	{ id: 'yellow', name: 'Jaune', hex: '#d48806' },
-	{ id: 'green', name: 'Vert', hex: '#2f9e44' },
-	{ id: 'blue', name: 'Bleu', hex: '#1971c2' },
+	{ id: 'yellow', name: 'Yellow', hex: '#d48806' },
+	{ id: 'green', name: 'Green', hex: '#2f9e44' },
+	{ id: 'blue', name: 'Blue', hex: '#1971c2' },
 	{ id: 'turquoise', name: 'Turquoise', hex: '#0ca678' },
-	{ id: 'purple', name: 'Violet', hex: '#ae3ec9' },
-	{ id: 'gray', name: 'Gris', hex: '#868e96' },
+	{ id: 'purple', name: 'Purple', hex: '#ae3ec9' },
+	{ id: 'gray', name: 'Gray', hex: '#868e96' },
 ];
 
 /**
@@ -29,10 +29,10 @@ export const COLOR_PALETTE: PaletteColor[] = [
  * Tested for contrast in light and dark themes.
  */
 export const HIGHLIGHT_PALETTE: HighlightColor[] = [
-	{ id: 'yellow', name: 'Jaune', value: 'rgba(255, 212, 59, 0.35)' },
-	{ id: 'green', name: 'Vert', value: 'rgba(81, 207, 102, 0.35)' },
-	{ id: 'blue', name: 'Bleu', value: 'rgba(77, 171, 247, 0.35)' },
-	{ id: 'pink', name: 'Rose', value: 'rgba(240, 101, 149, 0.35)' },
+	{ id: 'yellow', name: 'Yellow', value: 'rgba(255, 212, 59, 0.35)' },
+	{ id: 'green', name: 'Green', value: 'rgba(81, 207, 102, 0.35)' },
+	{ id: 'blue', name: 'Blue', value: 'rgba(77, 171, 247, 0.35)' },
+	{ id: 'pink', name: 'Pink', value: 'rgba(240, 101, 149, 0.35)' },
 	{ id: 'orange', name: 'Orange', value: 'rgba(255, 146, 43, 0.35)' },
 ];
 
@@ -61,9 +61,9 @@ export const SMALL_TEXT_SIZE = '0.85em';
 export const LARGE_TEXT_SIZE = '1.25em';
 
 export const TEXT_SIZE_OPTIONS: TextSizeOption[] = [
-	{ id: 'small', name: 'Petite', value: SMALL_TEXT_SIZE, desc: '0.85em' },
-	{ id: 'normal', name: 'Normale', value: null, desc: 'Taille d’origine' },
-	{ id: 'large', name: 'Grande', value: LARGE_TEXT_SIZE, desc: '1.25em' },
+	{ id: 'small', name: 'Small', value: SMALL_TEXT_SIZE, desc: '0.85em' },
+	{ id: 'normal', name: 'Normal', value: null, desc: 'Original size' },
+	{ id: 'large', name: 'Large', value: LARGE_TEXT_SIZE, desc: '1.25em' },
 ];
 
 export const COMMON_PT_SIZES: number[] = [
@@ -77,13 +77,13 @@ export interface HeadingOption {
 }
 
 export const HEADING_OPTIONS: HeadingOption[] = [
-	{ level: null, label: 'Texte normal', desc: 'Paragraphe' },
-	{ level: 1, label: 'Titre 1', desc: 'H1' },
-	{ level: 2, label: 'Titre 2', desc: 'H2' },
-	{ level: 3, label: 'Titre 3', desc: 'H3' },
-	{ level: 4, label: 'Titre 4', desc: 'H4' },
-	{ level: 5, label: 'Titre 5', desc: 'H5' },
-	{ level: 6, label: 'Titre 6', desc: 'H6' },
+	{ level: null, label: 'Normal text', desc: 'Paragraph' },
+	{ level: 1, label: 'Heading 1', desc: 'H1' },
+	{ level: 2, label: 'Heading 2', desc: 'H2' },
+	{ level: 3, label: 'Heading 3', desc: 'H3' },
+	{ level: 4, label: 'Heading 4', desc: 'H4' },
+	{ level: 5, label: 'Heading 5', desc: 'H5' },
+	{ level: 6, label: 'Heading 6', desc: 'H6' },
 ];
 
 export function isValidPaletteColor(hex: string): boolean {
@@ -122,10 +122,10 @@ export interface FontFamilyOption {
 }
 
 export const FONT_FAMILY_OPTIONS: FontFamilyOption[] = [
-	{ id: 'sans', name: 'Sans empattement', value: 'sans-serif', desc: 'sans-serif' },
-	{ id: 'serif', name: 'Avec empattement', value: 'serif', desc: 'serif' },
+	{ id: 'sans', name: 'Sans serif', value: 'sans-serif', desc: 'sans-serif' },
+	{ id: 'serif', name: 'Serif', value: 'serif', desc: 'serif' },
 	{ id: 'mono', name: 'Monospace', value: 'monospace', desc: 'monospace' },
-	{ id: 'default', name: 'Police par défaut', value: null, desc: 'Police du contexte' },
+	{ id: 'default', name: 'Default font', value: null, desc: 'Inherited font' },
 ];
 
 export function getFontFamilyOptionById(id: FontFamilyId): FontFamilyOption | undefined {

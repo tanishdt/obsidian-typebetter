@@ -37,7 +37,7 @@ export class EditStyledTextPopover {
 
 		const activeFile = this.plugin.app.workspace.getActiveFile();
 		if (!activeFile) {
-			new Notice('Aucun fichier actif.');
+			new Notice('No active file.');
 			return false;
 		}
 
@@ -48,7 +48,7 @@ export class EditStyledTextPopover {
 
 		// Si multi-lignes, refuser
 		if (from.line !== to.line) {
-			new Notice('La sélection s’étend sur plusieurs lignes. Veuillez cibler un seul passage.');
+			new Notice('The selection spans several lines. Select one passage.');
 			return false;
 		}
 
@@ -82,7 +82,7 @@ export class EditStyledTextPopover {
 		const popover = doc.createElement('div');
 		popover.className = 'inkwell-toolbar-popover inkwell-edit-text-popover';
 		popover.setAttribute('role', 'dialog');
-		popover.setAttribute('aria-label', 'Modifier le passage entier');
+		popover.setAttribute('aria-label', 'Edit the entire styled passage');
 
 		// Empêcher les clics dans la bulle de fermer la bulle
 		popover.addEventListener('mousedown', (e) => {
@@ -92,7 +92,7 @@ export class EditStyledTextPopover {
 		// 1. Titre informatif
 		const title = doc.createElement('div');
 		title.className = 'inkwell-edit-title';
-		title.textContent = 'Modifier le passage entier';
+		title.textContent = 'Edit the entire styled passage';
 		popover.appendChild(title);
 
 		// 2. Champ de saisie
@@ -108,7 +108,7 @@ export class EditStyledTextPopover {
 
 		const btnCancel = doc.createElement('button');
 		btnCancel.className = 'inkwell-edit-btn-cancel';
-		btnCancel.textContent = 'Annuler';
+		btnCancel.textContent = 'Cancel';
 		btnCancel.addEventListener('click', (e) => {
 			e.preventDefault();
 			this.close(true);
@@ -117,7 +117,7 @@ export class EditStyledTextPopover {
 
 		const btnApply = doc.createElement('button');
 		btnApply.className = 'inkwell-edit-btn-apply mod-cta';
-		btnApply.textContent = 'Appliquer';
+		btnApply.textContent = 'Apply';
 		btnApply.addEventListener('click', (e) => {
 			e.preventDefault();
 			this.apply(input.value);
@@ -223,7 +223,7 @@ export class EditStyledTextPopover {
 		// 1. Contrôle d'identité du fichier
 		const activeFile = this.plugin.app.workspace.getActiveFile();
 		if (!activeFile || activeFile.path !== filePath) {
-			new Notice('Le fichier actif a changé. Action annulée pour protéger vos données.');
+			new Notice('The active file changed. The edit was cancelled to protect your notes.');
 			this.close(false);
 			return false;
 		}
@@ -231,7 +231,7 @@ export class EditStyledTextPopover {
 		// 2. Contrôle de concurrence sur le contenu de la ligne
 		const currentLineText = editor.getLine(lineNo);
 		if (currentLineText !== originalLineText) {
-			new Notice('La note a été modifiée entre-temps. Action annulée pour protéger vos données.');
+			new Notice('The note changed. The edit was cancelled to protect your notes.');
 			this.close(false);
 			return false;
 		}

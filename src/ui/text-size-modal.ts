@@ -16,7 +16,7 @@ export class TextSizeModal extends FuzzySuggestModal<TextSizeOption> {
 		super(app);
 		this.plugin = plugin;
 		this.captured = captured;
-		this.setPlaceholder('Choisir une taille de texte...');
+		this.setPlaceholder('Choose a text size...');
 	}
 
 	getItems(): TextSizeOption[] {

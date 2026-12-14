@@ -83,7 +83,7 @@ export class VisualButtonWidget extends WidgetType {
 				e.preventDefault();
 				e.stopPropagation();
 				new Notice(
-					`Bouton désactivé : ${this.parseResult.validationError || 'configuration invalide'}. Utilisez le menu pour le modifier.`,
+					`Bouton désactivé : ${this.parseResult.validationError || 'invalid configuration'}. Utilisez le menu pour le modifier.`,
 					6000,
 				);
 			});
@@ -131,7 +131,7 @@ export class VisualButtonWidget extends WidgetType {
 			const menu = new Menu();
 
 			menu.addItem((item) => {
-				item.setTitle('Modifier le bouton')
+				item.setTitle('Edit button')
 					.setIcon('pencil')
 					.onClick(() => {
 						const modal = new ButtonModal(this.plugin.app, {
@@ -145,7 +145,7 @@ export class VisualButtonWidget extends WidgetType {
 									},
 									userEvent: 'inkwell.button.edit',
 								});
-								new Notice('Bouton d’action mis à jour.');
+								new Notice('Action button updated.');
 							},
 						});
 						modal.open();
@@ -165,12 +165,12 @@ export class VisualButtonWidget extends WidgetType {
 							},
 							userEvent: 'inkwell.button.duplicate',
 						});
-						new Notice('Bouton dupliqué.');
+						new Notice('Button duplicated.');
 					});
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Supprimer le bouton')
+				item.setTitle('Delete button')
 					.setIcon('trash')
 					.onClick(() => {
 						view.dispatch({
@@ -181,7 +181,7 @@ export class VisualButtonWidget extends WidgetType {
 							},
 							userEvent: 'inkwell.button.delete',
 						});
-						new Notice('Bouton supprimé.');
+						new Notice('Button deleted.');
 					});
 			});
 
@@ -234,7 +234,7 @@ export class VisualButtonWidget extends WidgetType {
 				const url = data.target.trim();
 				if (!isValidWebUrl(url)) {
 					new Notice(
-						'Protocole de lien non autorisé. Seules les adresses HTTP et HTTPS sont acceptées.',
+						'Unsupported link protocol. Use an HTTP or HTTPS address.',
 						6000,
 					);
 					return;
@@ -255,7 +255,7 @@ export class VisualButtonWidget extends WidgetType {
 					context,
 				);
 				if (!validation.canExecute) {
-					new Notice(validation.reason || 'Commande non exécutable.', 6000);
+					new Notice(validation.reason || 'This command cannot be run.', 6000);
 					return;
 				}
 
@@ -264,7 +264,7 @@ export class VisualButtonWidget extends WidgetType {
 					getCommandInfo(this.plugin.app, commandId) || {
 						id: commandId,
 						name: commandId,
-						origin: 'Origine non déterminée',
+						origin: 'Unknown origin',
 						requiresEditor: false,
 					};
 
@@ -277,7 +277,7 @@ export class VisualButtonWidget extends WidgetType {
 						this.isActionLocked = false;
 						const res = executeCommandSafely(this.plugin.app, commandId, context);
 						if (!res.success) {
-							new Notice(res.error || 'Erreur lors de l’exécution de la commande.', 6000);
+							new Notice(res.error || 'Could not run the command.', 6000);
 						}
 					},
 					onCancel: () => {

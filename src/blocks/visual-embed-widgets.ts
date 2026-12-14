@@ -86,7 +86,7 @@ class VisualTableController {
 			addRowBtn.type = 'button';
 			addRowBtn.className = 'inkwell-visual-table-action-btn';
 			addRowBtn.textContent = '+ Ligne';
-			addRowBtn.title = 'Ajouter une ligne au tableau';
+			addRowBtn.title = 'Add a table row';
 			addRowBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
 				this.addRow();
@@ -96,8 +96,8 @@ class VisualTableController {
 			const addColBtn = document.createElement('button');
 			addColBtn.type = 'button';
 			addColBtn.className = 'inkwell-visual-table-action-btn';
-			addColBtn.textContent = '+ Colonne';
-			addColBtn.title = 'Ajouter une colonne au tableau';
+			addColBtn.textContent = '+ Column';
+			addColBtn.title = 'Add a table column';
 			addColBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
 				this.addColumn();
@@ -109,7 +109,7 @@ class VisualTableController {
 				delRowBtn.type = 'button';
 				delRowBtn.className = 'inkwell-visual-table-action-btn';
 				delRowBtn.textContent = '− Ligne';
-				delRowBtn.title = 'Supprimer la dernière ligne';
+				delRowBtn.title = 'Remove the last row';
 				delRowBtn.addEventListener('mousedown', (e) => {
 					e.preventDefault();
 					this.removeLastRow();
@@ -121,8 +121,8 @@ class VisualTableController {
 				const delColBtn = document.createElement('button');
 				delColBtn.type = 'button';
 				delColBtn.className = 'inkwell-visual-table-action-btn';
-				delColBtn.textContent = '− Colonne';
-				delColBtn.title = 'Supprimer la dernière colonne';
+				delColBtn.textContent = '− Column';
+				delColBtn.title = 'Remove the last column';
 				delColBtn.addEventListener('mousedown', (e) => {
 					e.preventDefault();
 					this.removeLastColumn();
@@ -498,8 +498,8 @@ export class VisualMediaEmbedWidget extends WidgetType {
 			srcBtn.type = 'button';
 			srcBtn.className = 'inkwell-visual-media-source-btn';
 			srcBtn.title = this.isEditingRaw
-				? 'Revenir à l’aperçu du média'
-				: 'Modifier le lien ou la taille du média';
+				? 'Return to the media preview'
+				: 'Change the media link or size';
 			setIcon(srcBtn, this.isEditingRaw ? 'check' : 'code-2');
 			srcBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
@@ -578,7 +578,7 @@ export class VisualMediaEmbedWidget extends WidgetType {
 				setIcon(iconSpan, 'file-question');
 				missingCard.appendChild(iconSpan);
 				const msgSpan = document.createElement('span');
-				msgSpan.textContent = `Média introuvable dans le coffre : ${this.embed.target}`;
+				msgSpan.textContent = `Media not found in the vault: ${this.embed.target}`;
 				missingCard.appendChild(msgSpan);
 				wrap.appendChild(missingCard);
 				return;
@@ -747,18 +747,18 @@ class VisualMathMermaidController {
 
 		const badge = document.createElement('span');
 		badge.className = 'inkwell-visual-math-mermaid-badge';
-		badge.textContent = this.kind === 'math' ? 'Équation (LaTeX)' : 'Diagramme Mermaid';
+		badge.textContent = this.kind === 'math' ? 'Equation (LaTeX)' : 'Mermaid diagram';
 		headerBar.appendChild(badge);
 
 		const toggleEditBtn = document.createElement('button');
 		toggleEditBtn.type = 'button';
 		toggleEditBtn.className = 'inkwell-visual-math-mermaid-edit-btn';
-		toggleEditBtn.textContent = this.isEditingSource ? '✓ Terminer l’édition' : '✎ Éditer la source';
+		toggleEditBtn.textContent = this.isEditingSource ? '✓ Done editing' : '✎ Edit source';
 		toggleEditBtn.title = this.isEditingSource
-			? 'Masquer l’éditeur de source et conserver uniquement l’aperçu'
+			? 'Hide the source editor and keep the preview'
 			: this.kind === 'math'
-				? 'Modifier la formule LaTeX sans afficher les délimiteurs $$'
-				: 'Modifier le code du diagramme Mermaid sans afficher les délimiteurs ```';
+				? 'Edit the LaTeX formula without the $$ delimiters'
+				: 'Edit the Mermaid diagram without the code fences';
 		toggleEditBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -797,7 +797,7 @@ class VisualMathMermaidController {
 			area.rows = Math.max(2, this.innerSource.split('\n').length);
 			area.placeholder =
 				this.kind === 'math'
-					? 'Saisissez votre équation LaTeX (ex: E = mc^2)…'
+					? 'Enter a LaTeX equation (for example, E = mc^2)…'
 					: 'Saisissez votre diagramme Mermaid (ex: flowchart LR\n    A --> B)…';
 
 			area.addEventListener('input', () => {
@@ -833,7 +833,7 @@ class VisualMathMermaidController {
 			emptyEl.className = 'inkwell-visual-math-mermaid-empty';
 			emptyEl.textContent =
 				this.kind === 'math'
-					? 'Équation vide — cliquez pour saisir une formule LaTeX'
+					? 'Empty equation. Click to enter a LaTeX formula.'
 					: 'Diagramme Mermaid vide — cliquez pour saisir du code Mermaid';
 			this.previewContainerEl.appendChild(emptyEl);
 			return;
@@ -1014,7 +1014,7 @@ export class VisualColumnTocWidget extends WidgetType {
 
 		const titleEl = document.createElement('span');
 		titleEl.className = 'inkwell-visual-toc-title';
-		titleEl.textContent = this.title.trim() || 'Table des matières';
+		titleEl.textContent = this.title.trim() || 'Table of contents';
 		header.appendChild(titleEl);
 
 		const badgeEl = document.createElement('span');
@@ -1026,7 +1026,7 @@ export class VisualColumnTocWidget extends WidgetType {
 		freezeBtn.type = 'button';
 		freezeBtn.className = 'inkwell-visual-toc-freeze-btn';
 		freezeBtn.textContent = 'Statique';
-		freezeBtn.title = 'Convertir en liste statique de liens [[#Titre]]';
+		freezeBtn.title = 'Convert to a static list of links, such as [[#Heading]]';
 		freezeBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
@@ -1055,7 +1055,7 @@ export class VisualColumnTocWidget extends WidgetType {
 		if (headings.length === 0) {
 			const emptyEl = document.createElement('div');
 			emptyEl.className = 'inkwell-visual-toc-empty';
-			emptyEl.textContent = 'Aucun titre dans cette note.';
+			emptyEl.textContent = 'No headings in this note.';
 			listEl.appendChild(emptyEl);
 		} else {
 			const minLevel = Math.min(...headings.map((h) => h.level));

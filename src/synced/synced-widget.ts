@@ -191,7 +191,7 @@ export class VisualSyncedBlockController {
 		this.actionsBtnEl = rightEl.createDiv({
 			cls: 'inkwell-synced-actions-btn',
 			attr: {
-				'aria-label': 'Options du bloc synchronisé',
+				'aria-label': 'Synced block options',
 				tabindex: '0',
 				role: 'button',
 			},
@@ -225,19 +225,19 @@ export class VisualSyncedBlockController {
 		const lease = this.plugin.syncedBlockManager.getLeaseInfo(this.reference.targetPath);
 		if (lease?.hasConflict) {
 			this.badgeEl.className = 'inkwell-synced-badge is-conflict';
-			this.badgeEl.setText('Conflit détecté');
+			this.badgeEl.setText('Conflict detected');
 			return;
 		}
 
 		if (this.isEditing) {
 			this.badgeEl.className = 'inkwell-synced-badge is-editing';
-			this.badgeEl.setText('Édition en cours');
+			this.badgeEl.setText('Editing');
 		} else if (lease) {
 			this.badgeEl.className = 'inkwell-synced-badge is-locked';
-			this.badgeEl.setText('Édité ailleurs');
+			this.badgeEl.setText('Being edited elsewhere');
 		} else {
 			this.badgeEl.className = 'inkwell-synced-badge is-synced';
-			this.badgeEl.setText('Synchronisé');
+			this.badgeEl.setText('Synced');
 		}
 	}
 
@@ -271,7 +271,7 @@ export class VisualSyncedBlockController {
 
 			const createBtn = missingEl.createEl('button', {
 				cls: 'mod-cta inkwell-synced-create-source-btn',
-				text: 'Créer la note',
+				text: 'Create note',
 			});
 			createBtn.addEventListener('click', (e) => {
 				e.stopPropagation();
@@ -285,7 +285,7 @@ export class VisualSyncedBlockController {
 		if (!this.plugin.syncedBlockManager.beginResolution(sourceFile.path)) {
 			this.contentHostEl.createDiv({
 				cls: 'inkwell-synced-cycle-warning',
-				text: '⚠️ Référence circulaire détectée sur ce bloc synchronisé.',
+				text: '⚠️ This synced block contains a circular reference.',
 			});
 			return;
 		}
@@ -320,7 +320,7 @@ export class VisualSyncedBlockController {
 		if (body.trim().length === 0) {
 			previewContainer.createDiv({
 				cls: 'inkwell-synced-empty-hint',
-				text: 'Bloc synchronisé vide — Cliquez pour écrire du contenu.',
+				text: 'Empty synced block. Click to add content.',
 			});
 		} else {
 			await MarkdownRenderer.render(
@@ -335,7 +335,7 @@ export class VisualSyncedBlockController {
 		// Click to edit banner / overlay
 		const editOverlay = previewContainer.createDiv({
 			cls: 'inkwell-synced-edit-overlay',
-			text: 'Cliquer pour éditer ce bloc',
+			text: 'Click to edit this block',
 		});
 		editOverlay.addEventListener('click', (e) => {
 			e.stopPropagation();
@@ -371,7 +371,7 @@ export class VisualSyncedBlockController {
 
 		if (!acquired) {
 			new Notice(
-				'Ce bloc synchronisé est déjà en cours d’édition dans un autre onglet.',
+				'This synced block is already being edited in another tab.',
 			);
 			return;
 		}
@@ -494,7 +494,7 @@ export class VisualSyncedBlockController {
 
 		this.conflictBannerEl.createDiv({
 			cls: 'inkwell-synced-conflict-msg',
-			text: '⚠️ La note source a été modifiée ailleurs pendant votre édition.',
+			text: '⚠️ The source note changed while you were editing.',
 		});
 
 		const btnsEl = this.conflictBannerEl.createDiv({
@@ -545,7 +545,7 @@ export class VisualSyncedBlockController {
 		if (!result.success) {
 			new Notice(
 				result.error ||
-					'Échec de la sauvegarde de récupération. Le conflit reste actif pour protéger vos données.',
+					'The recovery copy could not be saved. The conflict stays open to protect your data.',
 				8000,
 			);
 			return;
@@ -579,10 +579,10 @@ export class VisualSyncedBlockController {
 		}
 
 		const actionLabel =
-			choice === 'keep-mine' ? 'Brouillon local conservé' : 'Version source rechargée';
+			choice === 'keep-mine' ? 'Kept local draft' : 'Reloaded source version';
 		const noticeMsg =
-			`Conflit résolu (${actionLabel}).\n` +
-			`Sauvegardes de récupération dans ${this.plugin.syncedBlockManager.getDefaultFolder()}/conflits/ :\n` +
+			`Conflict resolved (${actionLabel}).\n` +
+			`Recovery copies in ${this.plugin.syncedBlockManager.getDefaultFolder()}/conflits/ :\n` +
 			`• ${result.localBackupPath}\n` +
 			`• ${result.sourceBackupPath}`;
 
@@ -608,17 +608,17 @@ export class VisualSyncedBlockController {
 			);
 			if (!preserved.success) {
 				new Notice(
-					`${preserved.error ?? 'Échec de la sauvegarde de récupération.'}\n` +
-						'Le bloc reste en édition pour ne pas perdre votre brouillon. ' +
-						'Résolvez le conflit ou réessayez.',
+					`${preserved.error ?? 'Could not save the recovery copy.'}\n` +
+						'Editing remains open so you do not lose your draft. ' +
+						'Resolve the conflict or try again.',
 					10000,
 				);
 				return;
 			}
 			if (preserved.localBackupPath && !preserved.alreadyPreserved) {
 				new Notice(
-					'Conflit non résolu : la source n’a pas été modifiée.\n' +
-						`Sauvegardes créées dans ${this.plugin.syncedBlockManager.getDefaultFolder()}/conflits/ :\n` +
+					'Conflict not resolved: the source was not changed.\n' +
+						`Recovery copies in ${this.plugin.syncedBlockManager.getDefaultFolder()}/conflits/ :\n` +
 						`• ${preserved.localBackupPath}` +
 						(preserved.sourceBackupPath ? `\n• ${preserved.sourceBackupPath}` : ''),
 					10000,
@@ -657,7 +657,7 @@ export class VisualSyncedBlockController {
 		});
 
 		menu.addItem((item) => {
-			item.setTitle('Copier la référence')
+			item.setTitle('Copy reference')
 				.setIcon('copy')
 				.onClick(async () => {
 					const text = serializeSyncedReference(
@@ -666,7 +666,7 @@ export class VisualSyncedBlockController {
 						this.reference.syncId,
 					);
 					await navigator.clipboard.writeText(text);
-					new Notice('Référence du bloc synchronisé copiée dans le presse-papiers.');
+					new Notice('Synced block reference copied to the clipboard.');
 				});
 		});
 
@@ -680,7 +680,7 @@ export class VisualSyncedBlockController {
 
 		if (!this.isEditing) {
 			menu.addItem((item) => {
-				item.setTitle('Éditer ici')
+				item.setTitle('Edit here')
 					.setIcon('edit-3')
 					.onClick(() => {
 						void this.startEditing();
@@ -688,7 +688,7 @@ export class VisualSyncedBlockController {
 			});
 		} else {
 			menu.addItem((item) => {
-				item.setTitle('Terminer l’édition')
+				item.setTitle('Done editing')
 					.setIcon('check')
 					.onClick(() => {
 						void this.switchToPreview();
@@ -728,7 +728,7 @@ export class VisualSyncedBlockController {
 			userEvent: 'inkwell.synced.dissociate',
 		});
 
-		new Notice('Occurrence dissociée : le bloc est désormais un texte indépendant.');
+		new Notice('This occurrence was detached and is now independent text.');
 	}
 
 	private async createMissingSourceFile(): Promise<void> {
@@ -744,10 +744,10 @@ export class VisualSyncedBlockController {
 				this.reference.targetPath,
 				fullMarkdown,
 			);
-			new Notice(`Note source créée : ${this.reference.targetPath}`);
+			new Notice(`Source note created: ${this.reference.targetPath}`);
 			await this.renderPreview();
 		} catch (e) {
-			new Notice(`Impossible de créer la source : ${(e as Error).message}`);
+			new Notice(`Could not create source: ${(e as Error).message}`);
 		}
 	}
 

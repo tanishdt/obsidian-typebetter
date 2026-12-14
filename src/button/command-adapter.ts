@@ -90,7 +90,7 @@ function resolveCommandOrigin(app: App, commandId: string): string {
 		}
 	}
 
-	return 'Origine non déterminée';
+	return 'Unknown origin';
 }
 
 /**
@@ -182,7 +182,7 @@ export function validateCommandExecution(
 	const cmdInfo = getCommandInfo(app, commandId) ?? {
 		id: commandId,
 		name: cmd.name || commandId,
-		origin: 'Origine non déterminée',
+		origin: 'Unknown origin',
 		requiresEditor: false,
 	};
 
@@ -191,7 +191,7 @@ export function validateCommandExecution(
 		return {
 			canExecute: false,
 			reason:
-				'Cette commande d’édition ne peut pas être exécutée depuis une colonne ou un onglet.',
+				'This editing command cannot run from a column or tab.',
 			command: cmdInfo,
 		};
 	}
@@ -202,7 +202,7 @@ export function validateCommandExecution(
 		return {
 			canExecute: false,
 			reason:
-				'La note active a changé ou ne correspond plus à l’emplacement du bouton.',
+				'The active note changed or no longer matches the button’s location.',
 			command: cmdInfo,
 		};
 	}
@@ -222,7 +222,7 @@ export function validateCommandExecution(
 			// If checkCallback throws, do not force execution
 			return {
 				canExecute: false,
-				reason: 'La vérification de disponibilité de la commande a échoué.',
+				reason: 'Could not check command availability.',
 				command: cmdInfo,
 			};
 		}
@@ -234,7 +234,7 @@ export function validateCommandExecution(
 		if (!activeView || !activeView.editor) {
 			return {
 				canExecute: false,
-				reason: 'Cette commande nécessite un éditeur de note actif.',
+				reason: 'This command requires an active note editor.',
 				command: cmdInfo,
 			};
 		}
@@ -244,14 +244,14 @@ export function validateCommandExecution(
 			if (isAllowed === false) {
 				return {
 					canExecute: false,
-					reason: 'La commande signale que l’éditeur actif ne remplit pas ses conditions d’exécution.',
+					reason: 'The active editor does not meet the command’s requirements.',
 					command: cmdInfo,
 				};
 			}
 		} catch {
 			return {
 				canExecute: false,
-				reason: 'La vérification d’éditeur de la commande a échoué.',
+				reason: 'Could not check editor compatibility for this command.',
 				command: cmdInfo,
 			};
 		}
@@ -275,7 +275,7 @@ export function executeCommandSafely(
 	if (!validation.canExecute) {
 		return {
 			success: false,
-			error: validation.reason || 'Exécution impossible.',
+			error: validation.reason || 'Could not run the command.',
 		};
 	}
 

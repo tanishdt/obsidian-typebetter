@@ -48,7 +48,7 @@ export class AdoptModal extends Modal {
 					});
 			})
 			.addButton((btn) => {
-				btn.setButtonText('Annuler').onClick(() => {
+				btn.setButtonText('Cancel').onClick(() => {
 					this.confirmed = false;
 					this.close();
 					if (this.options.onCancel) this.options.onCancel();

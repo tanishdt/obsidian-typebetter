@@ -226,7 +226,7 @@ export function registerCommands(
 	// Edit styled text popover command (Prototype)
 	plugin.addCommand({
 		id: 'edit-styled-text',
-		name: 'Modifier le passage entier...',
+		name: 'Edit the entire styled passage...',
 		editorCallback: (editor) => {
 			plugin.editPopover.open(editor);
 		},
@@ -259,7 +259,7 @@ export function registerCommands(
 
 	plugin.addCommand({
 		id: 'toggle-underline',
-		name: 'Souligné (HTML)',
+		name: 'Underline (HTML)',
 		editorCallback: (editor) =>
 			toggleSelectionFormat(
 				editor,
@@ -271,7 +271,7 @@ export function registerCommands(
 
 	plugin.addCommand({
 		id: 'toggle-strikethrough',
-		name: 'Barré (HTML)',
+		name: 'Strikethrough (HTML)',
 		editorCallback: (editor) =>
 			toggleSelectionFormat(
 				editor,
@@ -294,7 +294,7 @@ export function registerCommands(
 
 	plugin.addCommand({
 		id: 'insert-synced-block',
-		name: 'Insérer un bloc synchronisé',
+		name: 'Insert a synced block',
 		editorCallback: (editor) => {
 			const modal = new SyncedBlockModal(plugin.app, plugin, {
 				onInsert: (markdown) => {
@@ -307,7 +307,7 @@ export function registerCommands(
 
 	plugin.addCommand({
 		id: 'insert-bookmark-card',
-		name: 'Insérer un aperçu de lien Web',
+		name: 'Insert a web link preview',
 		editorCallback: (editor) => {
 			const modal = new BookmarkModal(plugin.app, {
 				onSave: (_data, markdown) => {
@@ -320,7 +320,7 @@ export function registerCommands(
 
 	plugin.addCommand({
 		id: 'insert-action-button',
-		name: 'Insérer un bouton d’action',
+		name: 'Insert an action button',
 		editorCallback: (editor) => {
 			const modal = new ButtonModal(plugin.app, {
 				onSave: (_data, markdown) => {

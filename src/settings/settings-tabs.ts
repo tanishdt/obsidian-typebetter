@@ -6,16 +6,16 @@
 export type SettingsTabId = 'general' | 'toolbar' | 'slash';
 
 export const SETTINGS_TABS: ReadonlyArray<{ id: SettingsTabId; label: string }> = [
-	{ id: 'general', label: 'Paramètres généraux' },
+	{ id: 'general', label: 'General' },
 	{ id: 'toolbar', label: 'Toolbar' },
-	{ id: 'slash', label: 'Menu /' },
+	{ id: 'slash', label: 'Slash menu' },
 ];
 
 export function getVisibleSettingsTabs(settings: { toolbarEnabled: boolean }): SettingsTabId[] {
 	return SETTINGS_TABS.map((t) => t.id).filter((id) => id !== 'toolbar' || settings.toolbarEnabled);
 }
 
-/** Falls back to "Paramètres généraux" when the requested tab is not visible. */
+/** Falls back to "General" when the requested tab is not visible. */
 export function resolveSettingsTab(
 	requested: SettingsTabId | null | undefined,
 	settings: { toolbarEnabled: boolean },
@@ -59,7 +59,7 @@ export function renderSettingsTabBar(
 ): void {
 	const bar = containerEl.createDiv({
 		cls: 'inkwell-settings-tabs',
-		attr: { role: 'tablist', 'aria-label': 'Sections des réglages d’TypeBetter' },
+		attr: { role: 'tablist', 'aria-label': 'TypeBetter settings sections' },
 	});
 	const tabs = SETTINGS_TABS.filter((t) => visible.includes(t.id));
 	tabs.forEach((tab, index) => {

@@ -214,7 +214,7 @@ export class VisualCalloutController {
 			const settingsBtn = document.createElement('button');
 			settingsBtn.type = 'button';
 			settingsBtn.className = 'inkwell-visual-callout-settings-btn';
-			settingsBtn.title = 'Personnaliser l’apparence de l’encadré';
+			settingsBtn.title = 'Customize callout appearance';
 			settingsBtn.setAttribute('aria-label', settingsBtn.title);
 			setIcon(settingsBtn, 'settings');
 			settingsBtn.addEventListener('click', (e) => {
@@ -230,7 +230,7 @@ export class VisualCalloutController {
 		sourceBtn.type = 'button';
 		sourceBtn.className = 'inkwell-visual-callout-source-btn';
 		sourceBtn.title = this.isRawSourceMode
-			? 'Revenir à l’édition visuelle'
+			? 'Return to visual editing'
 			: 'Afficher / modifier le balisage Markdown (source)';
 		sourceBtn.setAttribute('aria-label', sourceBtn.title);
 		setIcon(sourceBtn, 'code-2');
@@ -270,14 +270,14 @@ export class VisualCalloutController {
 
 			const titleSpan = document.createElement('span');
 			titleSpan.className = 'inkwell-visual-toc-title';
-			titleSpan.textContent = this.data.title.trim() || 'Table des matières';
+			titleSpan.textContent = this.data.title.trim() || 'Table of contents';
 			tocHeader.appendChild(titleSpan);
 
 			const badgeSpan = document.createElement('span');
 			badgeSpan.className = 'inkwell-visual-toc-badge';
 			badgeSpan.textContent = 'Dynamique';
 			badgeSpan.title =
-				'S’actualise automatiquement à l’ajout, au renommage et à la suppression d’un titre.';
+				'Updates automatically when you add, rename, or remove a heading.';
 			tocHeader.appendChild(badgeSpan);
 
 			const freezeBtn = document.createElement('button');
@@ -285,7 +285,7 @@ export class VisualCalloutController {
 			freezeBtn.className = 'inkwell-visual-toc-freeze-btn';
 			freezeBtn.textContent = 'Convertir en statique';
 			freezeBtn.title =
-				'Remplace ce bloc dynamique par une liste statique de liens internes [[#Titre]]';
+				'Replace this dynamic block with a static list of internal links, such as [[#Heading]].';
 			freezeBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
 				e.stopPropagation();
@@ -313,8 +313,8 @@ export class VisualCalloutController {
 			this.foldBtnEl.setAttribute(
 				'aria-label',
 				this.data.foldMode === 'collapsed'
-					? 'Déplier le menu dépliant'
-					: 'Replier le menu dépliant',
+					? 'Expand the toggle block'
+					: 'Collapse the toggle block',
 			);
 			this.foldBtnEl.setAttribute(
 				'aria-expanded',
@@ -335,7 +335,7 @@ export class VisualCalloutController {
 			this.titleInputEl.type = 'text';
 			this.titleInputEl.className = 'inkwell-visual-toggle-title-input';
 			this.titleInputEl.value = this.data.title;
-			this.titleInputEl.placeholder = 'Titre du menu dépliant…';
+			this.titleInputEl.placeholder = 'Toggle block title…';
 			this.titleInputEl.addEventListener('input', () => {
 				this.data.title = this.titleInputEl?.value ?? '';
 				this.syncDataToParent('input.type');
@@ -389,7 +389,7 @@ export class VisualCalloutController {
 				this.titleInputEl.type = 'text';
 				this.titleInputEl.className = 'inkwell-visual-callout-title-input';
 				this.titleInputEl.value = this.data.title;
-				this.titleInputEl.placeholder = 'Titre de l’encadré…';
+				this.titleInputEl.placeholder = 'Callout title…';
 				this.titleInputEl.addEventListener('input', () => {
 					this.data.title = this.titleInputEl?.value ?? '';
 					this.syncDataToParent('input.type');
@@ -497,7 +497,7 @@ export class VisualCalloutController {
 		if (this.foldBtnEl) {
 			this.foldBtnEl.setAttribute(
 				'aria-label',
-				isCollapsed ? 'Déplier le menu dépliant' : 'Replier le menu dépliant',
+				isCollapsed ? 'Expand the toggle block' : 'Collapse the toggle block',
 			);
 			this.foldBtnEl.setAttribute('aria-expanded', isCollapsed ? 'false' : 'true');
 			this.foldBtnEl.empty();
@@ -622,7 +622,7 @@ export class VisualCalloutController {
 		(parentEl as unknown as { cmViewRef?: EditorView }).cmViewRef = view;
 		view.contentDOM.setAttribute(
 			'aria-label',
-			this.data.foldMode === 'none' ? 'Contenu de l’encadré' : 'Contenu du menu dépliant',
+			this.data.foldMode === 'none' ? 'Callout content' : 'Toggle block content',
 		);
 		view.dom.addEventListener('mousedown', (e) => {
 			e.stopPropagation();
@@ -760,7 +760,7 @@ export class VisualCalloutController {
 			const emptyEl = document.createElement('div');
 			emptyEl.className = 'inkwell-visual-toc-empty';
 			emptyEl.textContent =
-				'Aucun titre dans cette note. Ajoutez un titre (H1 à H6) pour qu’il apparaisse automatiquement ici.';
+				'No headings in this note. Add an H1–H6 heading and it will appear here.';
 			this.tocListEl.appendChild(emptyEl);
 			return;
 		}

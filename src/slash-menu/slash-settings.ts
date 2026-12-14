@@ -43,9 +43,9 @@ export function renderSlashMenuSetting(
 	};
 
 	const setting = new Setting(containerEl)
-		.setName('Menu d’insertion slash (/)')
+		.setName('Slash insert menu (/)')
 		.setDesc(
-			'Ouvre un menu flottant d’insertion rapide lorsque vous tapez / au début d’une ligne vide. Ce menu et les « Commandes slash » d’Obsidian sont exclusifs : un seul des deux est utilisé.',
+			'Show an insert menu when you type / at the start of a blank line. Only one slash menu can be active at a time.',
 		)
 		.addToggle((toggle) => {
 			toggle.setValue(plugin.settings.slashMenuEnabled).onChange(async (value) => {
@@ -61,30 +61,30 @@ export function renderSlashMenuSetting(
 	const statusEl = setting.descEl.createDiv({ cls: 'setting-item-description' });
 	if (wasTurnedOff) {
 		statusEl.setText(
-			'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’TypeBetter a été désactivé. Réactivez-le ici pour désactiver de nouveau celui d’Obsidian.',
+			'Obsidian Slash commands is on again, so the TypeBetter slash menu is off. Turn it on here to switch back.',
 		);
 	} else if (native === 'enabled') {
-		statusEl.setText('État des « Commandes slash » d’Obsidian : actives.');
+		statusEl.setText('Obsidian Slash commands: on.');
 	} else if (native === 'disabled') {
-		statusEl.setText('État des « Commandes slash » d’Obsidian : désactivées.');
+		statusEl.setText('Obsidian Slash commands: off.');
 	} else {
 		statusEl.setText(
-			`État des « Commandes slash » d’Obsidian : détection indisponible. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
+			`Obsidian Slash commands: could not detect. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 		);
 	}
 
 	// Both menus enabled without an explicit choice: offer the choice explicitly.
 	if (decision === 'conflict' || decision === 'unknown') {
 		new Setting(containerEl)
-			.setName('Choisir le menu slash')
+			.setName('Choose the slash menu')
 			.setDesc(
 				decision === 'conflict'
-					? 'Les deux menus sont actifs : celui d’TypeBetter ne s’ouvre pas tant qu’un choix n’est pas fait.'
-					: 'Le menu d’TypeBetter ne s’ouvre pas tant que vous n’avez pas confirmé la désactivation manuelle du menu d’Obsidian.',
+					? 'Both menus are on. TypeBetter waits for you to choose which menu to use.'
+					: 'TypeBetter waits for you to confirm that Obsidian Slash commands is off.',
 			)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Utiliser le menu d’TypeBetter')
+					.setButtonText('Use the TypeBetter menu')
 					.setCta()
 					.onClick(() => {
 						void chooseInkwell();
@@ -93,7 +93,7 @@ export function renderSlashMenuSetting(
 			.addButton((btn) => {
 				btn
 					.setButtonText(
-						decision === 'conflict' ? 'Garder le menu d’Obsidian' : 'Désactiver le menu d’TypeBetter',
+						decision === 'conflict' ? 'Keep the Obsidian menu' : 'Turn off the TypeBetter menu',
 					)
 					.onClick(() => {
 						void (async () => {

@@ -130,14 +130,14 @@ export function evaluateColorContrast(params: {
 
 	let effectiveBgRgb: RgbColor = { r: baseBgRgb.r, g: baseBgRgb.g, b: baseBgRgb.b, a: 1 };
 	let backgroundUsedDesc = isReal
-		? `Fond affiché (${baseBgStr})`
-		: `Fond de référence (${baseBgStr})`;
+		? `Displayed background (${baseBgStr})`
+		: `Reference background (${baseBgStr})`;
 
 	if (params.highlightColor) {
 		const hlRgb = parseCssColor(params.highlightColor);
 		if (hlRgb) {
 			effectiveBgRgb = blendAlpha(hlRgb, baseBgRgb);
-			backgroundUsedDesc = `Surlignage (${params.highlightColor}) sur ${isReal ? 'fond affiché' : 'fond de référence'} (${baseBgStr})`;
+			backgroundUsedDesc = `Highlight (${params.highlightColor}) on ${isReal ? 'displayed background' : 'reference background'} (${baseBgStr})`;
 		}
 	}
 
@@ -189,7 +189,7 @@ export function createMixedContrastEvaluation(reason: string): ContrastEvaluatio
 	return {
 		ratio: 0,
 		ratioFormatted: 'Mixte',
-		backgroundUsed: 'Sélection multiple',
+		backgroundUsed: 'Multiple selections',
 		passesNormal: false,
 		passesLarge: false,
 		isMixed: true,

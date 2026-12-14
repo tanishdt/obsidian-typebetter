@@ -36,8 +36,8 @@ export class BookmarkModal extends Modal {
 
 		contentEl.createEl('h2', {
 			text: this.isEditMode
-				? 'Modifier l’aperçu de lien Web'
-				: 'Insérer un aperçu de lien Web',
+				? 'Edit web link preview'
+				: 'Insert a web link preview',
 		});
 
 		// Information banner explaining 100% offline mode & limitations of automatic fetch
@@ -45,9 +45,9 @@ export class BookmarkModal extends Modal {
 		const bannerIcon = infoBanner.createSpan({ cls: 'inkwell-bookmark-modal-banner-icon' });
 		bannerIcon.setText('🔒');
 		const bannerText = infoBanner.createDiv({ cls: 'inkwell-bookmark-modal-banner-text' });
-		bannerText.createEl('strong', { text: 'Mode 100% local et sécurisé' });
+		bannerText.createEl('strong', { text: 'Local mode' });
 		bannerText.createEl('p', {
-			text: 'Les cartes sont gérées entièrement hors-ligne sans aucune requête réseau en arrière-plan. La récupération distante automatique est volontairement désactivée par mesure de sécurité.',
+			text: 'Link cards are managed offline without background network requests. Automatic fetching is off for security.',
 		});
 
 		// URL setting
@@ -77,11 +77,11 @@ export class BookmarkModal extends Modal {
 		// Title setting
 		let titleInput: { setValue: (val: string) => void } | null = null;
 		new Setting(contentEl)
-			.setName('Titre')
-			.setDesc('Titre affiché sur la carte')
+			.setName('Title')
+			.setDesc('Title shown on the card')
 			.addText((text) => {
 				titleInput = text;
-				text.setPlaceholder('Titre du site ou de l’article');
+				text.setPlaceholder('Website or article title');
 				text.setValue(this.title);
 				text.onChange((val) => {
 					this.title = val;
@@ -94,7 +94,7 @@ export class BookmarkModal extends Modal {
 		// Description setting (multiline)
 		new Setting(contentEl)
 			.setName('Description')
-			.setDesc('Résumé ou description facultative (supporte plusieurs lignes)')
+			.setDesc('Optional summary or description; multiple lines are supported')
 			.addTextArea((textArea) => {
 				textArea.setPlaceholder('Description de la page...');
 				textArea.setValue(this.description);
@@ -118,7 +118,7 @@ export class BookmarkModal extends Modal {
 
 		const saveBtn = btnRow.createEl('button', {
 			cls: 'mod-cta',
-			text: this.isEditMode ? 'Enregistrer les modifications' : 'Insérer la carte',
+			text: this.isEditMode ? 'Save changes' : 'Insert card',
 		});
 		saveBtn.addEventListener('click', () => {
 			this.handleSave();

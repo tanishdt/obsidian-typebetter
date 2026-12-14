@@ -126,9 +126,9 @@ function decorateBookmarkCalloutInReadingMode(
 					.onClick(async () => {
 						try {
 							await navigator.clipboard.writeText(url);
-							new Notice('URL copiée dans le presse-papiers.');
+							new Notice('URL copied to the clipboard.');
 						} catch {
-							new Notice('Impossible de copier l’URL.');
+							new Notice('Could not copy the URL.');
 						}
 					});
 			});
@@ -140,9 +140,9 @@ function decorateBookmarkCalloutInReadingMode(
 						const md = serializeBookmark({ url, title, description });
 						try {
 							await navigator.clipboard.writeText(md);
-							new Notice('Carte Markdown copiée.');
+							new Notice('Markdown card copied.');
 						} catch {
-							new Notice('Impossible de copier la carte.');
+							new Notice('Could not copy the card.');
 						}
 					});
 			});

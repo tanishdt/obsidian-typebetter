@@ -74,7 +74,7 @@ export class SlashMenuView {
 			this.selectedIndex = -1;
 			this.scrollArea.createDiv({
 				cls: 'inkwell-slash-empty',
-				text: 'Aucun résultat trouvé',
+				text: 'No results found',
 			});
 			return;
 		}
@@ -97,9 +97,9 @@ export class SlashMenuView {
 				currentSection = item.section;
 				let sectionTitle = 'Blocs de base';
 				if (currentSection === 'advanced') {
-					sectionTitle = 'Blocs avancés';
+					sectionTitle = 'Advanced blocks';
 				} else if (currentSection === 'media') {
-					sectionTitle = 'Média';
+					sectionTitle = 'Media';
 				}
 				this.scrollArea.createDiv({
 					cls: 'inkwell-slash-section-header',

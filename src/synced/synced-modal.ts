@@ -37,7 +37,7 @@ export class SyncedBlockModal extends Modal {
 		const tabsBar = contentEl.createDiv({ cls: 'inkwell-synced-modal-tabs' });
 		const createTabBtn = tabsBar.createEl('button', {
 			cls: `inkwell-synced-modal-tab-btn ${this.activeTab === 'create' ? 'is-active' : ''}`,
-			text: 'Créer un nouveau bloc',
+			text: 'Create a new block',
 		});
 		createTabBtn.addEventListener('click', () => {
 			this.activeTab = 'create';
@@ -46,7 +46,7 @@ export class SyncedBlockModal extends Modal {
 
 		const existingTabBtn = tabsBar.createEl('button', {
 			cls: `inkwell-synced-modal-tab-btn ${this.activeTab === 'existing' ? 'is-active' : ''}`,
-			text: 'Insérer un bloc existant',
+			text: 'Insert an existing block',
 		});
 		existingTabBtn.addEventListener('click', () => {
 			this.activeTab = 'existing';
@@ -65,15 +65,15 @@ export class SyncedBlockModal extends Modal {
 	private renderCreateTab(container: HTMLElement): void {
 		container.createEl('p', {
 			cls: 'inkwell-synced-modal-hint',
-			text: 'Crée une nouvelle note source dédiée qui pourra être partagée et éditée simultanément à plusieurs endroits.',
+			text: 'Create a dedicated source note that can be reused and edited from multiple places.',
 		});
 
 		new Setting(container)
-			.setName('Titre du bloc synchronisé')
+			.setName('Synced block title')
 			.setDesc('Ce nom servira de titre visible et nommera le fichier Markdown source.')
 			.addText((text) => {
 				text
-					.setPlaceholder('Ex : Note de cadrage, rappel d’équipe…')
+					.setPlaceholder('Example: Project brief or team reminder…')
 					.setValue(this.newBlockTitle)
 					.onChange((val) => {
 						this.newBlockTitle = val;
@@ -91,13 +91,13 @@ export class SyncedBlockModal extends Modal {
 			cls: 'inkwell-synced-modal-folder-info',
 		});
 		folderDesc.createSpan({
-			text: `Emplacement prévu : ${this.plugin.syncedBlockManager.getDefaultFolder()}/`,
+			text: `Folder: ${this.plugin.syncedBlockManager.getDefaultFolder()}/`,
 		});
 
 		new Setting(container)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Créer et insérer')
+					.setButtonText('Create and insert')
 					.setCta()
 					.onClick(() => {
 						void this.submitCreate();
@@ -130,16 +130,16 @@ export class SyncedBlockModal extends Modal {
 			const refMarkdown = serializeSyncedReference(targetPath, title, syncId);
 			this.close();
 			this.options.onInsert(refMarkdown);
-			new Notice(`Bloc synchronisé créé : ${targetPath}`);
+			new Notice(`Synced block created: ${targetPath}`);
 		} catch (e) {
-			new Notice(`Erreur lors de la création : ${(e as Error).message}`);
+			new Notice(`Could not create: ${(e as Error).message}`);
 		}
 	}
 
 	private renderExistingTab(container: HTMLElement): void {
 		container.createEl('p', {
 			cls: 'inkwell-synced-modal-hint',
-			text: 'Sélectionnez un bloc synchronisé déjà existant pour insérer une nouvelle occurrence reliée à la même source.',
+			text: 'Select an existing synced block to insert another occurrence linked to the same source.',
 		});
 
 		new Setting(container)
@@ -175,7 +175,7 @@ export class SyncedBlockModal extends Modal {
 		if (filtered.length === 0) {
 			listContainer.createDiv({
 				cls: 'inkwell-synced-empty-list',
-				text: 'Aucun bloc synchronisé trouvé.',
+				text: 'No synced blocks found.',
 			});
 			return;
 		}
@@ -197,7 +197,7 @@ export class SyncedBlockModal extends Modal {
 				);
 				this.close();
 				this.options.onInsert(refMarkdown);
-				new Notice(`Occurrence insérée pour : ${item.title}`);
+				new Notice(`Inserted another occurrence of: ${item.title}`);
 			});
 		}
 	}

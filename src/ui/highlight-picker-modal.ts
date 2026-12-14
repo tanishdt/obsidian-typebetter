@@ -20,7 +20,7 @@ export class HighlightPickerModal extends FuzzySuggestModal<HighlightModalItem> 
 		super(app);
 		this.plugin = plugin;
 		this.captured = captured;
-		this.setPlaceholder('Choisir une couleur de surlignage...');
+		this.setPlaceholder('Choose a highlight color...');
 	}
 
 	getItems(): HighlightModalItem[] {
@@ -46,7 +46,7 @@ export class HighlightPickerModal extends FuzzySuggestModal<HighlightModalItem> 
 		const isDefault =
 			item.value.replace(/\s+/g, '').toLowerCase() ===
 			this.plugin.settings.defaultHighlightColor.replace(/\s+/g, '').toLowerCase();
-		const defaultBadge = isDefault ? ' défaut' : '';
+		const defaultBadge = isDefault ? ' default' : '';
 		const favBadge = item.isFavorite ? ' favori' : '';
 		return `${item.name} (${item.paletteName})${defaultBadge}${favBadge}`;
 	}
@@ -91,7 +91,7 @@ export class HighlightPickerModal extends FuzzySuggestModal<HighlightModalItem> 
 		if (isDefault) {
 			right.createSpan({
 				cls: 'inkwell-palette-badge',
-				text: 'défaut',
+				text: 'default',
 			});
 		}
 	}

@@ -1,7 +1,7 @@
 {
 	"id": "typebetter",
 	"name": "TypeBetter",
-	"version": "2.1.0",
+	"version": "2.2.0",
 	"minAppVersion": "1.4.4",
 	"description": "Stack text color, highlight, size, bold, italic, underline, and strikethrough from one floating toolbar.",
 	"author": "Tanish Vijay",

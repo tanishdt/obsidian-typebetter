@@ -16,19 +16,19 @@ const shownSessionNotices = new Set<string>();
 
 function showNoticeWithSettingsLink(plugin: InkwellPlugin, message: string): void {
 	if (typeof createFragment !== 'function') {
-		new Notice(`${message} (Paramètres → TypeBetter)`, 12000);
+		new Notice(`${message} (Settings → TypeBetter)`, 12000);
 		return;
 	}
 	const fragment = createFragment((frag) => {
 		frag.createDiv({ text: message });
 		const link = frag.createEl('a', {
-			text: 'Ouvrir les réglages d’TypeBetter',
+			text: 'Open TypeBetter settings',
 			href: '#',
 		});
 		link.addEventListener('click', (e) => {
 			e.preventDefault();
 			if (!openPluginSettings(plugin.app, plugin.manifest.id)) {
-				new Notice('Ouvrez Paramètres → TypeBetter pour choisir le menu slash.');
+				new Notice('Open Settings → TypeBetter to choose the slash menu.');
 			}
 		});
 	});
@@ -132,7 +132,7 @@ export async function requestInkwellSlashMenu(
 
 	if (native === 'enabled') {
 		if (!(await confirm('disable-native'))) {
-			return { enabled: false, message: 'Aucun changement : le menu slash d’TypeBetter reste désactivé.' };
+			return { enabled: false, message: 'No change: the TypeBetter slash menu is still off.' };
 		}
 		const result = disableNativeSlash(plugin.app);
 		if (!result.ok) {
@@ -141,10 +141,10 @@ export async function requestInkwellSlashMenu(
 				message: `${result.message} Le menu slash d’TypeBetter reste désactivé. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 			};
 		}
-		message = 'Les « Commandes slash » d’Obsidian ont été désactivées ; le menu slash d’TypeBetter est actif.';
+		message = 'Obsidian Slash commands is off; the TypeBetter slash menu is on.';
 	} else if (native === 'unknown') {
 		if (!(await confirm('manual-confirm'))) {
-			return { enabled: false, message: 'Aucun changement : le menu slash d’TypeBetter reste désactivé.' };
+			return { enabled: false, message: 'No change: the TypeBetter slash menu is still off.' };
 		}
 		manuallyConfirmed = true;
 	}

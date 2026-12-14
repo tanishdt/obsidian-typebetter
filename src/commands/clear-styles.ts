@@ -33,7 +33,7 @@ export function clearInkwellFormatting(
 	if (!res.success) {
 		if (res.errorReason === 'unmarked_span') {
 			new Notice(
-				'Cette balise n’est pas gérée par TypeBetter. Utilisez la commande d’adoption pour la prendre en charge.',
+				'TypeBetter does not manage this tag. Use the Adopt legacy formatting command first.',
 			);
 		} else {
 			new Notice('No TypeBetter formatting to clear here.');

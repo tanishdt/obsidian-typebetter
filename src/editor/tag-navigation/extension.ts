@@ -1,3 +1,4 @@
+import { typingStyleRewrite } from '../typing-style';
 import {
 	ChangeSet,
 	EditorSelection,
@@ -236,6 +237,7 @@ export const rewriteBoldToggle = evaluateBoldToggle;
 /** Transaction filter refusing unsafe user edits around simple spans and rewriting deletions of entire inner content. */
 export function createEditGuard(options: TagNavigationOptions): Extension {
 	return EditorState.transactionFilter.of((tr) => {
+		if (tr.annotation(typingStyleRewrite)) return tr;
 		if (!tr.docChanged) return tr;
 		if (!GUARDED_EVENTS.some((e) => tr.isUserEvent(e))) return tr;
 		if (!options.isActive(tr.startState)) return tr;

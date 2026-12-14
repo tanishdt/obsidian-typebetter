@@ -10,7 +10,7 @@ export interface CalloutStylePopoverOptions {
 }
 
 const PRESET_BG_COLORS = [
-	{ id: 'default', label: 'Par défaut', value: '' },
+	{ id: 'default', label: 'Default', value: '' },
 	{ id: 'slate', label: 'Ardoise', value: '#1e293b' },
 	{ id: 'blue', label: 'Bleu', value: '#1e3a8a' },
 	{ id: 'emerald', label: 'Vert', value: '#14532d' },
@@ -21,7 +21,7 @@ const PRESET_BG_COLORS = [
 ];
 
 const PRESET_BORDER_COLORS = [
-	{ id: 'default', label: 'Par défaut', value: '' },
+	{ id: 'default', label: 'Default', value: '' },
 	{ id: 'slate', label: 'Gris', value: '#64748b' },
 	{ id: 'blue', label: 'Bleu', value: '#3b82f6' },
 	{ id: 'emerald', label: 'Vert', value: '#10b981' },
@@ -60,7 +60,7 @@ export class CalloutStylePopover {
 		this.popoverEl = document.createElement('div');
 		this.popoverEl.className = 'inkwell-callout-style-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
-		this.popoverEl.setAttribute('aria-label', 'Personnaliser l’apparence de l’encadré');
+		this.popoverEl.setAttribute('aria-label', 'Customize callout appearance');
 
 		// Prevent clicks/mousedown inside from closing or triggering drag-drop
 		const stopEvent = (e: Event) => {
@@ -135,7 +135,7 @@ export class CalloutStylePopover {
 
 		const title = document.createElement('span');
 		title.className = 'inkwell-style-popover-title';
-		title.textContent = 'Apparence de l’encadré';
+		title.textContent = 'Callout appearance';
 		header.appendChild(title);
 
 		const closeBtn = document.createElement('button');
@@ -153,7 +153,7 @@ export class CalloutStylePopover {
 
 		const bgLabel = document.createElement('label');
 		bgLabel.className = 'inkwell-style-popover-label';
-		bgLabel.textContent = 'Couleur de l’encadré';
+		bgLabel.textContent = 'Callout color';
 		bgSection.appendChild(bgLabel);
 
 		this.bgSwatchesContainer = document.createElement('div');
@@ -186,7 +186,7 @@ export class CalloutStylePopover {
 		// Custom color picker for background
 		const bgCustomWrap = document.createElement('label');
 		bgCustomWrap.className = 'inkwell-style-custom-color-wrap';
-		bgCustomWrap.title = 'Couleur personnalisée';
+		bgCustomWrap.title = 'Custom color';
 
 		this.bgCustomColorInput = document.createElement('input');
 		this.bgCustomColorInput.type = 'color';
@@ -237,7 +237,7 @@ export class CalloutStylePopover {
 		switchTrack.className = 'inkwell-style-switch-track';
 		switchTrack.setAttribute('role', 'switch');
 		switchTrack.setAttribute('tabindex', '0');
-		switchTrack.setAttribute('aria-label', 'Activer ou désactiver la bordure');
+		switchTrack.setAttribute('aria-label', 'Toggle border');
 		switchTrack.setAttribute(
 			'aria-checked',
 			this.isBorderActive ? 'true' : 'false',
@@ -291,7 +291,7 @@ export class CalloutStylePopover {
 
 		const borderColorLabel = document.createElement('label');
 		borderColorLabel.className = 'inkwell-style-popover-label';
-		borderColorLabel.textContent = 'Couleur de la bordure';
+		borderColorLabel.textContent = 'Border color';
 		this.borderColorSection.appendChild(borderColorLabel);
 
 		this.borderColorSwatchesContainer = document.createElement('div');
@@ -326,7 +326,7 @@ export class CalloutStylePopover {
 		// Custom color picker for border
 		const borderCustomWrap = document.createElement('label');
 		borderCustomWrap.className = 'inkwell-style-custom-color-wrap';
-		borderCustomWrap.title = 'Couleur de bordure personnalisée';
+		borderCustomWrap.title = 'Custom border color';
 
 		this.borderCustomColorInput = document.createElement('input');
 		this.borderCustomColorInput.type = 'color';
@@ -369,8 +369,8 @@ export class CalloutStylePopover {
 		const resetBtn = document.createElement('button');
 		resetBtn.type = 'button';
 		resetBtn.className = 'inkwell-style-popover-reset-btn';
-		resetBtn.textContent = 'Réinitialiser';
-		resetBtn.title = 'Revenir au style par défaut de cet encadré';
+		resetBtn.textContent = 'Reset';
+		resetBtn.title = 'Restore this callout’s default style';
 
 		resetBtn.addEventListener('click', () => {
 			this.currentStyle = {};

@@ -146,9 +146,9 @@ export class VisualTabsController {
 		const addBtn = this.tabBarEl.createEl('button', {
 			cls: 'inkwell-tab-add-btn',
 			type: 'button',
-			title: 'Ajouter un onglet',
+			title: 'Add a tab',
 			attr: {
-				'aria-label': 'Ajouter un onglet',
+				'aria-label': 'Add a tab',
 			},
 		});
 		setIcon(addBtn, 'plus');
@@ -255,8 +255,8 @@ export class VisualTabsController {
 					const moveLeftBtn = actions.createEl('button', {
 						cls: 'inkwell-tab-move-btn',
 						type: 'button',
-						title: 'Déplacer l’onglet vers la gauche',
-						attr: { 'aria-label': 'Déplacer vers la gauche' },
+						title: 'Move tab left',
+						attr: { 'aria-label': 'Move left' },
 					});
 					setIcon(moveLeftBtn, 'chevron-left');
 					moveLeftBtn.addEventListener('click', (e) => {
@@ -271,8 +271,8 @@ export class VisualTabsController {
 					const moveRightBtn = actions.createEl('button', {
 						cls: 'inkwell-tab-move-btn',
 						type: 'button',
-						title: 'Déplacer l’onglet vers la droite',
-						attr: { 'aria-label': 'Déplacer vers la droite' },
+						title: 'Move tab right',
+						attr: { 'aria-label': 'Move right' },
 					});
 					setIcon(moveRightBtn, 'chevron-right');
 					moveRightBtn.addEventListener('click', (e) => {
@@ -287,7 +287,7 @@ export class VisualTabsController {
 					cls: 'inkwell-tab-delete-btn',
 					type: 'button',
 					title: 'Fermer / supprimer l’onglet',
-					attr: { 'aria-label': 'Supprimer l’onglet' },
+					attr: { 'aria-label': 'Delete tab' },
 				});
 				setIcon(deleteBtn, 'x');
 				deleteBtn.addEventListener('click', (e) => {
@@ -631,7 +631,7 @@ export class VisualTabsController {
 
 		this.confirmDialogEl.createDiv({
 			cls: 'inkwell-tab-confirm-msg',
-			text: `Supprimer l’onglet « ${tabTitle} » et tout son contenu ?`,
+			text: `Delete the tab "${tabTitle}" and all of its content?`,
 		});
 
 		const buttonsRow = this.confirmDialogEl.createDiv({

@@ -78,15 +78,15 @@ export class ButtonModal extends Modal {
 
 		contentEl.createEl('h2', {
 			text: this.isEditMode
-				? 'Modifier le bouton d’action'
-				: 'Insérer un bouton d’action',
+				? 'Edit action button'
+				: 'Insert an action button',
 		});
 
 		// 1. Live visual preview area (never executes action)
 		const previewSection = contentEl.createDiv({ cls: 'inkwell-button-modal-preview-wrap' });
 		previewSection.createDiv({
 			cls: 'inkwell-button-modal-preview-title',
-			text: 'Aperçu visuel (interactif, sans exécution)',
+			text: 'Interactive preview (does not run actions)',
 		});
 
 		const previewBox = previewSection.createDiv({ cls: 'inkwell-button-modal-preview-box' });
@@ -98,14 +98,14 @@ export class ButtonModal extends Modal {
 		this.previewBtnEl.addEventListener('click', (e) => {
 			e.preventDefault();
 			e.stopPropagation();
-			new Notice('Aperçu visuel uniquement : aucune action n’est exécutée.');
+			new Notice('This is a preview. No action was run.');
 		});
 		this.updatePreviewButton();
 
 		// 2. Button Label Setting
 		new Setting(contentEl)
-			.setName('Libellé du bouton')
-			.setDesc('Texte visible sur le bouton')
+			.setName('Button label')
+			.setDesc('Text shown on the button')
 			.addText((text) => {
 				text.setPlaceholder('Ex : Ouvrir le tableau de bord');
 				text.setValue(this.label);
@@ -122,12 +122,12 @@ export class ButtonModal extends Modal {
 		const isCmdAvailable = isCommandRegistryAvailable(this.app);
 		new Setting(contentEl)
 			.setName('Type d’action')
-			.setDesc('Action déclenchée lors de l’appui sur le bouton')
+			.setDesc('Action to run when the button is pressed')
 			.addDropdown((dd) => {
 				dd.addOption('note', 'Ouvrir une note du coffre');
 				dd.addOption('url', 'Ouvrir un lien Web (HTTP/HTTPS)');
 				if (isCmdAvailable) {
-					dd.addOption('command', 'Exécuter une commande Obsidian');
+					dd.addOption('command', 'Run an Obsidian command');
 				} else {
 					dd.addOption('command', 'Commande Obsidian (indisponible)');
 				}
@@ -186,12 +186,12 @@ export class ButtonModal extends Modal {
 				.setDesc('Commande issue du registre interne d’Obsidian')
 				.addText((text) => {
 					cmdInput = text;
-					text.setPlaceholder('Sélectionnez une commande...');
+					text.setPlaceholder('Select a command...');
 					text.setValue(displayTarget);
 					text.setDisabled(true);
 				})
 				.addButton((btn) => {
-					btn.setButtonText('Choisir une commande...');
+					btn.setButtonText('Choose a command...');
 					btn.onClick(() => {
 						const modal = new CommandSuggestModal(this.app, (cmd) => {
 							this.target = cmd.id;
@@ -218,8 +218,8 @@ export class ButtonModal extends Modal {
 
 		// 6. Color Setting (Hexadecimal or default)
 		new Setting(contentEl)
-			.setName('Couleur personnalisée (optionnelle)')
-			.setDesc('Code hexadécimal (#rgb ou #rrggbb). Laisser vide pour la couleur d’accent.')
+			.setName('Custom color (optional)')
+			.setDesc('Use #rgb or #rrggbb. Leave it blank for the accent color.')
 			.addText((text) => {
 				text.setPlaceholder('#7864ff');
 				text.setValue(this.color);
@@ -242,7 +242,7 @@ export class ButtonModal extends Modal {
 
 		const saveBtn = btnRow.createEl('button', {
 			cls: 'mod-cta',
-			text: this.isEditMode ? 'Enregistrer les modifications' : 'Insérer le bouton',
+			text: this.isEditMode ? 'Save changes' : 'Insert button',
 		});
 		saveBtn.addEventListener('click', () => {
 			this.handleSave();
@@ -269,7 +269,7 @@ export class ButtonModal extends Modal {
 		const finalTarget = this.target.trim();
 
 		if (!finalTarget) {
-			new Notice('Veuillez renseigner ou sélectionner une cible pour le bouton.');
+			new Notice('Enter or select a target for the button.');
 			return;
 		}
 

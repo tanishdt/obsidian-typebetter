@@ -1,3 +1,6 @@
+import { ViewPlugin, type EditorView } from '@codemirror/view';
+import { clearTypingStyle, readTypingStyle, setTypingStyle, type TypingStyle } from '../editor/typing-style';
+import { toolbarPortalDocument, toolbarSurfaceFromNode, toolbarSurfaceInDocument, toToolbarPortalRect, type ToolbarSurface } from '../editor/toolbar-surface';
 import {
 	Editor,
 	MarkdownView,
@@ -11,6 +14,7 @@ import { applyToolbarAppearance } from './toolbar-appearance';
 import { clearInkwellFormatting } from '../commands/clear-styles';
 import {
 	CapturedEditorSelection,
+	applyLineChange,
 	captureSelectionState,
 } from '../commands/selection-state';
 import {
@@ -66,6 +70,8 @@ export class FloatingToolbarManager {
 	private capturedSelection: CapturedEditorSelection | null = null;
 	private currentEditor: Editor | null = null;
 	private currentFilePath: string | null = null;
+	private surface: ToolbarSurface | undefined;
+	private dismissedEditor: Editor | null = null;
 
 	private dismissedKey: string | null = null;
 	private isMouseDown = false;
@@ -309,67 +315,59 @@ export class FloatingToolbarManager {
 	}
 
 	private registerListeners(): void {
-		const onSelectionChange = () => {
-			if (this.isMouseDown) return;
-			this.update();
-		};
-
-		const onMouseDown = (e: MouseEvent) => {
-			this.isMouseDown = true;
-			// Close popover if clicked outside both popover and toolbar
-			if (
-				this.popoverEl &&
-				!this.popoverEl.contains(e.target as Node) &&
-				!this.toolbarEl?.contains(e.target as Node)
-			) {
-				this.closePopover();
-			}
-		};
-
-		const onMouseUp = () => {
-			this.isMouseDown = false;
-			this.update();
-		};
-
-		const onScroll = () => {
-			if (!this.isVisible()) return;
-			this.reposition();
-		};
-
-		const onResize = () => {
-			if (!this.isVisible()) return;
-			this.reposition();
-		};
-
-		// Attach once per window (main, existing popouts, popouts opened later).
-		// registerDomEvent removes every listener when the plugin unloads.
+		const workspace = this.plugin.app.workspace;
 		const windows = new PerDocumentAttachment<Document>((doc) => {
 			const win = doc.defaultView;
-			this.plugin.registerDomEvent(doc, 'selectionchange', onSelectionChange);
-			this.plugin.registerDomEvent(doc, 'mousedown', onMouseDown);
-			this.plugin.registerDomEvent(doc, 'mouseup', onMouseUp);
+			this.plugin.registerDomEvent(doc, 'selectionchange', () => {
+				if (!this.isMouseDown && !this.controlsHaveFocus()) this.update(doc);
+			});
+			this.plugin.registerDomEvent(doc, 'pointerdown', (event) => {
+				const target = event.target as Node;
+				if (this.toolbarEl?.contains(target) || this.popoverEl?.contains(target)) return;
+				this.isMouseDown = event.pointerType === 'mouse';
+				this.dismissedKey = null;
+				this.closePopover();
+			});
+			this.plugin.registerDomEvent(doc, 'pointerup', (event) => {
+				this.isMouseDown = false;
+				const target = event.target as Node;
+				if (this.toolbarEl?.contains(target) || this.popoverEl?.contains(target)) return;
+				if (!this.controlsHaveFocus()) this.update(doc, event.target);
+			});
+			this.plugin.registerDomEvent(doc, 'pointercancel', () => { this.isMouseDown = false; });
 			if (win) {
-				this.plugin.registerDomEvent(win, 'scroll', onScroll, { capture: true, passive: true });
-				this.plugin.registerDomEvent(win, 'resize', onResize, { passive: true });
+				this.plugin.registerDomEvent(win, 'scroll', () => this.reposition(), { capture: true, passive: true });
+				this.plugin.registerDomEvent(win, 'resize', () => this.reposition(), { passive: true });
 			}
 		});
-		const workspace = this.plugin.app.workspace;
 		windows.ensure(workspace.containerEl.doc);
-		workspace.iterateAllLeaves((leaf) => {
-			windows.ensure(leaf.view.containerEl.doc);
-		});
-		this.plugin.registerEvent(
-			workspace.on('window-open', (_workspaceWindow, win) => {
-				windows.ensure(win.document);
-			}),
-		);
+		workspace.iterateAllLeaves((leaf) => { windows.ensure(leaf.view.containerEl.doc); });
+		this.plugin.registerEvent(workspace.on('window-open', (_workspaceWindow, win) => { windows.ensure(win.document); }));
+		this.plugin.registerEvent(workspace.on('file-open', () => this.hide()));
+		this.plugin.registerEvent(workspace.on('active-leaf-change', () => this.hide()));
 
-		this.plugin.registerEvent(
-			this.plugin.app.workspace.on('file-open', () => this.hide()),
-		);
-		this.plugin.registerEvent(
-			this.plugin.app.workspace.on('active-leaf-change', () => this.hide()),
-		);
+		// CodeMirror selection is authoritative in Canvas cards and keyboard selection;
+		// it need not be accompanied by a top-level DOM selectionchange.
+		this.plugin.registerEditorExtension(ViewPlugin.define(view => {
+			const doc = view.dom.ownerDocument;
+			windows.ensure(doc);
+			return {
+				update: (event) => {
+					if (!(event.selectionSet || event.focusChanged || event.docChanged) || this.isMouseDown) return;
+					queueMicrotask(() => {
+						if (view.dom.isConnected && view.hasFocus && !this.controlsHaveFocus()) this.update(doc, view.dom);
+					});
+				},
+				destroy: () => {
+					if (this.surface?.view === view) this.hide();
+				},
+			};
+		}));
+	}
+
+	private controlsHaveFocus(): boolean {
+		const active = this.toolbarEl?.ownerDocument.activeElement;
+		return !!active && !!(this.toolbarEl?.contains(active) || this.popoverEl?.contains(active));
 	}
 
 	public isVisible(): boolean {
@@ -418,7 +416,7 @@ export class FloatingToolbarManager {
 		const clone = doc.importNode(this.toolbarEl, true);
 		clone.removeAttribute('style');
 		clone.classList.remove('is-hidden', 'is-compact');
-		clone.setAttribute('aria-label', 'Aperçu de la barre d’outils');
+		clone.setAttribute('aria-label', 'Toolbar preview');
 		clone.querySelectorAll('button').forEach((btn) => {
 			btn.type = 'button';
 			btn.disabled = false;
@@ -436,6 +434,7 @@ export class FloatingToolbarManager {
 		this.capturedSelection = null;
 		this.currentEditor = null;
 		this.currentFilePath = null;
+		this.surface = undefined;
 	}
 
 	public destroy(): void {
@@ -448,13 +447,13 @@ export class FloatingToolbarManager {
 		this.popoverEl = null;
 	}
 
-	public update(): void {
+	public update(doc = activeWindow.document, eventTarget?: EventTarget | null): void {
 		if (this.isDestroyed || !(this.noteView ? this.plugin.settings.noteToolbarEnabled : this.plugin.settings.toolbarEnabled)) {
 			this.hide();
 			return;
 		}
 
-		const validation = this.validateCurrentSelection();
+		const validation = this.validateCurrentSelection(doc, eventTarget);
 		if (validation.type === 'hidden') {
 			this.hide();
 			if (this.noteView) this.buttons.forEach((button) => {
@@ -467,11 +466,11 @@ export class FloatingToolbarManager {
 		}
 
 		const selKey = `${validation.captured.filePath}:${validation.captured.lineNo}:${validation.captured.fromCh}-${validation.captured.toCh}`;
-		if (!this.noteView && this.dismissedKey && this.dismissedKey === selKey) {
+		if (!this.noteView && this.dismissedKey && this.dismissedKey === selKey && this.dismissedEditor === validation.captured.editor) {
 			// User dismissed the toolbar for this exact selection range via Escape
 			return;
 		}
-		if (this.dismissedKey && this.dismissedKey !== selKey) {
+		if (this.dismissedKey && (this.dismissedKey !== selKey || this.dismissedEditor !== validation.captured.editor)) {
 			this.dismissedKey = null;
 		}
 
@@ -480,8 +479,8 @@ export class FloatingToolbarManager {
 		this.currentFilePath = validation.captured.filePath;
 
 		// Show the toolbar in the window of the editor holding the selection.
-		const editorDoc =
-			this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.containerEl.doc;
+		const editorDoc = this.surface ? toolbarPortalDocument(this.surface.view.dom.ownerDocument)
+			: this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.containerEl.doc;
 		if (!this.noteView && this.toolbarEl && relocateToDocument(this.toolbarEl, editorDoc)) {
 			this.closePopover();
 		}
@@ -491,20 +490,18 @@ export class FloatingToolbarManager {
 		this.reposition();
 	}
 
-	private validateCurrentSelection(): SelectionSupportStatus {
+	private validateCurrentSelection(doc: Document, eventTarget?: EventTarget | null): SelectionSupportStatus {
 		const leaf = this.noteView ?? this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
-		if (!leaf) return { type: 'hidden' };
+		this.surface = this.noteView ? toolbarSurfaceFromNode(this.noteView.contentEl.querySelector('.cm-editor'))
+			: toolbarSurfaceInDocument(doc, eventTarget);
+		if (!this.surface && (!leaf || leaf.getMode() !== 'source')) return { type: 'hidden' };
+		const editor = this.surface?.editor ?? leaf?.editor;
+		if (!editor) return { type: 'hidden' };
+		// Canvas text cards can own an editor without opening a Markdown leaf.
+		const path = this.surface?.path ?? (this.surface?.canvas ? null : leaf?.file?.path ?? null);
+		const captured = captureSelectionState(editor, this.tracker, path);
 
-		// Strictly Live Preview: edit mode with sourceMode === false
-		const isLivePreview =
-			leaf.getMode() === 'source' && (leaf.currentMode as unknown as { sourceMode?: boolean }).sourceMode === false;
-		if (this.noteView ? leaf.getMode() !== 'source' : !isLivePreview) return { type: 'hidden' };
-
-		const editor = leaf.editor;
-		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
-		const captured = captureSelectionState(editor, this.tracker, activeFile?.path ?? null);
-
-		if (!captured.hasSelection) return { type: 'hidden' };
+		if (!captured.hasSelection && !this.noteView) return { type: 'hidden' };
 
 		// Multiline selection: do not show toolbar
 		if (captured.lineNo !== captured.targetToLine) return { type: 'hidden' };
@@ -522,7 +519,7 @@ export class FloatingToolbarManager {
 				return {
 					type: 'disabled',
 					reason: 'link',
-					explanation: 'Les liens ne peuvent pas être modifiés par TypeBetter.',
+					explanation: 'TypeBetter cannot format links.',
 					captured,
 				};
 			}
@@ -552,7 +549,7 @@ export class FloatingToolbarManager {
 						type: 'disabled',
 						reason: 'unmarked_span',
 						explanation:
-							'Cette sélection chevauche une balise HTML non gérée. Utilisez la commande d’adoption.',
+							'The selection overlaps an unmanaged HTML tag. Use the Adopt legacy formatting command first.',
 						captured,
 					};
 				}
@@ -588,7 +585,8 @@ export class FloatingToolbarManager {
 			for (const f of formatTypes) {
 				const btn = this.formatButtons[f];
 				if (!btn) continue;
-				const st = fmt[f];
+				const typing = this.getTypingView();
+				const st = typing ? (readTypingStyle(typing)[f] ? 'all' : 'none') : fmt[f];
 				btn.setAttribute('aria-pressed', st === 'all' ? 'true' : st === 'mixed' ? 'mixed' : 'false');
 				btn.classList.toggle('is-active', st === 'all');
 				btn.classList.toggle('is-mixed', st === 'mixed');
@@ -604,134 +602,61 @@ export class FloatingToolbarManager {
 			return;
 		}
 
-		this.toolbarEl.style.maxWidth = `${Math.max(100, this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.contentEl.clientWidth ?? 360) - 12}px`;
-		let selRect: Rect | null = null;
-		const sel = this.toolbarEl.ownerDocument.getSelection();
-		if (sel && sel.rangeCount > 0 && !sel.isCollapsed && sel.anchorNode
-			&& this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.contentEl.contains(sel.anchorNode)) {
-			const range = sel.getRangeAt(0);
-			const r = range.getBoundingClientRect();
-			if (r.width > 0 || r.height > 0) {
-				selRect = {
-					top: r.top,
-					bottom: r.bottom,
-					left: r.left,
-					right: r.right,
-					width: r.width,
-					height: r.height,
-				};
-			}
-		}
+		const doc = this.toolbarEl.ownerDocument;
+		const win = doc.defaultView;
+		if (!win || !this.capturedSelection) return;
 
-		// Fallback to sub-editor or root CodeMirror coordsAtPos when window DOM selection is blurred or programmatic
+		const sourceCm = this.surface?.view ?? (this.currentEditor as Editor & { cm?: import('@codemirror/view').EditorView }).cm;
+		const sourceDoc = sourceCm?.dom.ownerDocument ?? doc;
+		const content = sourceCm?.contentDOM;
+		const selection = sourceDoc.getSelection();
+		const range = selection?.anchorNode
+			&& (!content || content.contains(selection.anchorNode))
+			&& selection.focusNode && (!content || content.contains(selection.focusNode))
+			&& selection.rangeCount > 0 && !selection.isCollapsed ? selection.getRangeAt(0) : undefined;
+		let rawRect = range?.getBoundingClientRect();
+		let selRect = rawRect && (rawRect.width || rawRect.height) ? toToolbarPortalRect(rawRect, sourceDoc) : null;
+		if (!selRect && sourceCm) {
+			const { lineNo, fromCh, toCh } = this.capturedSelection;
+			const from = this.currentEditor.posToOffset({ line: lineNo, ch: fromCh });
+			const to = this.currentEditor.posToOffset({ line: lineNo, ch: toCh });
+			const a = sourceCm.coordsAtPos(from);
+			const b = sourceCm.coordsAtPos(to);
+			if (a && b) selRect = toToolbarPortalRect({
+				left: Math.min(a.left, b.left), right: Math.max(a.right, b.right),
+				top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom),
+			}, sourceDoc);
+		}
 		if (!selRect) {
-			const activeHost = activeWindow.document.activeElement?.closest(
-				'.inkwell-col-editor-host, .inkwell-visual-callout-editor-host',
-			) as (HTMLElement & {
-				cmViewRef?: {
-					state: { selection: { main: { from: number; to: number; empty: boolean } } };
-					coordsAtPos: (pos: number) => { top: number; bottom: number; left: number; right: number } | null;
-				};
-			}) | null;
-			const subCm = activeHost?.cmViewRef;
-			if (subCm && !subCm.state.selection.main.empty) {
-				const p1 = subCm.coordsAtPos(subCm.state.selection.main.from);
-				const p2 = subCm.coordsAtPos(subCm.state.selection.main.to);
-				if (p1 && p2) {
-					const top = Math.min(p1.top, p2.top);
-					const bottom = Math.max(p1.bottom, p2.bottom);
-					const left = Math.min(p1.left, p2.left);
-					const right = Math.max(p1.right, p2.right);
-					selRect = {
-						top,
-						bottom,
-						left,
-						right,
-						width: Math.max(0, right - left),
-						height: Math.max(0, bottom - top),
-					};
-				}
-			}
+			this.toolbarEl.classList.add('is-hidden');
+			return;
 		}
 
-		if (!selRect && this.capturedSelection) {
-			const cm = (this.currentEditor as Editor & {
-				cm?: {
-					coordsAtPos?: (pos: number) => { top: number; bottom: number; left: number; right: number } | null;
-				};
-			}).cm;
-			if (cm?.coordsAtPos) {
-				const fromOffset = this.currentEditor.posToOffset({
-					line: this.capturedSelection.lineNo,
-					ch: this.capturedSelection.fromCh,
-				});
-				const toOffset = this.currentEditor.posToOffset({
-					line: this.capturedSelection.lineNo,
-					ch: this.capturedSelection.toCh,
-				});
-				const p1 = cm.coordsAtPos(fromOffset);
-				const p2 = cm.coordsAtPos(toOffset);
-				if (p1 && p2) {
-					const top = Math.min(p1.top, p2.top);
-					const bottom = Math.max(p1.bottom, p2.bottom);
-					const left = Math.min(p1.left, p2.left);
-					const right = Math.max(p1.right, p2.right);
-					selRect = {
-						top,
-						bottom,
-						left,
-						right,
-						width: Math.max(0, right - left),
-						height: Math.max(0, bottom - top),
-					};
-				}
-			}
-		}
-
-		const leaf = this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
-		const viewDom =
-			(this.currentEditor as Editor & { cm?: { scrollDOM?: HTMLElement } }).cm?.scrollDOM ??
-			leaf?.contentEl;
-		const editorRect = viewDom?.getBoundingClientRect() ?? {
-			top: 0,
-			bottom: activeWindow.innerHeight,
-			left: 0,
-			right: activeWindow.innerWidth,
+		// Canvas cards can be much smaller than the toolbar when zoomed out. Clamp
+		// to the Canvas viewport, not the individual card or its scaled iframe.
+		const canvasHost = this.surface?.canvas
+			? this.surface.host.closest<HTMLElement>('.canvas-wrapper, .canvas-container') : null;
+		const region = this.surface?.canvas ? canvasHost : sourceCm?.scrollDOM;
+		rawRect = region?.getBoundingClientRect();
+		const bounds = rawRect && region ? toToolbarPortalRect(rawRect, region.ownerDocument) : {
+			left: 0, top: 0, right: win.innerWidth, bottom: win.innerHeight,
 		};
-
-		const boundaryRect: Rect = {
-			top: Math.max(0, editorRect.top),
-			bottom: Math.min(activeWindow.innerHeight, editorRect.bottom),
-			left: Math.max(0, editorRect.left),
-			right: Math.min(activeWindow.innerWidth, editorRect.right),
-			width: Math.max(0, editorRect.right - editorRect.left),
-			height: Math.max(0, editorRect.bottom - editorRect.top),
-		};
-
-		const isCompact = boundaryRect.width < 360;
-		this.toolbarEl.classList.toggle('is-compact', isCompact);
-
-		if (selRect) {
-			// Check if selection is scrolled outside visible editor boundary
-			if (selRect.bottom < boundaryRect.top || selRect.top > boundaryRect.bottom) {
-				this.toolbarEl.classList.add('is-hidden');
-				this.closePopover();
-				return;
-			}
-
-			const toolbarWidth = this.toolbarEl.offsetWidth || 180;
-			const toolbarHeight = this.toolbarEl.offsetHeight || (isCompact ? 64 : 36);
-
-			const pos = calculateToolbarPosition(
-				selRect,
-				toolbarWidth,
-				toolbarHeight,
-				boundaryRect,
-			);
-
-			this.toolbarEl.style.top = `${pos.top}px`;
-			this.toolbarEl.style.left = `${pos.left}px`;
+		const top = Math.max(0, bounds.top);
+		const bottom = Math.min(win.innerHeight, bounds.bottom);
+		const left = Math.max(0, bounds.left);
+		const right = Math.min(win.innerWidth, bounds.right);
+		const boundaryRect: Rect = { top, bottom, left, right, width: right - left, height: bottom - top };
+		if (selRect.bottom < top || selRect.top > bottom || selRect.right < left || selRect.left > right || right <= left || bottom <= top) {
+			this.toolbarEl.classList.add('is-hidden');
+			this.closePopover();
+			return;
 		}
+		this.toolbarEl.classList.remove('is-hidden');
+		this.toolbarEl.style.maxWidth = `${Math.max(70, boundaryRect.width - 16)}px`;
+		this.toolbarEl.classList.toggle('is-compact', boundaryRect.width < 360);
+		const pos = calculateToolbarPosition(selRect, this.toolbarEl.offsetWidth, this.toolbarEl.offsetHeight, boundaryRect);
+		this.toolbarEl.style.top = `${pos.top}px`;
+		this.toolbarEl.style.left = `${pos.left}px`;
 
 		if (this.popoverEl && this.activePopover) {
 			this.repositionPopover(boundaryRect);
@@ -777,7 +702,7 @@ export class FloatingToolbarManager {
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-cleanup-popover';
 		this.popoverEl.setAttribute('role', 'menu');
-		this.popoverEl.setAttribute('aria-label', 'Retirer un style');
+		this.popoverEl.setAttribute('aria-label', 'Remove a style');
 
 		this.popoverEl.addEventListener('mousedown', (e) => {
 			e.preventDefault();
@@ -790,7 +715,7 @@ export class FloatingToolbarManager {
 		const items = [
 			{
 				icon: 'lucide-eraser',
-				label: 'Retirer la couleur du texte',
+				label: 'Remove text color',
 				action: () => {
 					this.executeRemoveColor();
 					this.closePopover();
@@ -798,7 +723,7 @@ export class FloatingToolbarManager {
 			},
 			{
 				icon: 'lucide-brush-cleaning',
-				label: 'Retirer le surlignage',
+				label: 'Remove highlight',
 				action: () => {
 					this.executeRemoveHighlight();
 					this.closePopover();
@@ -846,7 +771,7 @@ export class FloatingToolbarManager {
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-size-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
-		this.popoverEl.setAttribute('aria-label', 'Taille du texte et titres Markdown');
+		this.popoverEl.setAttribute('aria-label', 'Text size and Markdown headings');
 
 		this.popoverEl.addEventListener('mousedown', (e) => {
 			if ((e.target as HTMLElement)?.tagName === 'INPUT') {
@@ -862,7 +787,7 @@ export class FloatingToolbarManager {
 		// 1. Section: Titres Markdown
 		const headingHeader = doc.createElement('div');
 		headingHeader.className = 'inkwell-popover-group-label';
-		headingHeader.setText('Titres Markdown');
+		headingHeader.setText('Markdown headings');
 		this.popoverEl.appendChild(headingHeader);
 
 		const currentHeading = this.capturedSelection
@@ -902,7 +827,7 @@ export class FloatingToolbarManager {
 		// 2. Section: Taille du texte (Word-like pt sizing)
 		const sizeHeader = doc.createElement('div');
 		sizeHeader.className = 'inkwell-popover-group-label';
-		sizeHeader.setText('Taille du texte');
+		sizeHeader.setText('Text size');
 		this.popoverEl.appendChild(sizeHeader);
 
 		// Determine current selection sizes
@@ -931,7 +856,7 @@ export class FloatingToolbarManager {
 		numInput.setAttribute('max', '144');
 		numInput.setAttribute('step', '1');
 		numInput.setAttribute('placeholder', '12');
-		numInput.setAttribute('aria-label', 'Taille personnalisée en points');
+		numInput.setAttribute('aria-label', 'Custom size in points');
 
 		if (activeSize && activeSize !== 'default' && activeSize.endsWith('pt')) {
 			const numericPart = activeSize.slice(0, -2);
@@ -948,18 +873,18 @@ export class FloatingToolbarManager {
 		const applyBtn = doc.createElement('button');
 		applyBtn.className = 'inkwell-size-apply-btn';
 		applyBtn.setAttribute('type', 'button');
-		applyBtn.setText('Appliquer');
+		applyBtn.setText('Apply');
 		inputRow.appendChild(applyBtn);
 
 		const handleApplyCustomPt = () => {
 			const raw = numInput.value.trim().toLowerCase().replace(/pt$/, '').trim();
 			if (!raw) {
-				new Notice('Veuillez saisir une taille en points.');
+				new Notice('Enter a size in points.');
 				return;
 			}
 			const num = parseFloat(raw);
 			if (isNaN(num) || num < 4 || num > 144) {
-				new Notice('La taille doit être comprise entre 4 et 144 pt.');
+				new Notice('Size must be between 4 and 144 pt.');
 				return;
 			}
 			const formatted = Math.round(num * 10) / 10;
@@ -983,7 +908,7 @@ export class FloatingToolbarManager {
 
 		const hintEl = doc.createElement('div');
 		hintEl.className = 'inkwell-size-hint';
-		hintEl.setText('Entrez une taille de 4 à 144 pt');
+		hintEl.setText('Enter a size from 4 to 144 pt');
 		this.popoverEl.appendChild(hintEl);
 
 		// Quick sizes grid (Word-like common sizes)
@@ -1018,7 +943,7 @@ export class FloatingToolbarManager {
 		defaultBtn.className = 'inkwell-size-btn';
 		defaultBtn.setAttribute('type', 'button');
 		defaultBtn.setAttribute('data-size-id', 'default');
-		defaultBtn.setAttribute('aria-label', 'Taille par défaut');
+		defaultBtn.setAttribute('aria-label', 'Default size');
 		defaultBtn.setAttribute('tabindex', '-1');
 
 		if (!isMixed && (activeSize === 'default' || activeSize === undefined)) {
@@ -1027,12 +952,12 @@ export class FloatingToolbarManager {
 
 		const defaultLabel = doc.createElement('span');
 		defaultLabel.className = 'inkwell-size-label';
-		defaultLabel.setText('Taille par défaut');
+		defaultLabel.setText('Default size');
 		defaultBtn.appendChild(defaultLabel);
 
 		const defaultBadge = doc.createElement('span');
 		defaultBadge.className = 'inkwell-size-badge';
-		defaultBadge.setText('Par défaut');
+		defaultBadge.setText('Default');
 		defaultBtn.appendChild(defaultBadge);
 
 		defaultBtn.addEventListener('click', (e) => {
@@ -1044,7 +969,7 @@ export class FloatingToolbarManager {
 		if (isMixed) {
 			const mixedBadge = doc.createElement('div');
 			mixedBadge.className = 'inkwell-size-mixed-info';
-			mixedBadge.setText('Tailles multiples');
+			mixedBadge.setText('Mixed sizes');
 			this.popoverEl.appendChild(mixedBadge);
 		}
 
@@ -1070,7 +995,30 @@ export class FloatingToolbarManager {
 		}
 	}
 
+	private getTypingView(): EditorView | undefined {
+		if (!this.noteView || this.capturedSelection?.hasSelection !== false) return undefined;
+		const cm = this.surface?.view ?? (this.currentEditor as (Editor & { cm?: EditorView }) | null)?.cm;
+		if (cm?.dom.isConnected && cm.state.selection.main.empty && !cm.state.readOnly) return cm;
+		return undefined;
+	}
+
+	/** A collapsed caret means format the next input, never restyle existing text. */
+	private applyTypingPatch(patch: Partial<TypingStyle>): boolean {
+		const cm = this.getTypingView();
+		if (!cm) return false;
+		if (!setTypingStyle(cm, patch)) {
+			new Notice('TypeBetter cannot start styled typing at this position.');
+			return true;
+		}
+		this.closePopover();
+		cm.focus();
+		this.update(cm.dom.ownerDocument);
+		return true;
+	}
+
+
 	private applySize(size: string | null): void {
+		if (this.applyTypingPatch({ size })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
 		const success = applySizeToCapturedRange(
@@ -1095,7 +1043,7 @@ export class FloatingToolbarManager {
 		this.popoverEl = doc.createElement('div');
 		this.popoverEl.className = 'inkwell-toolbar-popover inkwell-font-popover';
 		this.popoverEl.setAttribute('role', 'dialog');
-		this.popoverEl.setAttribute('aria-label', 'Palette de polices de texte');
+		this.popoverEl.setAttribute('aria-label', 'Font family picker');
 
 		this.popoverEl.addEventListener('mousedown', (e) => {
 			e.preventDefault();
@@ -1127,7 +1075,7 @@ export class FloatingToolbarManager {
 		defaultBtn.className = 'inkwell-font-btn';
 		defaultBtn.setAttribute('type', 'button');
 		defaultBtn.setAttribute('data-font-id', 'default');
-		defaultBtn.setAttribute('aria-label', 'Police par défaut');
+		defaultBtn.setAttribute('aria-label', 'Default font');
 		defaultBtn.setAttribute('tabindex', isFirstButton ? '0' : '-1');
 		isFirstButton = false;
 
@@ -1137,12 +1085,12 @@ export class FloatingToolbarManager {
 
 		const defaultLabel = doc.createElement('span');
 		defaultLabel.className = 'inkwell-font-label';
-		defaultLabel.setText('Police par défaut');
+		defaultLabel.setText('Default font');
 		defaultBtn.appendChild(defaultLabel);
 
 		const defaultBadge = doc.createElement('span');
 		defaultBadge.className = 'inkwell-font-desc';
-		defaultBadge.setText('Par défaut');
+		defaultBadge.setText('Default');
 		defaultBtn.appendChild(defaultBadge);
 
 		defaultBtn.addEventListener('click', (e) => {
@@ -1163,7 +1111,7 @@ export class FloatingToolbarManager {
 
 			const customHeader = doc.createElement('div');
 			customHeader.className = 'inkwell-popover-group-label';
-			customHeader.setText('Polices personnelles');
+			customHeader.setText('Custom fonts');
 			this.popoverEl.appendChild(customHeader);
 
 			customFonts.forEach((customFont) => {
@@ -1195,9 +1143,9 @@ export class FloatingToolbarManager {
 				badge.className = 'inkwell-font-desc';
 				const badgeText =
 					customFont.weight === 'bold'
-						? 'Gras'
+						? 'Bold'
 						: customFont.style === 'italic'
-							? 'Italique'
+							? 'Italic'
 							: customFont.extension.toUpperCase();
 				badge.setText(badgeText);
 				btn.appendChild(badge);
@@ -1219,12 +1167,12 @@ export class FloatingToolbarManager {
 		// 3. Generic standard fonts
 		const genericHeader = doc.createElement('div');
 		genericHeader.className = 'inkwell-popover-group-label';
-		genericHeader.setText('Polices standard');
+		genericHeader.setText('Standard fonts');
 		this.popoverEl.appendChild(genericHeader);
 
 		const genericOptions = [
-			{ id: 'sans', name: 'Sans empattement', value: 'sans-serif', desc: 'sans-serif' },
-			{ id: 'serif', name: 'Avec empattement', value: 'serif', desc: 'serif' },
+			{ id: 'sans', name: 'Sans serif', value: 'sans-serif', desc: 'sans-serif' },
+			{ id: 'serif', name: 'Serif', value: 'serif', desc: 'serif' },
 			{ id: 'mono', name: 'Monospace', value: 'monospace', desc: 'monospace' },
 		];
 
@@ -1263,7 +1211,7 @@ export class FloatingToolbarManager {
 		if (isMixed) {
 			const mixedBadge = doc.createElement('div');
 			mixedBadge.className = 'inkwell-font-mixed-info';
-			mixedBadge.setText('Polices multiples');
+			mixedBadge.setText('Mixed fonts');
 			this.popoverEl.appendChild(mixedBadge);
 		}
 
@@ -1273,6 +1221,7 @@ export class FloatingToolbarManager {
 	}
 
 	private applyFontFamily(fontFamily: string | null): void {
+		if (this.applyTypingPatch({ fontFamily })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
 		const success = applyFontFamilyToCapturedRange(
@@ -1290,6 +1239,8 @@ export class FloatingToolbarManager {
 	}
 
 	private executeToggleFormat(format: FormatType): void {
+		const typing = this.getTypingView();
+		if (typing && this.applyTypingPatch({ [format]: !readTypingStyle(typing)[format] })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
 		const lineNo = this.capturedSelection.lineNo;
@@ -1316,19 +1267,7 @@ export class FloatingToolbarManager {
 		const res = transformLine(lineText, fromCh, toCh, { type: opType });
 		if (!res.success || !res.result) return;
 
-		editor.transaction({
-			changes: [
-				{
-					from: { line: lineNo, ch: 0 },
-					to: { line: lineNo, ch: lineText.length },
-					text: res.result.text,
-				},
-			],
-			selection: {
-				from: { line: lineNo, ch: res.result.from },
-				to: { line: lineNo, ch: res.result.to },
-			},
-		});
+		applyLineChange(editor, lineNo, lineText, res.result);
 
 		this.afterEditSuccess(editor);
 	}
@@ -1340,6 +1279,11 @@ export class FloatingToolbarManager {
 		isMixed: boolean;
 		isLargeOrBoldText: boolean;
 	} {
+		const cm = this.getTypingView();
+		if (cm) {
+			const style = readTypingStyle(cm);
+			return { textColor: style.color, highlightColor: style.highlight, highlightAppearance: style.highlightAppearance, isMixed: false, isLargeOrBoldText: style.bold || style.size === '1.25em' };
+		}
 		if (!this.capturedSelection) {
 			return { textColor: null, highlightColor: null, highlightAppearance: null, isMixed: false, isLargeOrBoldText: false };
 		}
@@ -1413,20 +1357,20 @@ export class FloatingToolbarManager {
 		const curRow = contrastContainer.createDiv({ cls: 'inkwell-contrast-row' });
 		curRow.createSpan({
 			cls: 'inkwell-contrast-label',
-			text: isHighlightMode ? 'Surlignage actuel : ' : 'Couleur actuelle : ',
+			text: isHighlightMode ? 'Current highlight: ' : 'Current color: ',
 		});
 		curRow.createSpan({
 			cls: 'inkwell-contrast-val',
 			text: isHighlightMode
-				? (selCtx.isMixed ? 'Sélection mixte' : (selCtx.highlightColor ?? 'Aucun'))
-				: (selCtx.isMixed ? 'Sélection mixte' : (selCtx.textColor ?? 'Défaut du thème')),
+				? (selCtx.isMixed ? 'Mixed selection' : (selCtx.highlightColor ?? 'None'))
+				: (selCtx.isMixed ? 'Mixed selection' : (selCtx.textColor ?? 'Theme default')),
 		});
 
 		// 2. Proposed color / highlight
 		const propRow = contrastContainer.createDiv({ cls: 'inkwell-contrast-row' });
 		propRow.createSpan({
 			cls: 'inkwell-contrast-label',
-			text: isHighlightMode ? 'Surlignage proposé : ' : 'Couleur proposée : ',
+			text: isHighlightMode ? 'Proposed highlight: ' : 'Proposed color: ',
 		});
 		propRow.createSpan({
 			cls: 'inkwell-contrast-val',
@@ -1437,11 +1381,11 @@ export class FloatingToolbarManager {
 		if (selCtx.isMixed) {
 			const mixedBadge = contrastContainer.createSpan({
 				cls: 'inkwell-contrast-badge is-mixed',
-				text: '⚠️ Sélection mixte — contraste non calculable',
+				text: '⚠️ Mixed selection: contrast unavailable',
 			});
 			setTooltip(
 				mixedBadge,
-				'La sélection contient plusieurs couleurs ou fonds différents : aucun ratio unique n’est pertinent.',
+				'The selection contains several colors or backgrounds, so one contrast ratio cannot describe it.',
 			);
 			return;
 		}
@@ -1464,26 +1408,26 @@ export class FloatingToolbarManager {
 		const badge = contrastContainer.createSpan({ cls: 'inkwell-contrast-badge' });
 		if (evaluation.passesNormal) {
 			badge.addClass('is-pass-normal');
-			badge.setText(`${evaluation.ratioFormatted} ✓ Conforme texte normal`);
+			badge.setText(`${evaluation.ratioFormatted} ✓ Passes for normal text`);
 		} else if (evaluation.passesLarge) {
 			badge.addClass('is-pass-large');
-			badge.setText(`${evaluation.ratioFormatted} ✓ Conforme grand texte`);
+			badge.setText(`${evaluation.ratioFormatted} ✓ Passes for large text`);
 		} else {
 			badge.addClass('is-low');
-			badge.setText(`${evaluation.ratioFormatted} ⚠️ Contraste faible`);
+			badge.setText(`${evaluation.ratioFormatted} ⚠️ Low contrast`);
 		}
 
 		contrastContainer.createSpan({
 			cls: 'inkwell-contrast-bg',
-			text: `Fond évalué : ${evaluation.backgroundUsed}`,
+			text: `Background checked: ${evaluation.backgroundUsed}`,
 		});
 
 		if (evaluation.suggestedColor && !evaluation.passesNormal) {
 			const sugg = contrastContainer.createSpan({
 				cls: 'inkwell-contrast-suggestion',
-				text: `Alternative recommandée : ${evaluation.suggestedColor}`,
+				text: `Suggested alternative: ${evaluation.suggestedColor}`,
 			});
-			setTooltip(sugg, 'Alternative recommandée pour un meilleur contraste (facultative)');
+			setTooltip(sugg, 'Optional alternative for better contrast');
 		}
 	}
 
@@ -1498,7 +1442,7 @@ export class FloatingToolbarManager {
 		this.popoverEl.setAttribute('role', 'dialog');
 		this.popoverEl.setAttribute(
 			'aria-label',
-			type === 'color' ? 'Palette de couleurs' : 'Palette de surlignage',
+			type === 'color' ? 'Color palettes' : 'Highlight palette',
 		);
 
 		this.popoverEl.addEventListener('mousedown', (e) => {
@@ -1541,8 +1485,8 @@ export class FloatingToolbarManager {
 
 		const tabItems: Array<{ id: 'palette' | 'favorites' | 'recents'; label: string; count?: number }> = [
 			{ id: 'palette', label: 'Palette' },
-			{ id: 'favorites', label: 'Favoris', count: favList.length },
-			{ id: 'recents', label: 'Récents', count: recentList.length },
+			{ id: 'favorites', label: 'Favorites', count: favList.length },
+			{ id: 'recents', label: 'Recent', count: recentList.length },
 		];
 
 		const selectorContainer = doc.createElement('div');
@@ -1550,12 +1494,12 @@ export class FloatingToolbarManager {
 
 		const paletteSelect = doc.createElement('select');
 		paletteSelect.className = 'dropdown inkwell-popover-palette-select';
-		paletteSelect.setAttribute('aria-label', 'Sélectionner la palette');
+		paletteSelect.setAttribute('aria-label', 'Choose palette');
 
 		palettes.forEach((p) => {
 			const opt = doc.createElement('option');
 			opt.value = p.id;
-			opt.textContent = `${p.name}${p.isBuiltIn ? ' (intégrée)' : ''}`;
+			opt.textContent = `${p.name}${p.isBuiltIn ? ' (built-in)' : ''}`;
 			if (p.id === curPalette?.id) opt.selected = true;
 			paletteSelect.appendChild(opt);
 		});
@@ -1589,7 +1533,7 @@ export class FloatingToolbarManager {
 					this.activePaletteTab === 'favorites'
 						? 'Aucune couleur favorite'
 						: this.activePaletteTab === 'recents'
-							? 'Aucun historique récent'
+							? 'No recent colors'
 							: 'Palette vide',
 				);
 				swatchesContainer.appendChild(emptyMsg);
@@ -1699,7 +1643,7 @@ export class FloatingToolbarManager {
 		const customColorBtn = doc.createElement('button');
 		customColorBtn.className = 'inkwell-popover-custom-btn';
 		customColorBtn.setAttribute('type', 'button');
-		customColorBtn.setText(type === 'highlight' ? 'Surlignage personnalisé…' : 'Couleur personnalisée…');
+		customColorBtn.setText(type === 'highlight' ? 'Custom highlight…' : 'Custom color…');
 		customColorBtn.setAttribute('tabindex', '0');
 		customColorBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
@@ -1711,8 +1655,8 @@ export class FloatingToolbarManager {
 			const defaultAppearanceBtn = doc.createElement('button');
 			defaultAppearanceBtn.className = 'inkwell-popover-custom-btn inkwell-popover-reset-btn';
 			defaultAppearanceBtn.setAttribute('type', 'button');
-			defaultAppearanceBtn.setText('Apparence par défaut');
-			defaultAppearanceBtn.setAttribute('aria-label', 'Rétablir l’apparence par défaut du surlignage');
+			defaultAppearanceBtn.setText('Default appearance');
+			defaultAppearanceBtn.setAttribute('aria-label', 'Restore default highlight appearance');
 			defaultAppearanceBtn.setAttribute('tabindex', '0');
 			defaultAppearanceBtn.addEventListener('click', (e) => {
 				e.stopPropagation();
@@ -1763,8 +1707,9 @@ export class FloatingToolbarManager {
 
 	private validateBeforeEdit(): boolean {
 		if (!this.currentEditor || !this.capturedSelection) return false;
+		const view = this.surface?.view;
 		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
-		if (activeFile?.path !== this.capturedSelection.filePath) {
+		if (view ? !view.dom.isConnected || view.state.readOnly : (activeFile?.path ?? null) !== this.capturedSelection.filePath) {
 			new Notice('Note has changed. Operation cancelled.');
 			this.hide();
 			return false;
@@ -1791,6 +1736,7 @@ export class FloatingToolbarManager {
 		);
 		void this.plugin.saveSettings();
 
+		if (this.applyTypingPatch({ color })) return;
 		const success = applyColorToCapturedRange(
 			editor,
 			this.capturedSelection,
@@ -1819,6 +1765,7 @@ export class FloatingToolbarManager {
 		);
 		void this.plugin.saveSettings();
 
+		if (this.applyTypingPatch({ highlight, highlightAppearance: appearance ?? null })) return true;
 		const success = applyHighlightToCapturedRange(
 			editor,
 			this.capturedSelection,
@@ -1840,6 +1787,9 @@ export class FloatingToolbarManager {
 		const editor = this.currentEditor;
 		const captured = this.capturedSelection;
 		const filePath = this.currentFilePath;
+
+		const typing = this.getTypingView();
+		const typingPosition = typing?.state.selection.main.head;
 
 		this.closePopover();
 
@@ -1872,6 +1822,17 @@ export class FloatingToolbarManager {
 							value: finalColor,
 						});
 					}
+				}
+
+				if (typing) {
+					if (!typing.dom.isConnected || typing.state.selection.main.head !== typingPosition) return;
+					const patch = type === 'color' ? { color: finalColor }
+						: { highlight: finalColor, highlightAppearance: appearance ?? null };
+					if (setTypingStyle(typing, patch)) {
+						typing.focus();
+						this.update(typing.dom.ownerDocument);
+					}
+					return;
 				}
 
 				if (type === 'color') {
@@ -1928,6 +1889,7 @@ export class FloatingToolbarManager {
 
 
 	public removeHighlightAppearance(): boolean {
+		if (this.applyTypingPatch({ highlightAppearance: null })) return true;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return false;
 		const editor = this.currentEditor;
 		const captured = this.capturedSelection;
@@ -1947,6 +1909,7 @@ export class FloatingToolbarManager {
 	}
 
 	private executeRemoveColor(): void {
+		if (this.applyTypingPatch({ color: null })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor) return;
 		const editor = this.currentEditor;
 		const success = setSelectionColor(editor, this.tracker, null, this.currentFilePath);
@@ -1958,6 +1921,7 @@ export class FloatingToolbarManager {
 	}
 
 	private executeRemoveHighlight(): void {
+		if (this.applyTypingPatch({ highlight: null })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor) return;
 		const editor = this.currentEditor;
 		const success = setSelectionHighlight(editor, this.tracker, null, this.currentFilePath);
@@ -1969,6 +1933,15 @@ export class FloatingToolbarManager {
 	}
 
 	private executeClearAll(): void {
+		const cm = this.getTypingView();
+		if (cm) {
+			if (clearTypingStyle(cm)) {
+				this.closePopover();
+				cm.focus();
+				this.update(cm.dom.ownerDocument);
+			}
+			return;
+		}
 		if (!this.validateBeforeEdit() || !this.currentEditor) return;
 		const editor = this.currentEditor;
 		const success = clearInkwellFormatting(editor, this.tracker, this.currentFilePath);
@@ -1985,12 +1958,11 @@ export class FloatingToolbarManager {
 	 * We update captured selection state immediately, and schedule reposition on next frame.
 	 */
 	private afterEditSuccess(editor: Editor): void {
-		const activeFile = this.noteView ? this.noteView.file : this.plugin.app.workspace.getActiveFile();
-		const updated = captureSelectionState(editor, this.tracker, activeFile?.path ?? null);
+		const updated = captureSelectionState(editor, this.tracker, this.currentFilePath);
 		if (updated.hasSelection && updated.lineNo === updated.targetToLine) {
 			this.capturedSelection = updated;
 			this.currentEditor = editor;
-			this.currentFilePath = activeFile?.path ?? null;
+			this.currentFilePath = updated.filePath;
 			this.applyButtonStates({ type: 'valid', captured: updated });
 			this.toolbarEl?.ownerDocument.defaultView?.requestAnimationFrame(() => {
 				if (this.isVisible()) {
@@ -2013,6 +1985,7 @@ export class FloatingToolbarManager {
 			} else {
 				// Dismiss toolbar and return focus to editor
 				if (this.capturedSelection) {
+					this.dismissedEditor = this.capturedSelection.editor;
 					this.dismissedKey = `${this.capturedSelection.filePath}:${this.capturedSelection.lineNo}:${this.capturedSelection.fromCh}-${this.capturedSelection.toCh}`;
 				}
 				const editor = this.currentEditor;

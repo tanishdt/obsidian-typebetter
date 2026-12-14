@@ -225,7 +225,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 					execute: (ctx) => {
 						const modal = new VaultFileSuggestModal(
 							ctx.plugin.app,
-							'Sélectionner une image du coffre...',
+							'Choose an image from the vault...',
 							IMAGE_EXTENSIONS,
 							(file) => {
 								const embedText = `![[${file.name}]]`;
@@ -241,7 +241,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 					execute: (ctx) => {
 						const modal = new VaultFileSuggestModal(
 							ctx.plugin.app,
-							'Sélectionner une vidéo du coffre...',
+							'Choose a video from the vault...',
 							VIDEO_EXTENSIONS,
 							(file) => {
 								const embedText = `![[${file.name}]]`;
@@ -257,7 +257,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 					execute: (ctx) => {
 						const modal = new VaultFileSuggestModal(
 							ctx.plugin.app,
-							'Sélectionner un fichier audio du coffre...',
+							'Choose an audio file from the vault...',
 							AUDIO_EXTENSIONS,
 							(file) => {
 								const embedText = `![[${file.name}]]`;
@@ -273,7 +273,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 					execute: (ctx) => {
 						const modal = new VaultFileSuggestModal(
 							ctx.plugin.app,
-							'Sélectionner un fichier ou document du coffre...',
+							'Choose a file from the vault...',
 							null,
 							(file) => {
 								const embedText = `![[${file.name}]]`;
@@ -291,7 +291,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 							ctx.view.dom.closest('.inkwell-synced-block-root') !== null;
 						if (isInsideSynced) {
 							replaceSlashAndInsert(ctx.view, ctx.from, ctx.to, '', 0);
-							new Notice('L’imbrication de blocs synchronisés n’est pas autorisée.');
+							new Notice('Synced blocks cannot be nested.');
 							return;
 						}
 

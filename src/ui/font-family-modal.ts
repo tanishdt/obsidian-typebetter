@@ -16,7 +16,7 @@ export class FontFamilyModal extends FuzzySuggestModal<FontFamilyOption> {
 		super(app);
 		this.plugin = plugin;
 		this.captured = captured;
-		this.setPlaceholder('Choisir une police de texte...');
+		this.setPlaceholder('Choose a font family...');
 	}
 
 	getItems(): FontFamilyOption[] {

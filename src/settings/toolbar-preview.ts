@@ -24,7 +24,7 @@ export class ToolbarPreview {
 		const wrap = containerEl.createDiv({ cls: 'inkwell-toolbar-preview' });
 		wrap.createDiv({
 			cls: 'inkwell-toolbar-preview-caption',
-			text: 'Aperçu — survolez ou sélectionnez un outil. Aucune note n’est modifiée.',
+			text: 'Preview: hover or select a tool. No notes are changed.',
 		});
 		const stage = wrap.createDiv({ cls: 'inkwell-toolbar-preview-stage' });
 
@@ -32,7 +32,7 @@ export class ToolbarPreview {
 		if (!template) {
 			stage.createDiv({
 				cls: 'inkwell-toolbar-preview-unavailable',
-				text: 'Aperçu indisponible : la barre d’outils n’est pas chargée.',
+				text: 'Preview unavailable: the toolbar has not loaded.',
 			});
 			return;
 		}

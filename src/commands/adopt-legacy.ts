@@ -37,11 +37,11 @@ export function adoptLegacySpansCommand(
 			}
 		: undefined;
 
-	const scopeDescription = hasSelection ? 'Sélection active' : 'Note active entière';
+	const scopeDescription = hasSelection ? 'Current selection' : 'Entire active note';
 	const candidates = findLegacySpansInLines(lines, scopeRange);
 
 	if (candidates.length === 0) {
-		new Notice(`Aucune balise historique à adopter trouvée (${scopeDescription.toLowerCase()}).`);
+		new Notice(`No legacy formatting tags were found (${scopeDescription.toLowerCase()}).`);
 		return;
 	}
 
@@ -68,7 +68,7 @@ export function adoptLegacySpansCommand(
 
 			editor.transaction({ changes });
 			new Notice(
-				`${candidates.length} balise(s) historique(s) adoptée(s). Annulable avec Cmd + Z.`,
+				`${candidates.length} legacy formatting tag(s) adopted. Use Undo to revert.`,
 			);
 		},
 		onCancel: () => {

@@ -81,7 +81,7 @@ test('contrast: evaluateColorContrast distinguishes normal vs large text & ident
 		themeBackground: '#ffffff',
 	});
 
-	assert.ok(evalWithHl.backgroundUsed.includes('Surlignage'));
+	assert.ok(evalWithHl.backgroundUsed.includes('Highlight'));
 	assert.equal(evalWithHl.passesLarge, true);
 
 	// Black text over yellow highlight passes normal text (>= 4.5:1)

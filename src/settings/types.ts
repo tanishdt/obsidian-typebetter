@@ -149,6 +149,14 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 			const name = typeof pRec.name === 'string' && pRec.name.trim() ? pRec.name.trim() : '';
 			const type = pRec.type === 'highlight' ? 'highlight' : 'text';
 			if (!id || !name) continue;
+			const builtIn = pRec.isBuiltIn === true
+				? DEFAULT_SETTINGS.palettes.find((palette) => palette.id === id && palette.type === type)
+				: undefined;
+			const legacyName = id === BUILTIN_TEXT_PALETTE_ID ? 'Palette intégrée' : 'Surlignages intégrés';
+			const legacyColors: Record<string, string> = {
+				red: 'Rouge', yellow: 'Jaune', green: 'Vert', blue: 'Bleu',
+				purple: 'Violet', gray: 'Gris', pink: 'Rose',
+			};
 
 			const colors = Array.isArray(pRec.colors)
 				? pRec.colors
@@ -170,13 +178,16 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 								typeof cRec.name === 'string' && cRec.name.trim()
 									? cRec.name.trim()
 									: val;
-							return { id: cId, name: cName, value: val };
+							const defaultColor = builtIn?.colors.find((color) => color.id === cId);
+							const wasUntouched = defaultColor && cName === legacyColors[cId]
+								&& normalizeColorValue(defaultColor.value) === normalizeColorValue(val);
+							return { id: cId, name: wasUntouched ? defaultColor.name : cName, value: val };
 						})
 				: [];
 
 			validList.push({
 				id,
-				name,
+				name: builtIn && name === legacyName ? builtIn.name : name,
 				type,
 				isBuiltIn: Boolean(pRec.isBuiltIn),
 				colors,

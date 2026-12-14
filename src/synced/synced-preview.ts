@@ -38,7 +38,7 @@ function decorateSyncedCalloutInReadingMode(
 	if (!badge) {
 		badge = titleEl.createSpan({
 			cls: 'inkwell-synced-badge is-synced',
-			text: 'Synchronisé',
+			text: 'Synced',
 		});
 	}
 
@@ -48,7 +48,7 @@ function decorateSyncedCalloutInReadingMode(
 		actionsBtn = titleEl.createDiv({
 			cls: 'inkwell-synced-actions-btn',
 			attr: {
-				'aria-label': 'Options du bloc synchronisé',
+				'aria-label': 'Synced block options',
 				tabindex: '0',
 				role: 'button',
 			},
@@ -77,12 +77,12 @@ function decorateSyncedCalloutInReadingMode(
 				});
 
 				menu.addItem((item) => {
-					item.setTitle('Copier la référence')
+					item.setTitle('Copy reference')
 						.setIcon('copy')
 						.onClick(async () => {
 							const text = serializeSyncedReference(targetPath, rawTitle);
 							await navigator.clipboard.writeText(text);
-							new Notice('Référence du bloc synchronisé copiée dans le presse-papiers.');
+							new Notice('Synced block reference copied to the clipboard.');
 						});
 				});
 			}

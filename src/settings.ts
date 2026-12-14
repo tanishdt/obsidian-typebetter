@@ -123,7 +123,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 	/* ---------------------------------------------------------------------- */
 
 	private renderGeneralTab(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName('Fonctionnalités').setHeading();
+		new Setting(containerEl).setName('Features').setHeading();
 
 		new Setting(containerEl)
 			.setName('Floating selection toolbar')
@@ -154,22 +154,22 @@ export class InkwellSettingTab extends PluginSettingTab {
 				});
 			});
 
-		new Setting(containerEl).setName('Couleurs par défaut').setHeading();
+		new Setting(containerEl).setName('Default colors').setHeading();
 		this.buildDefaultTextColorSetting(containerEl);
 		this.buildDefaultHighlightColorSetting(containerEl);
 
-		new Setting(containerEl).setName('Édition').setHeading();
+		new Setting(containerEl).setName('Editing').setHeading();
 
 		// 3c. Page Width Mode (Standard vs Full Width)
 		new Setting(containerEl)
-			.setName('Largeur de page')
+			.setName('Page width')
 			.setDesc(
-				'Définit la largeur d’écriture dans les panneaux de notes Markdown sans modifier la configuration globale du coffre. Le mode « Pleine largeur » utilise toute la largeur disponible avec des marges confortables pour les poignées de blocs.',
+				'Change the width of Markdown editors without changing vault settings. Full width uses the available space while keeping room for block controls.',
 			)
 			.addDropdown((dropdown) => {
 				dropdown
-					.addOption('full', 'Pleine largeur (marges confortables)')
-					.addOption('standard', 'Standard (longueur de ligne d’Obsidian)')
+					.addOption('full', 'Full width (comfortable margins)')
+					.addOption('standard', 'Standard (Obsidian line length)')
 					.setValue(this.plugin.settings.pageWidthMode)
 					.onChange(async (value) => {
 						this.plugin.settings.pageWidthMode =
@@ -181,9 +181,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// 4. Tag Navigation & Hiding
 		new Setting(containerEl)
-			.setName('Navigation et masquage des balises')
+			.setName('Navigate and hide formatting tags')
 			.setDesc(
-				'Aperçu en direct (macOS Desktop). Les flèches franchissent en une fois les balises TypeBetter et celles-ci sont masquées pendant l’édition. Activé par défaut pour les nouvelles installations. Ne modifie aucune note existante.',
+				'Hide TypeBetter tags in Live Preview and let the arrow keys skip them. On by default for new installations. Existing notes are not changed.',
 			)
 			.addToggle((toggle) => {
 				toggle
@@ -197,9 +197,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// 5. Bold & Color support
 		new Setting(containerEl)
-			.setName('Prise en charge couleur et gras')
+			.setName('Color and bold support')
 			.setDesc(
-				'Requiert la navigation de balises. Masque et préserve les combinaisons canoniques (Cas 6 : **<span>...</span>**). Le gras partiel est réécrit en segments partitionnés. Le Cas 1 historique (<span...>**...**</span>) reste protégé sans migration automatique. Activé par défaut.',
+				'Requires tag navigation. Keeps combined bold and color hidden and preserves older formatting without migrating notes. On by default.',
 			)
 			.addToggle((toggle) => {
 				toggle
@@ -214,31 +214,31 @@ export class InkwellSettingTab extends PluginSettingTab {
 		// Resources used by commands stay reachable when the toolbar is disabled.
 		if (!this.plugin.settings.toolbarEnabled) {
 			new Setting(containerEl)
-				.setName('Couleurs et polices')
+				.setName('Colors and fonts')
 				.setDesc(
-					'Palettes et polices utilisées par les commandes de TypeBetter. Elles apparaissent dans l’onglet Toolbar lorsque la barre d’outils est activée.',
+					'Choose the palettes and fonts used by TypeBetter commands. Toolbar customization is available when the floating toolbar is on.',
 				)
 				.setHeading();
 			this.renderColorsAndFonts(containerEl);
 		}
 
-		new Setting(containerEl).setName('Rétablissement complet').setHeading();
+		new Setting(containerEl).setName('Reset settings').setHeading();
 
 		new Setting(containerEl)
-			.setName('Rétablir tous les réglages par défaut')
+			.setName('Restore all defaults')
 			.setDesc(
-				'Réinitialise l’ensemble des réglages Inkwell (couleurs par défaut, options de barre et de navigation). Ne modifie aucune note existante.',
+				'Reset TypeBetter colors, toolbar settings, and navigation. Existing notes are not changed.',
 			)
 			.addButton((button) => {
 				button
-					.setButtonText('Tout réinitialiser')
+					.setButtonText('Reset everything')
 					.setWarning()
 					.onClick(() => {
 						new ConfirmActionModal(
 							this.app,
-							'Rétablir tous les réglages par défaut ?',
-							'Tous les réglages de TypeBetter seront réinitialisés à leur configuration d’origine. Vos notes ne seront pas modifiées.',
-							'Tout réinitialiser',
+							'Restore all defaults?',
+							'All TypeBetter settings will return to their defaults. Your notes will not change.',
+							'Reset everything',
 							() => {
 								void (async () => {
 									this.plugin.settings = { ...DEFAULT_SETTINGS };
@@ -246,7 +246,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 									this.plugin.onTagNavigationSettingChanged();
 									this.plugin.onToolbarSettingChanged();
 									this.display();
-									new Notice('Tous les paramètres ont été réinitialisés.');
+									new Notice('All settings were reset.');
 								})();
 							},
 						).open();
@@ -259,7 +259,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 	/* ---------------------------------------------------------------------- */
 
 	private renderToolbarTab(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName('Personnalisation de la toolbar').setHeading();
+		new Setting(containerEl).setName('Toolbar appearance').setHeading();
 		this.renderToolbarPersonalization(containerEl);
 		this.renderColorsAndFonts(containerEl);
 	}
@@ -272,8 +272,8 @@ export class InkwellSettingTab extends PluginSettingTab {
 		};
 
 		new Setting(containerEl)
-			.setName('Forme de la toolbar')
-			.setDesc('Choisissez l’apparence de votre toolbar.')
+			.setName('Toolbar style')
+			.setDesc('Choose the look of your toolbar.')
 			.addDropdown((dropdown) => {
 				for (const option of TOOLBAR_STYLE_OPTIONS) {
 					dropdown.addOption(option.value, option.label);
@@ -293,9 +293,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 			this.renderCornerRadiusSetting(subEl, applyToolbar);
 			if (styleSupportsReduceTransparency(this.plugin.settings.toolbarStyle)) {
 				new Setting(subEl)
-					.setName('Réduire la transparence')
+					.setName('Reduce transparency')
 					.setDesc(
-						'Désactive les effets de transparence et de flou translucide au profit d’un fond opaque contrasté, améliorant la lisibilité sur fond complexe ou si la transparence fatigue.',
+						'Use a solid background instead of translucent blur to make the toolbar easier to read.',
 					)
 					.addToggle((toggle) => {
 						toggle
@@ -315,13 +315,13 @@ export class InkwellSettingTab extends PluginSettingTab {
 		const settings = this.plugin.settings;
 		const describe = () =>
 			settings.toolbarCornerRadius === null
-				? 'Arrondi du style'
+				? 'Theme corner radius'
 				: `${settings.toolbarCornerRadius} px`;
 
 		const setting = new Setting(containerEl)
-			.setName('Arrondi des coins')
+			.setName('Corner radius')
 			.setDesc(
-				`Arrondi du conteneur de la toolbar, de ${TOOLBAR_RADIUS_MIN} à ${TOOLBAR_RADIUS_MAX} px. Au-delà de la moitié de la hauteur de la barre, la forme est déjà une capsule.`,
+				`Toolbar corner radius, from ${TOOLBAR_RADIUS_MIN} to ${TOOLBAR_RADIUS_MAX} px. A radius over half the height gives a pill shape.`,
 			);
 		const valueEl = setting.controlEl.createSpan({
 			cls: 'inkwell-radius-value',
@@ -350,9 +350,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 				.setLimits(TOOLBAR_RADIUS_MIN, TOOLBAR_RADIUS_MAX, 1)
 				.setValue(settings.toolbarCornerRadius ?? styleRadiusHint(settings.toolbarStyle))
 				.setDynamicTooltip();
-			slider.sliderEl.setAttribute('aria-label', 'Arrondi des coins de la toolbar, en pixels');
+			slider.sliderEl.setAttribute('aria-label', 'Toolbar corner radius in pixels');
 			if (settings.toolbarCornerRadius === null) {
-				slider.sliderEl.setAttribute('aria-valuetext', 'Arrondi du style');
+				slider.sliderEl.setAttribute('aria-valuetext', 'Theme corner radius');
 			}
 			// Live preview while dragging (works on every supported Obsidian version).
 			slider.sliderEl.addEventListener('input', () => {
@@ -372,7 +372,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 			resetButton = btn;
 			btn
 				.setIcon('rotate-ccw')
-				.setTooltip('Rétablir l’arrondi du style')
+				.setTooltip('Restore the theme’s corner radius')
 				.setDisabled(settings.toolbarCornerRadius === null)
 				.onClick(() => {
 					applyValue(null);
@@ -387,11 +387,11 @@ export class InkwellSettingTab extends PluginSettingTab {
 	/* ---------------------------------------------------------------------- */
 
 	private renderColorsAndFonts(containerEl: HTMLElement): void {
-		new Setting(containerEl).setName('Palette de couleurs').setHeading();
+		new Setting(containerEl).setName('Color palettes').setHeading();
 
 		const presets = new Setting(containerEl)
-			.setName('Palettes prédéfinies')
-			.setDesc('Choisissez une palette de couleurs prédéfinie.');
+			.setName('Preset palettes')
+			.setDesc('Choose a preset color palette.');
 		// Inside the setting row so Obsidian's keyboard navigation reaches the listboxes.
 		presets.settingEl.addClass('inkwell-palette-presets');
 		const selectors = presets.settingEl.createDiv({ cls: 'inkwell-palette-selectors' });
@@ -404,23 +404,23 @@ export class InkwellSettingTab extends PluginSettingTab {
 			await this.plugin.saveSettings();
 		};
 		renderPaletteSelector(selectors, {
-			label: 'Palette de texte',
+			label: 'Text color palette',
 			palettes: palettesForSelector(this.plugin.settings.palettes, 'text'),
 			activeId: this.plugin.settings.activeTextPaletteId,
 			onSelect: (p) => void choose(p),
 		});
 		renderPaletteSelector(selectors, {
-			label: 'Palette de surlignage',
+			label: 'Highlight palette',
 			palettes: palettesForSelector(this.plugin.settings.palettes, 'highlight'),
 			activeId: this.plugin.settings.activeHighlightPaletteId,
 			onSelect: (p) => void choose(p),
 		});
 
 		new Setting(containerEl)
-			.setName('Importation de palettes')
-			.setDesc('Importez vos propres palettes.')
+			.setName('Import palettes')
+			.setDesc('Import your own palettes.')
 			.addButton((btn) => {
-				btn.setButtonText('Importer depuis JSON').onClick(() => {
+				btn.setButtonText('Import from JSON').onClick(() => {
 					new ImportPalettesModal(
 						this.app,
 						(imported: CustomPalette[], mode: ImportConflictMode) => {
@@ -432,7 +432,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 								);
 								await this.plugin.saveSettings();
 								this.display();
-								new Notice('Palettes importées avec succès.');
+								new Notice('Palettes imported.');
 							})();
 						},
 					).open();
@@ -440,10 +440,10 @@ export class InkwellSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName('Exporter les palettes')
-			.setDesc('Télécharge vos palettes au format JSON documenté et validé (schéma v1).')
+			.setName('Export palettes')
+			.setDesc('Download your palettes as validated JSON (schema v1).')
 			.addButton((btn) => {
-				btn.setButtonText('Exporter en JSON').onClick(() => {
+				btn.setButtonText('Export as JSON').onClick(() => {
 					this.exportPalettes();
 				});
 			});
@@ -451,11 +451,11 @@ export class InkwellSettingTab extends PluginSettingTab {
 		// Personal palettes (created or imported)
 		const personal = this.plugin.settings.palettes.filter((p) => !p.isBuiltIn);
 		const box = containerEl.createDiv({ cls: 'inkwell-settings-box' });
-		box.createDiv({ cls: 'inkwell-settings-box-title', text: 'Palettes personnelles' });
+		box.createDiv({ cls: 'inkwell-settings-box-title', text: 'Custom palettes' });
 		if (personal.length === 0) {
 			box.createDiv({
 				cls: 'inkwell-settings-box-empty',
-				text: 'Aucune palette personnelle. Créez-en une ci-dessous ou importez un fichier JSON.',
+				text: 'No custom palettes yet. Create one below or import a JSON file.',
 			});
 		} else {
 			for (const palette of personal) {
@@ -463,7 +463,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				row.createSpan({ cls: 'inkwell-personal-palette-name', text: palette.name });
 				row.createSpan({
 					cls: 'inkwell-palette-option-meta',
-					text: palette.type === 'text' ? 'Texte' : 'Surlignage',
+					text: palette.type === 'text' ? 'Text' : 'Highlight',
 				});
 				const sw = row.createDiv({ cls: 'inkwell-palette-option-swatches', attr: { 'aria-hidden': 'true' } });
 				for (const color of palette.colors.slice(0, 12)) {
@@ -475,28 +475,28 @@ export class InkwellSettingTab extends PluginSettingTab {
 		}
 
 		new Setting(containerEl)
-			.setName('Modifier une palette')
+			.setName('Edit a palette')
 			.setDesc(
-				'Créez, renommez ou supprimez des palettes et modifiez leurs couleurs (palettes intégrées comprises). Vos couleurs sont immédiatement disponibles dans la barre d’outils et les commandes.',
+				'Create, rename, or delete palettes and edit their colors. Changes are immediately available in the toolbar and commands.',
 			)
 			.setHeading();
 		this.buildPaletteManagerSection(containerEl);
 
 		new Setting(containerEl)
-			.setName('Réinitialiser les palettes')
+			.setName('Reset palettes')
 			.setDesc(
-				'Rétablit les palettes de texte et de surlignage intégrées sans modifier vos autres réglages ni vos notes.',
+				'Restore built-in text and highlight palettes without changing your other settings or notes.',
 			)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Réinitialiser les palettes')
+					.setButtonText('Reset palettes')
 					.setWarning()
 					.onClick(() => {
 						new ConfirmActionModal(
 							this.app,
-							'Réinitialiser les palettes ?',
-							'Cette action restaurera les palettes intégrées par défaut et supprimera les palettes personnalisées. Vos notes et les autres réglages restent inchangés.',
-							'Réinitialiser uniquement les palettes',
+							'Reset palettes?',
+							'This restores the built-in palettes and removes your custom palettes. Your notes and other settings stay unchanged.',
+							'Reset palettes only',
 							() => {
 								void (async () => {
 									this.plugin.settings.palettes = createDefaultPalettes();
@@ -516,14 +516,14 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 									await this.plugin.saveSettings();
 									this.display();
-									new Notice('Palettes réinitialisées aux valeurs par défaut.');
+									new Notice('Palettes reset to their defaults.');
 								})();
 							},
 						).open();
 					});
 			});
 
-		new Setting(containerEl).setName('Polices d’écriture').setHeading();
+		new Setting(containerEl).setName('Fonts').setHeading();
 		this.buildCustomFontsSection(containerEl);
 	}
 
@@ -551,9 +551,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 		}
 
 		new Setting(containerEl)
-			.setName('Couleur de texte par défaut')
+			.setName('Default text color')
 			.setDesc(
-				'Couleur appliquée directement avec la commande d’application rapide de texte.',
+				'Color used by the quick text color command.',
 			)
 			.addDropdown((dropdown) => {
 				for (const item of allTextColors) {
@@ -601,9 +601,9 @@ export class InkwellSettingTab extends PluginSettingTab {
 		}
 
 		new Setting(containerEl)
-			.setName('Couleur de surlignage par défaut')
+			.setName('Default highlight color')
 			.setDesc(
-				'Teinte appliquée directement avec la commande d’application rapide de surlignage.',
+				'Color used by the quick highlight command.',
 			)
 			.addDropdown((dropdown) => {
 				for (const item of allHlColors) {
@@ -641,18 +641,18 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// Palette Selector and Global Palette Actions
 		const paletteToolbar = new Setting(containerEl)
-			.setName('Palette à modifier')
+			.setName('Palette to edit')
 			.setDesc(
-				`${activePalette.type === 'text' ? 'Palette de texte' : 'Palette de surlignage'}${
-					activePalette.isBuiltIn ? ' (intégrée)' : ' (personnalisée)'
+				`${activePalette.type === 'text' ? 'Text color palette' : 'Highlight palette'}${
+					activePalette.isBuiltIn ? ' (built-in)' : ' (custom)'
 				}`,
 			)
 			.addDropdown((dropdown) => {
 				for (const p of palettes) {
 					dropdown.addOption(
 						p.id,
-						`${p.name} [${p.type === 'text' ? 'Texte' : 'Surlignage'}]${
-							p.isBuiltIn ? ' (Intégrée)' : ''
+						`${p.name} [${p.type === 'text' ? 'Text' : 'Highlight'}]${
+							p.isBuiltIn ? ' (built-in)' : ''
 						}`,
 					);
 				}
@@ -663,7 +663,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				});
 			})
 			.addButton((btn) => {
-				btn.setButtonText('Nouvelle palette').onClick(() => {
+				btn.setButtonText('New palette').onClick(() => {
 					new CreatePaletteModal(
 						this.app,
 						activePalette.type,
@@ -681,7 +681,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 								this.selectedPaletteId = newId;
 								await this.plugin.saveSettings();
 								this.display();
-								new Notice(`Palette « ${name} » créée.`);
+								new Notice(`Created palette: ${name}.`);
 							})();
 						},
 					).open();
@@ -691,13 +691,13 @@ export class InkwellSettingTab extends PluginSettingTab {
 		// Rename and Delete for custom palettes
 		if (!activePalette.isBuiltIn) {
 			paletteToolbar.addButton((btn) => {
-				btn.setButtonText('Renommer').onClick(() => {
+				btn.setButtonText('Rename').onClick(() => {
 					new RenamePaletteModal(this.app, activePalette.name, (newName: string) => {
 						void (async () => {
 							activePalette.name = newName;
 							await this.plugin.saveSettings();
 							this.display();
-							new Notice('Palette renommée.');
+							new Notice('Palette renamed.');
 						})();
 					}).open();
 				});
@@ -705,14 +705,14 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 			paletteToolbar.addButton((btn) => {
 				btn
-					.setButtonText('Supprimer')
+					.setButtonText('Delete')
 					.setWarning()
 					.onClick(() => {
 						new ConfirmActionModal(
 							this.app,
 							`Supprimer la palette « ${activePalette.name} » ?`,
-							'Les couleurs de cette palette ne seront plus proposées, mais les styles déjà enregistrés dans vos notes resteront inchangés.',
-							'Supprimer la palette',
+							'Colors in this palette will no longer be offered. Styles already saved in your notes stay unchanged.',
+							'Delete palette',
 							() => {
 								void (async () => {
 									this.plugin.settings.palettes = this.plugin.settings.palettes.filter(
@@ -722,7 +722,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 										this.plugin.settings.palettes[0]?.id ?? BUILTIN_TEXT_PALETTE_ID;
 									await this.plugin.saveSettings();
 									this.display();
-									new Notice('Palette supprimée.');
+									new Notice('Palette deleted.');
 								})();
 							},
 						).open();
@@ -732,13 +732,13 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// Colors List Header
 		new Setting(containerEl)
-			.setName(`Couleurs disponibles (${activePalette.colors.length})`)
+			.setName(`Available colors (${activePalette.colors.length})`)
 			.setDesc(
-				'Réorganisez, marquez en favori, modifiez ou supprimez les couleurs de cette palette.',
+				'Reorder, favorite, edit, or remove colors in this palette.',
 			)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Ajouter une couleur')
+					.setButtonText('Add a color')
 					.setCta()
 					.onClick(() => {
 						new EditColorModal(
@@ -750,7 +750,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 									activePalette.colors.push(newItem);
 									await this.plugin.saveSettings();
 									this.display();
-									new Notice(`Couleur « ${newItem.name} » ajoutée.`);
+									new Notice(`Added color: ${newItem.name}.`);
 								})();
 							},
 						).open();
@@ -762,7 +762,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		if (activePalette.colors.length === 0) {
 			const emptyEl = colorListContainer.createDiv({ cls: 'inkwell-settings-empty' });
-			emptyEl.setText('Aucune couleur dans cette palette. Cliquez sur « ajouter une couleur ».');
+			emptyEl.setText('No colors in this palette. Click “Add a color”.');
 			return;
 		}
 
@@ -829,7 +829,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				text: isFav ? '★' : '☆',
 			});
 			favBtn.setAttribute(FOCUS_ATTR, `color:${activePalette.id}:${c.id}:favorite`);
-			favBtn.setAttribute('title', isFav ? 'Retirer des favoris' : 'Ajouter aux favoris');
+			favBtn.setAttribute('title', isFav ? 'Remove from favorites' : 'Add to favorites');
 			favBtn.addEventListener('click', () => {
 				void (async () => {
 					if (activePalette.type === 'text') {
@@ -853,7 +853,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				text: '↑',
 			});
 			upBtn.setAttribute(FOCUS_ATTR, `color:${activePalette.id}:${c.id}:up`);
-			upBtn.setAttribute('title', 'Déplacer vers le haut');
+			upBtn.setAttribute('title', 'Move up');
 			if (index === 0) upBtn.setAttribute('disabled', 'true');
 			upBtn.addEventListener('click', () => {
 				void (async () => {
@@ -870,7 +870,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				text: '↓',
 			});
 			downBtn.setAttribute(FOCUS_ATTR, `color:${activePalette.id}:${c.id}:down`);
-			downBtn.setAttribute('title', 'Déplacer vers le bas');
+			downBtn.setAttribute('title', 'Move down');
 			if (index === activePalette.colors.length - 1) downBtn.setAttribute('disabled', 'true');
 			downBtn.addEventListener('click', () => {
 				void (async () => {
@@ -898,7 +898,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 							activePalette.colors[index] = modifiedItem;
 							await this.plugin.saveSettings();
 							this.display();
-							new Notice('Couleur modifiée.');
+							new Notice('Color updated.');
 						})();
 					},
 				).open();
@@ -916,7 +916,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 					activePalette.colors.splice(index, 1);
 					await this.plugin.saveSettings();
 					this.display();
-					new Notice('Couleur supprimée de la palette.');
+					new Notice('Color removed from the palette.');
 				})();
 			});
 		});
@@ -939,20 +939,20 @@ export class InkwellSettingTab extends PluginSettingTab {
 			a.download = 'inkwell-palettes.json';
 			a.click();
 			URL.revokeObjectURL(url);
-			new Notice('Fichier inkwell-palettes.json téléchargé.');
+			new Notice('Palette JSON file downloaded.');
 		} catch {
 			// Fallback copy to clipboard
 			void navigator.clipboard.writeText(json);
-			new Notice('Palettes copiées dans le presse-papier au format JSON.');
+			new Notice('Palettes copied to the clipboard as JSON.');
 		}
 	}
 
 	private buildCustomFontsSection(containerEl: HTMLElement): void {
 		const importZone = containerEl.createDiv({ cls: 'inkwell-font-import-zone' });
 		const importSetting = new Setting(importZone)
-			.setName('Importation des polices')
+			.setName('Import fonts')
 			.setDesc(
-				'Importez des polices pour styliser vos notes. Formats acceptés : .ttf, .otf, .woff ou .woff2 ; chaque fichier est validé puis copié dans le dossier de polices du plugin.',
+				'Import .ttf, .otf, .woff, or .woff2 fonts. Each file is checked and copied into the plugin’s fonts folder.',
 			);
 
 		const fileInput = activeWindow.document.createElement('input');
@@ -972,14 +972,14 @@ export class InkwellSettingTab extends PluginSettingTab {
 					const ext = getFontExtension(file.name);
 					if (!isSupportedFontExtension(ext)) {
 						new Notice(
-							`Le fichier « ${file.name} » a une extension non supportée. Formats acceptés : .ttf, .otf, .woff, .woff2.`,
+							`"${file.name}" is not supported. Use .ttf, .otf, .woff, or .woff2.`,
 						);
 						continue;
 					}
 
 					const buffer = await file.arrayBuffer();
 					if (buffer.byteLength === 0) {
-						new Notice(`Le fichier « ${file.name} » est vide.`);
+						new Notice(`The file "${file.name}" is empty.`);
 						continue;
 					}
 
@@ -994,7 +994,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 					if (!validation.valid) {
 						new Notice(
-							`Le fichier « ${file.name} » n’a pas pu être chargé comme police valide : ${validation.error}`,
+							`Could not load "${file.name}" as a valid font: ${validation.error}`,
 						);
 						continue;
 					}
@@ -1011,7 +1011,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 					if (uniqueFileName !== file.name || uniqueDisplayName !== inferred.displayName) {
 						new Notice(
-							`Doublon détecté pour « ${file.name} » : enregistré sous « ${uniqueFileName} » (« ${uniqueDisplayName} »).`,
+							`A duplicate of "${file.name}" was saved as "${uniqueFileName}" ("${uniqueDisplayName}").`,
 						);
 					}
 
@@ -1046,7 +1046,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 					this.display();
 					new Notice(
 						importedCount === 1
-							? 'Police personnelle importée avec succès.'
+							? 'Custom font imported.'
 							: `${importedCount} polices personnelles importées avec succès.`,
 					);
 				}
@@ -1056,7 +1056,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		importSetting.addButton((btn) => {
 			btn
-				.setButtonText('Importer une police…')
+				.setButtonText('Import a font…')
 				.setCta()
 				.onClick(() => {
 					fileInput.click();
@@ -1065,12 +1065,12 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// Font items list, boxed under the import zone
 		const fontsBox = containerEl.createDiv({ cls: 'inkwell-settings-box' });
-		fontsBox.createDiv({ cls: 'inkwell-settings-box-title', text: 'Polices importées' });
+		fontsBox.createDiv({ cls: 'inkwell-settings-box-title', text: 'Imported fonts' });
 		const fonts = this.plugin.settings.customFonts;
 		if (fonts.length === 0) {
 			const emptyBox = fontsBox.createDiv({ cls: 'inkwell-fonts-empty' });
 			emptyBox.createEl('p', {
-				text: 'Aucune police personnelle importée. Utilisez le bouton ci-dessus pour ajouter vos fichiers de police.',
+				text: 'No custom fonts yet. Use the button above to add font files.',
 			});
 		} else {
 			const listContainer = fontsBox.createDiv({ cls: 'inkwell-fonts-list' });
@@ -1088,12 +1088,12 @@ export class InkwellSettingTab extends PluginSettingTab {
 					text: font.extension.toUpperCase(),
 				});
 				if (font.weight === 'bold') {
-					badgesWrap.createSpan({ cls: 'inkwell-palette-badge', text: 'Gras' });
+					badgesWrap.createSpan({ cls: 'inkwell-palette-badge', text: 'Bold' });
 				} else if (font.weight !== 'normal') {
 					badgesWrap.createSpan({ cls: 'inkwell-palette-badge', text: font.weight });
 				}
 				if (font.style === 'italic') {
-					badgesWrap.createSpan({ cls: 'inkwell-palette-badge', text: 'Italique' });
+					badgesWrap.createSpan({ cls: 'inkwell-palette-badge', text: 'Italic' });
 				}
 				badgesWrap.createSpan({
 					cls: 'inkwell-palette-badge inkwell-font-size-badge',
@@ -1102,7 +1102,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 				// Preview area
 				const previewEl = card.createDiv({ cls: 'inkwell-font-card-preview' });
-				previewEl.setText('Voix ambiguë d’un cœur qui au zéphyr préfère les jattes de kiwis. 1234567890');
+				previewEl.setText('The quick brown fox jumps over the lazy dog. 1234567890');
 				previewEl.style.fontFamily = `'${font.familyName}', sans-serif`;
 				previewEl.style.fontWeight = font.weight;
 				previewEl.style.fontStyle = font.style;
@@ -1112,7 +1112,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 				const renameBtn = actionsWrap.createEl('button', {
 					cls: 'inkwell-font-action-btn',
-					text: 'Renommer',
+					text: 'Rename',
 				});
 				renameBtn.setAttribute(FOCUS_ATTR, `font:${font.id}:rename`);
 				renameBtn.addEventListener('click', () => {
@@ -1125,7 +1125,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 								font.name = newName;
 								await this.plugin.saveSettings();
 								this.display();
-								new Notice(`Police renommée en « ${newName} ».`);
+								new Notice(`Renamed font to "${newName}".`);
 							})();
 						},
 					).open();
@@ -1133,7 +1133,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 				const deleteBtn = actionsWrap.createEl('button', {
 					cls: 'inkwell-font-action-btn is-danger',
-					text: 'Retirer',
+					text: 'Remove',
 				});
 				deleteBtn.setAttribute(FOCUS_ATTR, `font:${font.id}:remove`);
 				deleteBtn.addEventListener('click', () => {
@@ -1151,7 +1151,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 							this.plugin.settings.customFonts.splice(index, 1);
 							await this.plugin.saveSettings();
 							this.display();
-							new Notice(`Police « ${font.name} » retirée.`);
+							new Notice(`Removed font: ${font.name}.`);
 						})();
 					}).open();
 				});
@@ -1160,14 +1160,14 @@ export class InkwellSettingTab extends PluginSettingTab {
 
 		// Notice card for sync documentation
 		const docCard = containerEl.createDiv({ cls: 'inkwell-fonts-doc-card' });
-		new Setting(docCard).setName('Transférer vos polices avec le coffre').setHeading();
+		new Setting(docCard).setName('Transfer fonts with your vault').setHeading();
 		const p1 = docCard.createEl('p');
 		p1.setText(
-			'Pour retrouver vos polices sur un autre appareil, copiez le dossier de polices du plugin ainsi que le fichier data.json dans le coffre cible. Tout fonctionne localement et hors ligne, sans aucun transfert vers un service externe.',
+			'To move your fonts to another device, copy the plugin’s fonts folder and data.json into the target vault. This works locally and offline.',
 		);
 		const p2 = docCard.createEl('p', { cls: 'inkwell-fonts-doc-disclaimer' });
 		p2.setText(
-			'Remarque : le rendu de ces polices est assuré dans Obsidian avec TypeBetter. Les applications externes ne disposant pas de ces polices installées sur le système utiliseront automatiquement une police de repli standard sans altérer votre texte.',
+			'TypeBetter renders these fonts in Obsidian. Other apps use a standard fallback if the font is unavailable, without changing your text.',
 		);
 	}
 }

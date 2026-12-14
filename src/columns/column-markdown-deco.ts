@@ -65,8 +65,8 @@ class HeadingFoldWidget extends WidgetType {
 		}
 		btn.textContent = this.collapsed ? '▸' : '▾';
 		btn.title = this.collapsed
-			? `Déplier la section H${this.level}`
-			: `Replier la section H${this.level}`;
+			? `Expand H${this.level} section`
+			: `Collapse H${this.level} section`;
 		btn.setAttribute('aria-expanded', this.collapsed ? 'false' : 'true');
 		btn.setAttribute('aria-label', btn.title);
 
@@ -136,7 +136,7 @@ class TaskCheckboxWidget extends WidgetType {
 		checkbox.checked = this.checked;
 		checkbox.setAttribute(
 			'aria-label',
-			this.checked ? 'Marquer la tâche comme non terminée' : 'Marquer la tâche comme terminée',
+			this.checked ? 'Mark task incomplete' : 'Mark task complete',
 		);
 
 		checkbox.addEventListener('mousedown', (e) => {
@@ -183,7 +183,7 @@ class ToggleChevronWidget extends WidgetType {
 		btn.type = 'button';
 		btn.className = 'inkwell-col-toggle-chevron-btn';
 		btn.textContent = this.collapsed ? '▸' : '▾';
-		btn.title = this.collapsed ? 'Déplier ce bloc' : 'Replier ce bloc';
+		btn.title = this.collapsed ? 'Expand this block' : 'Collapse this block';
 		btn.setAttribute('aria-expanded', this.collapsed ? 'false' : 'true');
 
 		btn.addEventListener('mousedown', (e) => {
@@ -313,7 +313,7 @@ class ColumnCalloutActionsWidget extends WidgetType {
 		const btn = document.createElement('button');
 		btn.type = 'button';
 		btn.className = 'inkwell-visual-callout-settings-btn';
-		btn.title = 'Personnaliser l’apparence de l’encadré';
+		btn.title = 'Customize callout appearance';
 		btn.setAttribute('aria-label', btn.title);
 		setIcon(btn, 'settings');
 

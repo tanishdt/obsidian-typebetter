@@ -6,9 +6,9 @@ TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente8
 
 ## One toolbar for inline formatting
 
-Open a note for editing and use the **TypeBetter ribbon at the top**. In **Live Preview**, selecting text also opens a compact toolbar near the selection. Both are on by default. Turn off **Floating selection toolbar** or **Note editing toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
+Open a note for editing and use the **TypeBetter ribbon at the top**. Selecting text in a Markdown note or an editable Canvas text card opens a compact, labeled TypeBetter toolbar near the selection. This also works in Markdown Source mode, where raw note syntax may remain visible. Both are on by default. Turn off **Floating selection toolbar** or **Note editing toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
 
-Use either toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Click an active **Bold**, **Italic**, **Underline**, or **Strikethrough** button again to remove just that style.
+Use either toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Click an active **Bold**, **Italic**, **Underline**, or **Strikethrough** button again to remove just that style. To format new text, place the caret without selecting anything, click the styles you want in the note ribbon, then type. The ribbon applies those styles to what you type next, without changing existing words.
 
 [See the original Inkwell toolbar](assets/inkwell_toolbar_compact.png).
 

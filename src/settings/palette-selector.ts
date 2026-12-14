@@ -87,7 +87,7 @@ export function renderPaletteSelector(
 		head.createSpan({ cls: 'inkwell-palette-option-name', text: palette.name });
 		head.createSpan({
 			cls: 'inkwell-palette-option-meta',
-			text: palette.isBuiltIn ? 'Intégrée' : 'Personnelle',
+			text: palette.isBuiltIn ? 'Built-in' : 'Custom',
 		});
 		const swatches = item.createDiv({ cls: 'inkwell-palette-option-swatches', attr: { 'aria-hidden': 'true' } });
 		for (const color of palette.colors.slice(0, MAX_SWATCHES)) {

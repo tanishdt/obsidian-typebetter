@@ -18,14 +18,14 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	// --- Blocs de base ---
 	{
 		id: 'text',
-		label: 'Texte',
+		label: 'Text',
 		section: 'basic',
 		icon: 'type',
 		keywords: ['texte', 'paragraphe', 'normal', 'p', 'plain'],
 	},
 	{
 		id: 'h1',
-		label: 'Titre 1',
+		label: 'Heading 1',
 		section: 'basic',
 		icon: 'heading-1',
 		syntax: '#',
@@ -33,7 +33,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'h2',
-		label: 'Titre 2',
+		label: 'Heading 2',
 		section: 'basic',
 		icon: 'heading-2',
 		syntax: '##',
@@ -41,7 +41,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'h3',
-		label: 'Titre 3',
+		label: 'Heading 3',
 		section: 'basic',
 		icon: 'heading-3',
 		syntax: '###',
@@ -49,7 +49,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'h4',
-		label: 'Titre 4',
+		label: 'Heading 4',
 		section: 'basic',
 		icon: 'heading-4',
 		syntax: '####',
@@ -57,7 +57,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'h5',
-		label: 'Titre 5',
+		label: 'Heading 5',
 		section: 'basic',
 		icon: 'heading-5',
 		syntax: '#####',
@@ -65,7 +65,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'h6',
-		label: 'Titre 6',
+		label: 'Heading 6',
 		section: 'basic',
 		icon: 'heading-6',
 		syntax: '######',
@@ -73,7 +73,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'toggle-h1',
-		label: 'Titre dépliant 1',
+		label: 'Collapsible heading 1',
 		section: 'basic',
 		icon: 'heading-1',
 		syntax: '▸#',
@@ -87,7 +87,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'toggle-h2',
-		label: 'Titre dépliant 2',
+		label: 'Collapsible heading 2',
 		section: 'basic',
 		icon: 'heading-2',
 		syntax: '▸##',
@@ -101,7 +101,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'toggle-h3',
-		label: 'Titre dépliant 3',
+		label: 'Collapsible heading 3',
 		section: 'basic',
 		icon: 'heading-3',
 		syntax: '▸###',
@@ -115,7 +115,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'bullet-list',
-		label: 'Liste à puces',
+		label: 'Bullet list',
 		section: 'basic',
 		icon: 'list',
 		syntax: '-',
@@ -123,7 +123,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'numbered-list',
-		label: 'Liste numérotée',
+		label: 'Numbered list',
 		section: 'basic',
 		icon: 'list-ordered',
 		syntax: '1.',
@@ -131,7 +131,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'task-list',
-		label: 'Liste de tâches',
+		label: 'Task list',
 		section: 'basic',
 		icon: 'check-square',
 		syntax: '[]',
@@ -139,7 +139,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'collapsible-callout',
-		label: 'Menu dépliant',
+		label: 'Toggle block',
 		section: 'basic',
 		icon: 'chevron-right',
 		syntax: '>',
@@ -154,14 +154,14 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'callout',
-		label: 'Encadré',
+		label: 'Callout',
 		section: 'basic',
 		icon: 'message-square',
 		keywords: ['encadre', 'callout', 'note', 'boite', 'alerte', 'bloc'],
 	},
 	{
 		id: 'quote',
-		label: 'Citation',
+		label: 'Quote',
 		section: 'basic',
 		icon: 'quote',
 		syntax: '"',
@@ -176,7 +176,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'divider',
-		label: 'Séparateur',
+		label: 'Divider',
 		section: 'basic',
 		icon: 'minus',
 		syntax: '---',
@@ -242,7 +242,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'synced-block',
-		label: 'Bloc synchronisé',
+		label: 'Synced block',
 		section: 'advanced',
 		icon: 'refresh-cw',
 		syntax: 'synced',
@@ -260,7 +260,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'bookmark-card',
-		label: 'Aperçu de lien Web',
+		label: 'Web link preview',
 		section: 'advanced',
 		icon: 'bookmark',
 		syntax: 'bookmark',
@@ -296,7 +296,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'math-block',
-		label: 'Équation — bloc entier',
+		label: 'Block equation',
 		section: 'advanced',
 		icon: 'sigma',
 		syntax: '$$',
@@ -311,7 +311,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'toc',
-		label: 'Table des matières',
+		label: 'Table of contents',
 		section: 'advanced',
 		icon: 'list-tree',
 		syntax: 'auto',
@@ -326,7 +326,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'toc-static',
-		label: 'Table des matières (statique)',
+		label: 'Static table of contents',
 		section: 'advanced',
 		icon: 'list',
 		keywords: [
@@ -347,7 +347,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'media-video',
-		label: 'Vidéo',
+		label: 'Video',
 		section: 'media',
 		icon: 'video',
 		keywords: ['video', 'film', 'mp4', 'mov', 'media'],

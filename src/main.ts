@@ -1,3 +1,4 @@
+import { typingStyleExtension } from './editor/typing-style';
 import { NoteToolbarManager } from './ui/note-toolbar';
 import { Plugin } from 'obsidian';
 import { registerCommands } from './commands';
@@ -61,6 +62,7 @@ export default class InkwellPlugin extends Plugin {
 		);
 
 		registerLivePreviewExtension(this);
+		this.registerEditorExtension(typingStyleExtension);
 		this.calloutResizer = new CalloutColumnResizer(this.app);
 		this.registerMarkdownPostProcessor((el, ctx) => {
 			const spans = el.querySelectorAll('span[data-inkwell], span[style*="background-color"]');

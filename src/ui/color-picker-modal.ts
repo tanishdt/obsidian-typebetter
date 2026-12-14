@@ -21,7 +21,7 @@ export class ColorPickerModal extends FuzzySuggestModal<ColorModalItem> {
 		super(app);
 		this.plugin = plugin;
 		this.captured = captured;
-		this.setPlaceholder('Choisir une couleur de texte...');
+		this.setPlaceholder('Choose a text color...');
 	}
 
 	getItems(): ColorModalItem[] {
@@ -46,7 +46,7 @@ export class ColorPickerModal extends FuzzySuggestModal<ColorModalItem> {
 	getItemText(item: ColorModalItem): string {
 		const isDefault =
 			item.hex.toLowerCase() === this.plugin.settings.defaultColor.toLowerCase();
-		const defaultBadge = isDefault ? ' défaut' : '';
+		const defaultBadge = isDefault ? ' default' : '';
 		const favBadge = item.isFavorite ? ' favori' : '';
 		return `${item.name} (${item.paletteName})${defaultBadge}${favBadge}`;
 	}
@@ -90,7 +90,7 @@ export class ColorPickerModal extends FuzzySuggestModal<ColorModalItem> {
 		if (isDefault) {
 			right.createSpan({
 				cls: 'inkwell-palette-badge',
-				text: 'défaut',
+				text: 'default',
 			});
 		}
 	}

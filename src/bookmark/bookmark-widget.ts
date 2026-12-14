@@ -100,7 +100,7 @@ export class VisualBookmarkWidget extends WidgetType {
 		const menuBtn = actionsWrap.createDiv({
 			cls: 'inkwell-bookmark-menu-btn',
 			attr: {
-				'aria-label': 'Options de l’aperçu de lien',
+				'aria-label': 'Link preview options',
 				tabindex: '0',
 				role: 'button',
 			},
@@ -114,7 +114,7 @@ export class VisualBookmarkWidget extends WidgetType {
 			const menu = new Menu();
 
 			menu.addItem((item) => {
-				item.setTitle('Modifier les informations')
+				item.setTitle('Edit details')
 					.setIcon('pencil')
 					.onClick(() => {
 						const modal = new BookmarkModal(this.plugin.app, {
@@ -128,7 +128,7 @@ export class VisualBookmarkWidget extends WidgetType {
 									},
 									userEvent: 'inkwell.bookmark.edit',
 								});
-								new Notice('Aperçu de lien mis à jour.');
+								new Notice('Link preview updated.');
 							},
 						});
 						modal.open();
@@ -151,9 +151,9 @@ export class VisualBookmarkWidget extends WidgetType {
 					.onClick(async () => {
 						try {
 							await navigator.clipboard.writeText(this.data.url);
-							new Notice('URL copiée dans le presse-papiers.');
+							new Notice('URL copied to the clipboard.');
 						} catch {
-							new Notice('Impossible de copier l’URL.');
+							new Notice('Could not copy the URL.');
 						}
 					});
 			});
@@ -174,16 +174,16 @@ export class VisualBookmarkWidget extends WidgetType {
 							),
 							userEvent: 'inkwell.bookmark.convert',
 						});
-						new Notice('Aperçu converti en lien simple.');
+						new Notice('Preview converted to a plain link.');
 					});
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Récupération automatique (désactivée)')
+				item.setTitle('Automatic fetching (off)')
 					.setIcon('refresh-cw')
 					.onClick(() => {
 						new Notice(
-							'Mode 100% hors-ligne : la récupération automatique est désactivée par sécurité.',
+							'Offline mode: automatic fetching is off for security.',
 						);
 					});
 			});

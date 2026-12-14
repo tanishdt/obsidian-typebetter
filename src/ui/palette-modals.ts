@@ -32,7 +32,7 @@ export class CreatePaletteModal extends Modal {
 
 		new Setting(contentEl)
 			.setName('Nom de la palette')
-			.setDesc('Nom affiché dans les menus et paramètres')
+			.setDesc('Name shown in menus and settings')
 			.addText((text) => {
 				text
 					.setPlaceholder('Ex : Mes teintes de projet')
@@ -44,7 +44,7 @@ export class CreatePaletteModal extends Modal {
 
 		new Setting(contentEl)
 			.setName('Type de palette')
-			.setDesc('Définit si les couleurs s’appliquent au texte ou au surlignage')
+			.setDesc('Choose whether these colors apply to text or highlighting.')
 			.addDropdown((dropdown) => {
 				dropdown.addOption('text', 'Couleurs de texte');
 				dropdown.addOption('highlight', 'Couleurs de surlignage');
@@ -56,7 +56,7 @@ export class CreatePaletteModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) => {
 			btn
-				.setButtonText('Créer la palette')
+				.setButtonText('Create palette')
 				.setCta()
 				.onClick(() => {
 					if (!this.name) {
@@ -107,7 +107,7 @@ export class RenamePaletteModal extends Modal {
 				.setCta()
 				.onClick(() => {
 					if (!this.name) {
-						new Notice('Le nom ne peut pas être vide.');
+						new Notice('Enter a name.');
 						return;
 					}
 					this.onSave(this.name);
@@ -154,13 +154,13 @@ export class EditColorModal extends Modal {
 			text: this.initialItem
 				? `Modifier la couleur « ${this.initialItem.name} »`
 				: this.isHighlight
-					? 'Ajouter un surlignage'
-					: 'Ajouter une couleur de texte',
+					? 'Add a highlight color'
+					: 'Add a text color',
 		});
 
 		new Setting(contentEl)
 			.setName('Nom de la couleur')
-			.setDesc('Libellé affiché au survol et dans la liste des commandes')
+			.setDesc('Label shown on hover and in commands')
 			.addText((text) => {
 				text.setValue(this.colorName).onChange((val) => {
 					this.colorName = val.trim();
@@ -220,11 +220,11 @@ export class EditColorModal extends Modal {
 				);
 
 				const bgEl = contrastInfoEl.createDiv({ cls: 'inkwell-contrast-bg' });
-				bgEl.setText(`Fond évalué : ${evalResult.backgroundUsed}`);
+				bgEl.setText(`Background checked: ${evalResult.backgroundUsed}`);
 
 				if (!evalResult.passesNormal && evalResult.suggestedColor) {
 					const suggEl = contrastInfoEl.createDiv({ cls: 'inkwell-contrast-suggestion' });
-					suggEl.setText(`Alternative recommandée : ${evalResult.suggestedColor}`);
+					suggEl.setText(`Recommended alternative: ${evalResult.suggestedColor}`);
 				}
 			} else {
 				contrastInfoEl.empty();
@@ -257,7 +257,7 @@ export class EditColorModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) => {
 			btn
-				.setButtonText(this.initialItem ? 'Enregistrer les modifications' : 'Ajouter la couleur')
+				.setButtonText(this.initialItem ? 'Save changes' : 'Add color')
 				.setCta()
 				.onClick(() => {
 					if (!this.colorName) {
@@ -307,7 +307,7 @@ export class ImportPalettesModal extends Modal {
 
 		contentEl.createEl('p', {
 			cls: 'setting-item-description',
-			text: 'Collez le contenu JSON ou sélectionnez un fichier exporté de palettes.',
+			text: 'Paste JSON or choose an exported palettes file.',
 		});
 
 		// File picker input
@@ -351,10 +351,10 @@ export class ImportPalettesModal extends Modal {
 		// Conflict mode
 		new Setting(contentEl)
 			.setName('Gestion des conflits')
-			.setDesc('Fusionner avec les palettes actuelles ou remplacer toutes les palettes personnalisées')
+			.setDesc('Merge with current palettes or replace all custom palettes.')
 			.addDropdown((dropdown) => {
 				dropdown.addOption('merge', 'Fusionner (conserver l’existant et renommer les doublons)');
-				dropdown.addOption('replace', 'Remplacer (écraser les palettes personnalisées actuelles)');
+				dropdown.addOption('replace', 'Replace existing custom palettes');
 				dropdown.setValue(this.mode);
 				dropdown.onChange((val) => {
 					this.mode = val as ImportConflictMode;
@@ -384,8 +384,8 @@ export class ImportPalettesModal extends Modal {
 					if (this.mode === 'replace') {
 						new ConfirmActionModal(
 							this.app,
-							'Remplacer toutes les palettes personnalisées ?',
-							'Cette action écrasera vos palettes personnalisées actuelles par les palettes importées. Les styles existants dans vos notes restent préservés.',
+							'Replace all custom palettes?',
+							'This replaces your custom palettes with the imported palettes. Existing note styles stay unchanged.',
 							'Remplacer les palettes',
 							() => {
 								this.onImport(res.palettes!, this.mode);
@@ -436,7 +436,7 @@ export class ConfirmActionModal extends Modal {
 
 		const actions = new Setting(contentEl);
 		actions.addButton((btn) => {
-			btn.setButtonText('Annuler').onClick(() => {
+			btn.setButtonText('Cancel').onClick(() => {
 				this.close();
 			});
 		});

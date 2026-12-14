@@ -6,7 +6,7 @@ export class NoteSuggestModal extends FuzzySuggestModal<TFile> {
 	constructor(app: App, onSelect: (file: TFile) => void) {
 		super(app);
 		this.onSelect = onSelect;
-		this.setPlaceholder('Sélectionner une note du coffre...');
+		this.setPlaceholder('Choose a note from the vault...');
 	}
 
 	getItems(): TFile[] {

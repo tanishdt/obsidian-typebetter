@@ -97,7 +97,7 @@ export function inferFontAttributes(fileName: string): {
 		.trim();
 
 	return {
-		displayName: cleaned || 'Police personnalisée',
+		displayName: cleaned || 'Custom font',
 		style,
 		weight,
 		format,

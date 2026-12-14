@@ -117,7 +117,7 @@ export class CustomColorPickerModal extends Modal {
 		contentEl.addClass('inkwell-custom-color-modal');
 
 		contentEl.createEl('h3', {
-			text: this.isHighlight ? 'Surlignage personnalisé' : 'Couleur de texte personnalisée',
+			text: this.isHighlight ? 'Custom highlight' : 'Custom text color',
 		});
 
 		// 1. Visual 2D picker area + Hue slider
@@ -125,7 +125,7 @@ export class CustomColorPickerModal extends Modal {
 
 		const svArea = visualSection.createDiv({ cls: 'inkwell-custom-sv-area' });
 		svArea.setAttribute('role', 'region');
-		svArea.setAttribute('aria-label', 'Zone de saturation et luminosité');
+		svArea.setAttribute('aria-label', 'Saturation and brightness area');
 		svArea.createDiv({ cls: 'inkwell-custom-sv-white' });
 		svArea.createDiv({ cls: 'inkwell-custom-sv-black' });
 		const svHandle = svArea.createDiv({ cls: 'inkwell-custom-sv-handle' });
@@ -140,7 +140,7 @@ export class CustomColorPickerModal extends Modal {
 				max: '360',
 				step: '1',
 				value: `${this.h}`,
-				'aria-label': 'Réglage de la teinte',
+				'aria-label': 'Hue control',
 			},
 		});
 
@@ -149,7 +149,7 @@ export class CustomColorPickerModal extends Modal {
 			type: 'color',
 			cls: 'inkwell-custom-native-picker',
 			attr: {
-				'aria-label': 'Sélecteur de couleur natif',
+				'aria-label': 'Native color picker',
 			},
 		});
 
@@ -157,7 +157,7 @@ export class CustomColorPickerModal extends Modal {
 		let hexInputEl: HTMLInputElement;
 		new Setting(contentEl)
 			.setName('Code hex')
-			.setDesc('Format exact #rrggbb ou sans le dièse')
+			.setDesc('Use #rrggbb, with or without the hash.')
 			.addText((text) => {
 				hexInputEl = text.inputEl;
 				text.inputEl.maxLength = 7;
@@ -190,18 +190,18 @@ export class CustomColorPickerModal extends Modal {
 
 		if (this.isHighlight) {
 			const opacitySetting = new Setting(contentEl)
-				.setName('Opacité du surlignage')
-				.setDesc(`Transparence appliquée (actuelle : ${Math.round(this.alpha * 100)}%)`)
+				.setName('Highlight opacity')
+				.setDesc(`Highlight opacity (current: ${Math.round(this.alpha * 100)}%)`)
 				.addSlider((slider) => {
 					slider.sliderEl.addClass('inkwell-opacity-slider');
-					slider.sliderEl.setAttribute('aria-label', 'Opacité du surlignage');
+					slider.sliderEl.setAttribute('aria-label', 'Highlight opacity');
 					slider
 						.setLimits(5, 100, 1)
 						.setValue(Math.round(this.alpha * 100))
 						.onChange((val) => {
 							this.alpha = val / 100;
 							if (opacityDescEl) {
-								opacityDescEl.setText(`Transparence appliquée (actuelle : ${val}%)`);
+								opacityDescEl.setText(`Highlight opacity (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						});
@@ -211,7 +211,7 @@ export class CustomColorPickerModal extends Modal {
 						if (!isNaN(val)) {
 							this.alpha = val / 100;
 							if (opacityDescEl) {
-								opacityDescEl.setText(`Transparence appliquée (actuelle : ${val}%)`);
+								opacityDescEl.setText(`Highlight opacity (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						}
@@ -259,18 +259,18 @@ export class CustomColorPickerModal extends Modal {
 
 			// 3b. Épaisseur
 			const thicknessSetting = new Setting(contentEl)
-				.setName('Épaisseur')
-				.setDesc(`Hauteur du bandeau coloré (actuelle : ${this.thickness}%)`)
+				.setName('Thickness')
+				.setDesc(`Highlight height (current: ${this.thickness}%)`)
 				.addSlider((slider) => {
 					thicknessSliderEl = slider.sliderEl;
-					slider.sliderEl.setAttribute('aria-label', 'Épaisseur du surlignage');
+					slider.sliderEl.setAttribute('aria-label', 'Highlight thickness');
 					slider
 						.setLimits(15, 100, 5)
 						.setValue(this.thickness)
 						.onChange((val) => {
 							this.thickness = val;
 							if (thicknessDescEl) {
-								thicknessDescEl.setText(`Hauteur du bandeau coloré (actuelle : ${val}%)`);
+								thicknessDescEl.setText(`Highlight height (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						});
@@ -279,7 +279,7 @@ export class CustomColorPickerModal extends Modal {
 						if (!isNaN(val)) {
 							this.thickness = val;
 							if (thicknessDescEl) {
-								thicknessDescEl.setText(`Hauteur du bandeau coloré (actuelle : ${val}%)`);
+								thicknessDescEl.setText(`Highlight height (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						}
@@ -290,7 +290,7 @@ export class CustomColorPickerModal extends Modal {
 			// 3c. Position verticale
 			const positionSetting = new Setting(contentEl)
 				.setName('Position verticale')
-				.setDesc(`Décalage vertical du bandeau (actuel : ${this.position}%)`)
+				.setDesc(`Highlight offset (current: ${this.position}%)`)
 				.addSlider((slider) => {
 					positionSliderEl = slider.sliderEl;
 					slider.sliderEl.setAttribute('aria-label', 'Position verticale du surlignage');
@@ -300,7 +300,7 @@ export class CustomColorPickerModal extends Modal {
 						.onChange((val) => {
 							this.position = val;
 							if (positionDescEl) {
-								positionDescEl.setText(`Décalage vertical du bandeau (actuel : ${val}%)`);
+								positionDescEl.setText(`Highlight offset (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						});
@@ -309,7 +309,7 @@ export class CustomColorPickerModal extends Modal {
 						if (!isNaN(val)) {
 							this.position = val;
 							if (positionDescEl) {
-								positionDescEl.setText(`Décalage vertical du bandeau (actuel : ${val}%)`);
+								positionDescEl.setText(`Highlight offset (current: ${val}%)`);
 							}
 							updatePreviewAndContrast();
 						}
@@ -319,10 +319,10 @@ export class CustomColorPickerModal extends Modal {
 
 			// 3d. Bouton « Apparence par défaut »
 			new Setting(contentEl)
-				.setName('Apparence par défaut')
-				.setDesc('Rétablit un surlignage couvrant toute la hauteur sans arrondi.')
+				.setName('Default appearance')
+				.setDesc('Restore a full-height highlight with square corners.')
 				.addButton((btn) => {
-					btn.setButtonText('Rétablir').onClick(() => {
+					btn.setButtonText('Restore').onClick(() => {
 						this.radius = 0;
 						this.thickness = 100;
 						this.position = 0;
@@ -330,8 +330,8 @@ export class CustomColorPickerModal extends Modal {
 						if (thicknessSliderEl) thicknessSliderEl.value = '100';
 						if (positionSliderEl) positionSliderEl.value = '0';
 						if (radiusDescEl) radiusDescEl.setText('Arrondi des angles (actuel : 0 px)');
-						if (thicknessDescEl) thicknessDescEl.setText('Hauteur du bandeau coloré (actuelle : 100%)');
-						if (positionDescEl) positionDescEl.setText('Décalage vertical du bandeau (actuel : 0%)');
+						if (thicknessDescEl) thicknessDescEl.setText('Highlight height (current: 100%)');
+						if (positionDescEl) positionDescEl.setText('Highlight offset (current: 0%)');
 						updatePreviewAndContrast();
 					});
 				});
@@ -341,7 +341,7 @@ export class CustomColorPickerModal extends Modal {
 		const previewBox = contentEl.createDiv({ cls: 'inkwell-color-edit-preview' });
 		const previewText = previewBox.createSpan({
 			cls: 'inkwell-color-edit-text',
-			text: 'Aperçu du texte sélectionné',
+			text: 'Selected text preview',
 		});
 		const contrastInfoEl = contentEl.createDiv({ cls: 'inkwell-color-edit-contrast' });
 
@@ -356,7 +356,7 @@ export class CustomColorPickerModal extends Modal {
 
 		new Setting(paletteSaveContainer)
 			.setName('Enregistrer dans une palette')
-			.setDesc('Facultatif. Conserve la nuance dans une palette pour la réutiliser plus tard.')
+			.setDesc('Optional. Save this color in a palette to reuse it later.')
 			.addToggle((toggle) => {
 				toggle.setValue(this.isSaveToPalette).onChange((val) => {
 					this.isSaveToPalette = val;
@@ -382,7 +382,7 @@ export class CustomColorPickerModal extends Modal {
 			.setName('Palette de destination')
 			.addDropdown((dropdown) => {
 				availablePalettes.forEach((p) => {
-					dropdown.addOption(p.id, `${p.name}${p.isBuiltIn ? ' (intégrée)' : ''}`);
+					dropdown.addOption(p.id, `${p.name}${p.isBuiltIn ? ' (built-in)' : ''}`);
 				});
 				if (this.selectedPaletteId) {
 					dropdown.setValue(this.selectedPaletteId);
@@ -395,13 +395,13 @@ export class CustomColorPickerModal extends Modal {
 		// 6. Action buttons (Annuler & Appliquer)
 		new Setting(contentEl)
 			.addButton((btn) => {
-				btn.setButtonText('Annuler').onClick(() => {
+				btn.setButtonText('Cancel').onClick(() => {
 					this.close();
 				});
 			})
 			.addButton((btn) => {
 				btn
-					.setButtonText('Appliquer')
+					.setButtonText('Apply')
 					.setCta()
 					.onClick(() => {
 						this.applied = true;
@@ -502,14 +502,14 @@ export class CustomColorPickerModal extends Modal {
 
 			const bgEl = contrastInfoEl.createDiv({ cls: 'inkwell-contrast-bg' });
 			if (this.isHighlight && this.thickness < 100) {
-				bgEl.setText(`Fond évalué : ${evalResult.backgroundUsed} (zone couverte par le bandeau)`);
+				bgEl.setText(`Background checked: ${evalResult.backgroundUsed} (highlighted area)`);
 			} else {
-				bgEl.setText(`Fond évalué : ${evalResult.backgroundUsed}`);
+				bgEl.setText(`Background checked: ${evalResult.backgroundUsed}`);
 			}
 
 			if (!evalResult.passesNormal && evalResult.suggestedColor) {
 				const suggEl = contrastInfoEl.createDiv({ cls: 'inkwell-contrast-suggestion' });
-				suggEl.setText(`Alternative recommandée : ${evalResult.suggestedColor}`);
+				suggEl.setText(`Suggested alternative: ${evalResult.suggestedColor}`);
 			}
 		};
 
