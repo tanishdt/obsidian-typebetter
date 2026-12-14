@@ -2,6 +2,7 @@ export interface CardBox {
 	id: string;
 	type?: string;
 	file?: string;
+	text?: string;
 	x: number; y: number; width: number; height: number;
 }
 
@@ -20,41 +21,51 @@ export interface ResizableCanvas {
 	pushHistory?: (data: unknown) => void;
 }
 
-function intersects(a: CardBox, b: CardBox): boolean {
-	return a.x < b.x + b.width && a.x + a.width > b.x
-		&& a.y < b.y + b.height && a.y + a.height > b.y;
+function overlap(a: CardBox, b: CardBox): number {
+	return Math.max(0, Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x,b.x))
+		* Math.max(0, Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y,b.y));
 }
 function contains(a: CardBox, b: CardBox): boolean {
 	return a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height;
 }
-function isText(box: CardBox): boolean {
+export function isPlainTextCard(box: CardBox): boolean {
+	if (box.type !== 'text' || typeof box.text !== 'string') return false;
+	const text = box.text;
+	// Any fenced language may contain a chart, widget or the Note Divider.
+	return !/(?:^|\n)[ \t>]*(?:`{3,}|~{3,}|\$\$|\\\[|(?:[-*+] |\d+\. )\s*(?:`{3,}|~{3,}))/m.test(text)
+		&& !/!\[|<\/?[a-z][\w-]*(?:\s|\/?>)|^\s*\|?.*?:?-{3,}:?\s*\|/im.test(text);
+}
+function mayContainText(box: CardBox): boolean {
 	return box.type === 'text' || (box.type === 'file' && /\.md$/i.test(box.file ?? ''));
 }
 
-export function planCardResize(boxes: CardBox[], factor: number): {updates: CardBox[]; skipped: number} {
+export function planCardResize(boxes: CardBox[], factor: number): {updates: CardBox[]; skipped: number; protectedCards: number} {
 	const updates: CardBox[] = [];
 	let skipped = 0;
-	if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor-1) < 0.00001) return { updates, skipped };
+	let protectedCards = 0;
+	if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor-1) < 0.00001) return { updates, skipped, protectedCards };
 	const current = new Map(boxes.map(box => [box.id, box]));
 	for (const box of boxes) {
-		if (!isText(box)) continue;
+		if (!mayContainText(box)) continue;
+		if (!isPlainTextCard(box)) { protectedCards++; continue; }
 		const next = {...box, width: Math.max(40, Math.round(box.width * factor)), height: Math.max(40, Math.round(box.height * factor))};
 		if (next.width === box.width && next.height === box.height) continue;
 		const blocked = boxes.some(original => {
 			if (original.id === box.id) return false;
 			if (original.type === 'group') return contains(original, box) && !contains(original,next);
 			const neighbor = current.get(original.id) ?? original;
-			return !intersects(box, neighbor) && intersects(next,neighbor);
+			return overlap(next,neighbor) > overlap(box,neighbor);
 		});
 		if (blocked) { skipped++; continue; }
 		current.set(box.id,next);
 		updates.push(next);
 	}
-	return { updates, skipped };
+	return { updates, skipped, protectedCards };
 }
 
-export function resizeTextCards(canvas: ResizableCanvas | undefined, factor: number): { resized: number; skipped: number } {
-	if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor-1) < 0.00001) return { resized: 0, skipped: 0 };
+export function resizeTextCards(canvas: ResizableCanvas | undefined, factor: number): { resized: number; skipped: number; protectedCards: number } {
+	if (!Number.isFinite(factor) || factor <= 0 || Math.abs(factor-1) < 0.00001) return { resized: 0, skipped: 0, protectedCards: 0 };
+	if (factor > 3) throw new Error('That font change is too large for a safe bulk resize. Resize those cards manually.');
 	if (!canvas?.nodes || typeof canvas.requestSave !== 'function' || canvas.readonly) {
 		throw new Error('This Canvas is read-only or card resizing is unavailable.');
 	}
@@ -68,8 +79,8 @@ export function resizeTextCards(canvas: ResizableCanvas | undefined, factor: num
 		return box;
 	});
 	const old = new Map(boxes.map(box => [box.id,box]));
-	const {updates,skipped} = planCardResize(boxes,factor);
-	if (!updates.length) return { resized: 0, skipped };
+	const {updates,skipped,protectedCards} = planCardResize(boxes,factor);
+	if (!updates.length) return { resized: 0, skipped, protectedCards };
 	// Preflight every card before changing any live geometry.
 	for (const box of updates) {
 		const node = nodes.get(box.id);
@@ -96,5 +107,5 @@ export function resizeTextCards(canvas: ResizableCanvas | undefined, factor: num
 		canvas.requestSave();
 		throw error;
 	}
-	return { resized: updates.length, skipped };
+	return { resized: updates.length, skipped, protectedCards };
 }

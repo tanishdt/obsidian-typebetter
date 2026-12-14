@@ -4825,16 +4825,27 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 }
 
 
-.typebetter-canvas-font-host { position: relative; }
-.typebetter-canvas-font-control {
+.typebetter-canvas-ribbon-host { position: relative; }
+.typebetter-note-toolbar.typebetter-canvas-toolbar {
 	position: absolute;
-	inset-block-start: var(--size-4-2, 8px);
-	inset-inline-start: 50%;
-	transform: translateX(-50%);
+	inset-block-start: 0;
+	inset-inline: 0 var(--size-4-12, 48px);
+	width: auto;
 	z-index: 20;
+	flex-wrap: nowrap;
+	overflow-x: auto;
+	overflow-y: hidden;
+	scrollbar-width: thin;
+	justify-content: flex-start;
 }
-.typebetter-canvas-font-control button { white-space: nowrap; min-height: 32px; }
-.is-mobile .typebetter-canvas-font-control button { min-height: 44px; }
+.typebetter-canvas-toolbar .typebetter-toolbar-brand { flex: 0 0 auto; }
+.typebetter-canvas-toolbar .typebetter-canvas-default-size {
+	white-space: nowrap;
+	min-height: 30px;
+	flex: 0 0 auto;
+}
+.typebetter-canvas-toolbar .inkwell-toolbar-btn:disabled { opacity: .45; }
+.is-mobile .typebetter-canvas-toolbar .typebetter-canvas-default-size { min-height: 36px; }
 .typebetter-default-size-check {
 	display: flex;
 	align-items: center;
@@ -4849,30 +4860,30 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 	font-size: var(--font-text-size, 16px);
 }
 .typebetter-doc-note :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller) {
 	font-size: var(--typebetter-doc-size);
 }
 .typebetter-doc-note :is(.markdown-preview-view h1, .markdown-rendered h1, .markdown-source-view .HyperMD-header-1),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h1, .markdown-rendered h1, .markdown-source-view .HyperMD-header-1) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h1, .markdown-rendered h1, .markdown-source-view .HyperMD-header-1) {
 	font-size: var(--typebetter-doc-h1, var(--h1-size, 1.802em));
 }
 .typebetter-doc-note :is(.markdown-preview-view h2, .markdown-rendered h2, .markdown-source-view .HyperMD-header-2),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h2, .markdown-rendered h2, .markdown-source-view .HyperMD-header-2) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h2, .markdown-rendered h2, .markdown-source-view .HyperMD-header-2) {
 	font-size: var(--typebetter-doc-h2, var(--h2-size, 1.602em));
 }
 .typebetter-doc-note :is(.markdown-preview-view h3, .markdown-rendered h3, .markdown-source-view .HyperMD-header-3),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h3, .markdown-rendered h3, .markdown-source-view .HyperMD-header-3) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h3, .markdown-rendered h3, .markdown-source-view .HyperMD-header-3) {
 	font-size: var(--typebetter-doc-h3, var(--h3-size, 1.424em));
 }
 .typebetter-doc-note :is(.markdown-preview-view h4, .markdown-rendered h4, .markdown-source-view .HyperMD-header-4),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h4, .markdown-rendered h4, .markdown-source-view .HyperMD-header-4) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h4, .markdown-rendered h4, .markdown-source-view .HyperMD-header-4) {
 	font-size: var(--typebetter-doc-h4, var(--h4-size, 1.266em));
 }
 .typebetter-doc-note :is(.markdown-preview-view h5, .markdown-rendered h5, .markdown-source-view .HyperMD-header-5),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h5, .markdown-rendered h5, .markdown-source-view .HyperMD-header-5) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h5, .markdown-rendered h5, .markdown-source-view .HyperMD-header-5) {
 	font-size: var(--typebetter-doc-h5, var(--h5-size, 1.125em));
 }
 .typebetter-doc-note :is(.markdown-preview-view h6, .markdown-rendered h6, .markdown-source-view .HyperMD-header-6),
-.typebetter-doc-canvas .canvas-node-content :is(.markdown-preview-view h6, .markdown-rendered h6, .markdown-source-view .HyperMD-header-6) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h6, .markdown-rendered h6, .markdown-source-view .HyperMD-header-6) {
 	font-size: var(--typebetter-doc-h6, var(--h6-size, 1em));
 }

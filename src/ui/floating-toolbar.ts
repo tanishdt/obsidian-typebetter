@@ -1,4 +1,4 @@
-import { addWholeDocumentCheckbox } from './document-size';
+import { addWholeDocumentCheckbox, type CanvasView } from './document-size';
 import { parseDocumentSize } from '../editor/document-size-values';
 import { ViewPlugin, type EditorView } from '@codemirror/view';
 import { clearTypingStyle, readTypingStyle, setTypingStyle, type TypingStyle } from '../editor/typing-style';
@@ -84,29 +84,61 @@ export class FloatingToolbarManager {
 	private isDestroyed = false;
 	private pinnedEvents: AbortController | null = null;
 	
-	constructor(plugin: InkwellPlugin, tracker: EmbedSelectionTracker, private noteView?: MarkdownView) {
+	constructor(plugin: InkwellPlugin, tracker: EmbedSelectionTracker, private noteView?: MarkdownView, private canvasView?: CanvasView) {
 		this.plugin = plugin;
 		this.tracker = tracker;
 		this.buildToolbarDOM();
-		if (this.noteView) this.registerPinnedListeners();
+		if (this.pinnedView) this.registerPinnedListeners();
 		else this.registerListeners();
+	}
+
+	private get pinnedView(): MarkdownView | CanvasView | undefined { return this.canvasView ?? this.noteView; }
+
+	private getCanvasSurface(doc: Document, eventTarget?: EventTarget | null): ToolbarSurface | undefined {
+		const root = this.canvasView?.contentEl;
+		const active = toolbarSurfaceInDocument(doc, eventTarget);
+		if (!root) return undefined;
+		if (active?.canvas && root.contains(active.host)) return active;
+		// Keyboard focus may be on the toolbar, not the editor it just formatted.
+		if (this.controlsHaveFocus() && this.surface?.view.dom.isConnected
+			&& !this.surface.view.state.readOnly && root.contains(this.surface.host)) return this.surface;
+		return undefined;
 	}
 
 	private buildToolbarDOM(): void {
 		// Main window document, not whichever window is active while the plugin loads
 		// (e.g. a popout during an in-session update). It is moved on demand to the
 		// editor's window in update().
-		const doc = this.noteView?.contentEl.ownerDocument ?? this.plugin.app.workspace.containerEl.doc;
+		const doc = this.pinnedView?.contentEl?.ownerDocument ?? this.plugin.app.workspace.containerEl.doc;
 		this.toolbarEl = doc.createElement('div');
-		this.toolbarEl.className = this.noteView
+		this.toolbarEl.className = this.pinnedView
 			? 'inkwell-floating-toolbar typebetter-note-toolbar'
 			: 'inkwell-floating-toolbar typebetter-selection-toolbar is-hidden';
 		this.toolbarEl.setAttribute('role', 'toolbar');
-		this.toolbarEl.setAttribute('aria-label', this.noteView ? 'TypeBetter note formatting' : 'TypeBetter selection formatting');
+		if (this.canvasView) this.toolbarEl.classList.add('typebetter-canvas-toolbar');
+		this.toolbarEl.setAttribute('aria-label', this.canvasView ? 'TypeBetter Canvas formatting'
+			: this.noteView ? 'TypeBetter note formatting' : 'TypeBetter selection formatting');
 		const brand = doc.createElement('span');
 		brand.className = 'typebetter-toolbar-brand';
 		brand.textContent = 'TypeBetter';
 		this.toolbarEl.appendChild(brand);
+		if (this.canvasView) {
+			const sizeButton = doc.createElement('button');
+			sizeButton.className = 'typebetter-canvas-default-size';
+			sizeButton.type = 'button';
+			sizeButton.setText('Text size');
+			sizeButton.setAttribute('aria-label', 'Default Canvas text size');
+			sizeButton.addEventListener('click', event => {
+				event.stopPropagation();
+				if (this.canvasView) this.plugin.documentSizeManager.openCanvasTextSize(
+					this.canvasView, this.getCanvasSurface(doc)?.view,
+				);
+			});
+			this.toolbarEl.appendChild(sizeButton);
+			for (const type of ['pointerdown', 'mousedown', 'touchstart', 'dblclick']) {
+				this.toolbarEl.addEventListener(type, event => event.stopPropagation());
+			}
+		}
 
 		// Decorative material layers (visible only with the "glass-figma" style).
 		// Order matters: Fill + Shadow below, Glass Effect above; both ignore pointer events.
@@ -236,7 +268,7 @@ export class FloatingToolbarManager {
 
 		this.updateRovingTabIndex(0);
 		this.applyThemeClasses();
-		if (this.noteView) this.mountRibbon();
+		if (this.pinnedView) this.mountRibbon();
 		else doc.body.appendChild(this.toolbarEl);
 	}
 
@@ -266,7 +298,7 @@ export class FloatingToolbarManager {
 
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
-			if (this.noteView) this.update();
+			if (this.pinnedView) this.update(this.toolbarEl?.ownerDocument);
 			if (!btn.disabled) {
 				onClick();
 			}
@@ -292,29 +324,35 @@ export class FloatingToolbarManager {
 
 	/** Re-attach if Obsidian rebuilt this note's editing view. */
 	public mountRibbon(): void {
-		if (!this.noteView || !this.toolbarEl) return;
-		const host = this.noteView.contentEl.querySelector('.markdown-source-view');
-		if (host && this.toolbarEl.parentElement !== host) host.prepend(this.toolbarEl);
+		if (!this.pinnedView || !this.toolbarEl) return;
+		const host = this.canvasView?.contentEl ?? this.noteView?.contentEl.querySelector('.markdown-source-view');
+		if (!host) return;
+		if (this.canvasView) host.classList.add('typebetter-canvas-ribbon-host');
+		if (this.toolbarEl.parentElement !== host) host.prepend(this.toolbarEl);
 	}
 
 	private registerPinnedListeners(): void {
 		const doc = this.toolbarEl?.ownerDocument;
-		if (!doc || !this.noteView) return;
+		const root = this.pinnedView?.contentEl;
+		if (!doc || !root) return;
 		this.pinnedEvents = new AbortController();
 		const { signal } = this.pinnedEvents;
 		const refresh = () => {
 			if (this.popoverEl) return;
-			if (doc.activeElement && this.noteView?.contentEl.contains(doc.activeElement)) this.update();
+			if (this.canvasView || (doc.activeElement && root.contains(doc.activeElement))) this.update(doc);
 		};
 		doc.addEventListener('selectionchange', refresh, { signal });
-		this.noteView.contentEl.addEventListener('focusin', refresh, { signal });
-		this.noteView.contentEl.addEventListener('mouseup', refresh, { signal });
+		root.addEventListener('focusin', refresh, { signal });
+		root.addEventListener('pointerup', refresh, { signal });
 		doc.addEventListener('pointerdown', (event) => {
 			const node = event.target as Node;
-			if (!this.toolbarEl?.contains(node) && !this.popoverEl?.contains(node)) this.closePopover();
+			if (!this.toolbarEl?.contains(node) && !this.popoverEl?.contains(node)) {
+				this.closePopover();
+				if (this.canvasView && !root.contains(node)) this.hide();
+			}
 		}, { signal });
 		doc.defaultView?.addEventListener('resize', () => this.reposition(), { signal, passive: true });
-		this.update();
+		this.update(doc);
 	}
 
 	private registerListeners(): void {
@@ -388,7 +426,7 @@ export class FloatingToolbarManager {
 
 	public onSettingChanged(): void {
 		this.applyThemeClasses();
-		if (this.noteView ? !this.plugin.settings.noteToolbarEnabled : !this.plugin.settings.toolbarEnabled) {
+		if (this.pinnedView ? !this.plugin.settings.noteToolbarEnabled : !this.plugin.settings.toolbarEnabled) {
 			this.hide();
 		} else {
 			this.update();
@@ -396,7 +434,7 @@ export class FloatingToolbarManager {
 	}
 
 	public applyThemeClasses(): void {
-		if (!this.toolbarEl || this.noteView) return;
+		if (!this.toolbarEl || this.pinnedView) return;
 		const isLiquidGlass = this.plugin.settings.toolbarStyle === 'liquid-glass';
 		const reduceTransparency = this.plugin.settings.toolbarReduceTransparency;
 
@@ -432,7 +470,7 @@ export class FloatingToolbarManager {
 	public hide(): void {
 		this.closePopover();
 		if (this.toolbarEl) {
-			if (!this.noteView) this.toolbarEl.classList.add('is-hidden');
+			if (!this.pinnedView) this.toolbarEl.classList.add('is-hidden');
 		}
 		this.capturedSelection = null;
 		this.currentEditor = null;
@@ -443,6 +481,7 @@ export class FloatingToolbarManager {
 	public destroy(): void {
 		this.isDestroyed = true;
 		this.pinnedEvents?.abort();
+		this.canvasView?.contentEl?.classList.remove('typebetter-canvas-ribbon-host');
 		this.hide();
 		this.toolbarEl?.remove();
 		this.popoverEl?.remove();
@@ -451,7 +490,7 @@ export class FloatingToolbarManager {
 	}
 
 	public update(doc = activeWindow.document, eventTarget?: EventTarget | null): void {
-		if (this.isDestroyed || !(this.noteView ? this.plugin.settings.noteToolbarEnabled : this.plugin.settings.toolbarEnabled)) {
+		if (this.isDestroyed || !(this.pinnedView ? this.plugin.settings.noteToolbarEnabled : this.plugin.settings.toolbarEnabled)) {
 			this.hide();
 			return;
 		}
@@ -459,17 +498,17 @@ export class FloatingToolbarManager {
 		const validation = this.validateCurrentSelection(doc, eventTarget);
 		if (validation.type === 'hidden') {
 			this.hide();
-			if (this.noteView) this.buttons.forEach((button) => {
+			if (this.pinnedView) this.buttons.forEach((button) => {
 				button.disabled = true;
 				button.removeAttribute('aria-pressed');
 				button.classList.remove('is-active', 'is-mixed');
-				setTooltip(button, 'Select text in this note first');
+				setTooltip(button, this.canvasView ? 'Edit a Canvas text card first' : 'Select text in this note first');
 			});
 			return;
 		}
 
 		const selKey = `${validation.captured.filePath}:${validation.captured.lineNo}:${validation.captured.fromCh}-${validation.captured.toCh}`;
-		if (!this.noteView && this.dismissedKey && this.dismissedKey === selKey && this.dismissedEditor === validation.captured.editor) {
+		if (!this.pinnedView && this.dismissedKey && this.dismissedKey === selKey && this.dismissedEditor === validation.captured.editor) {
 			// User dismissed the toolbar for this exact selection range via Escape
 			return;
 		}
@@ -484,7 +523,7 @@ export class FloatingToolbarManager {
 		// Show the toolbar in the window of the editor holding the selection.
 		const editorDoc = this.surface ? toolbarPortalDocument(this.surface.view.dom.ownerDocument)
 			: this.plugin.app.workspace.getActiveViewOfType(MarkdownView)?.containerEl.doc;
-		if (!this.noteView && this.toolbarEl && relocateToDocument(this.toolbarEl, editorDoc)) {
+		if (!this.pinnedView && this.toolbarEl && relocateToDocument(this.toolbarEl, editorDoc)) {
 			this.closePopover();
 		}
 
@@ -494,9 +533,10 @@ export class FloatingToolbarManager {
 	}
 
 	private validateCurrentSelection(doc: Document, eventTarget?: EventTarget | null): SelectionSupportStatus {
-		const leaf = this.noteView ?? this.plugin.app.workspace.getActiveViewOfType(MarkdownView);
-		this.surface = this.noteView ? toolbarSurfaceFromNode(this.noteView.contentEl.querySelector('.cm-editor'))
-			: toolbarSurfaceInDocument(doc, eventTarget);
+		const leaf = this.noteView ?? (this.canvasView ? null : this.plugin.app.workspace.getActiveViewOfType(MarkdownView));
+		this.surface = this.canvasView ? this.getCanvasSurface(doc, eventTarget)
+			: this.noteView ? toolbarSurfaceFromNode(this.noteView.contentEl.querySelector('.cm-editor'))
+				: toolbarSurfaceInDocument(doc, eventTarget);
 		if (!this.surface && (!leaf || leaf.getMode() !== 'source')) return { type: 'hidden' };
 		const editor = this.surface?.editor ?? leaf?.editor;
 		if (!editor) return { type: 'hidden' };
@@ -504,7 +544,7 @@ export class FloatingToolbarManager {
 		const path = this.surface?.path ?? (this.surface?.canvas ? null : leaf?.file?.path ?? null);
 		const captured = captureSelectionState(editor, this.tracker, path);
 
-		if (!captured.hasSelection && !this.noteView) return { type: 'hidden' };
+		if (!captured.hasSelection && !this.pinnedView) return { type: 'hidden' };
 
 		// Multiline selection: do not show toolbar
 		if (captured.lineNo !== captured.targetToLine) return { type: 'hidden' };
@@ -599,7 +639,7 @@ export class FloatingToolbarManager {
 
 	private reposition(): void {
 		if (!this.toolbarEl || !this.currentEditor) return;
-		if (this.noteView) {
+		if (this.pinnedView) {
 			const win = this.toolbarEl.ownerDocument.defaultView;
 			if (win) this.repositionPopover({ top: 0, left: 0, right: win.innerWidth, bottom: win.innerHeight, width: win.innerWidth, height: win.innerHeight });
 			return;
@@ -1009,7 +1049,7 @@ export class FloatingToolbarManager {
 	}
 
 	private getTypingView(): EditorView | undefined {
-		if (!this.noteView || this.capturedSelection?.hasSelection !== false) return undefined;
+		if (!this.pinnedView || this.capturedSelection?.hasSelection !== false) return undefined;
 		const cm = this.surface?.view ?? (this.currentEditor ? (this.currentEditor as Editor & { cm?: EditorView }).cm : undefined);
 		if (cm?.dom.isConnected && cm.state.selection.main.empty && !cm.state.readOnly) return cm;
 		return undefined;

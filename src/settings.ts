@@ -143,8 +143,8 @@ export class InkwellSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
-			.setName('Note editing toolbar')
-			.setDesc('Show a ribbon at the top of every Markdown note in editing mode. Formatting commands and shortcuts remain available when it is hidden.')
+			.setName('Top formatting toolbar')
+			.setDesc('Show a TypeBetter ribbon at the top of Markdown notes in editing mode and on Canvas. Formatting commands and shortcuts remain available when it is hidden.')
 			.addToggle((toggle) => {
 				toggle.toggleEl.setAttribute(FOCUS_ATTR, 'note-toolbar-enabled');
 				toggle.setValue(this.plugin.settings.noteToolbarEnabled).onChange(async (value) => {

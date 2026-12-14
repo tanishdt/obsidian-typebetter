@@ -1,14 +1,15 @@
+import type { CanvasView } from './document-size';
 import { ViewPlugin } from '@codemirror/view';
 import { MarkdownView } from 'obsidian';
 import type InkwellPlugin from '../main';
 import type { EmbedSelectionTracker } from '../editor/embed-selection';
 import { FloatingToolbarManager } from './floating-toolbar';
 
-/** Own one formatting ribbon per visible Markdown editing pane, including split panes. */
+/** Own one formatting ribbon per visible Markdown editing or Canvas pane, including split panes. */
 export class NoteToolbarManager {
 	private stopped = false;
 	private refreshQueued = false;
-	private readonly ribbons = new Map<MarkdownView, FloatingToolbarManager>();
+	private readonly ribbons = new Map<MarkdownView | CanvasView, FloatingToolbarManager>();
 
 	constructor(private plugin: InkwellPlugin, private tracker: EmbedSelectionTracker) {
 		const { workspace } = plugin.app;
@@ -16,7 +17,7 @@ export class NoteToolbarManager {
 		// Reading/editing mode switches can rebuild the editor without an active-leaf event.
 		plugin.registerEditorExtension(ViewPlugin.define(() => {
 			refresh();
-			return { destroy: refresh };
+			return { destroy: refresh, update: event => { if (event.view.hasFocus && event.selectionSet) refresh(); } };
 		}));
 		workspace.onLayoutReady(refresh);
 		plugin.registerEvent(workspace.on('file-open', refresh));
@@ -35,20 +36,22 @@ export class NoteToolbarManager {
 
 	public refresh(): void {
 		if (this.stopped) return;
-		const visible = new Set<MarkdownView>();
+		const visible = new Set<MarkdownView | CanvasView>();
 		if (this.plugin.settings.noteToolbarEnabled) {
 			this.plugin.app.workspace.iterateAllLeaves((leaf) => {
 				const view = leaf.view;
-				if (view instanceof MarkdownView && view.getMode() === 'source'
-					&& view.contentEl.querySelector('.markdown-source-view')) {
-					visible.add(view);
-					const toolbar = this.ribbons.get(view);
-					if (toolbar) {
-						toolbar.mountRibbon();
-						toolbar.update();
-					} else {
-						this.ribbons.set(view, new FloatingToolbarManager(this.plugin, this.tracker, view));
-					}
+				const canvas = view.getViewType() === 'canvas' ? view as CanvasView : undefined;
+				const note = view instanceof MarkdownView && view.getMode() === 'source'
+					&& view.contentEl.querySelector('.markdown-source-view') ? view : undefined;
+				const pinned = canvas?.contentEl && canvas.file ? canvas : note;
+				if (!pinned) return;
+				visible.add(pinned);
+				const toolbar = this.ribbons.get(pinned);
+				if (toolbar) {
+					toolbar.mountRibbon();
+					toolbar.update(pinned.contentEl?.ownerDocument);
+				} else {
+					this.ribbons.set(pinned, new FloatingToolbarManager(this.plugin, this.tracker, note, canvas));
 				}
 			});
 		}

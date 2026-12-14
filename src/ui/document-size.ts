@@ -2,11 +2,10 @@ import { resizeTextCards, type ResizableCanvas } from '../editor/canvas-resize';
 import { MarkdownView, Modal, Notice, TFile, type View } from 'obsidian';
 import type InkwellPlugin from '../main';
 import type { EditorView } from '@codemirror/view';
-import { toolbarSurfaceInDocument } from '../editor/toolbar-surface';
 import { setTypingStyle } from '../editor/typing-style';
 import { isSizeDocument, parseDocumentSize, scaledHeading } from '../editor/document-size-values';
 
-type CanvasView = View & { file?: TFile; contentEl?: HTMLElement; canvas?: ResizableCanvas };
+export type CanvasView = View & { file?: TFile; contentEl?: HTMLElement; canvas?: ResizableCanvas };
 const NOTE = 'typebetter-doc-note';
 const CANVAS = 'typebetter-doc-canvas';
 const ROOT = 'typebetter-doc-resize';
@@ -67,8 +66,8 @@ class CanvasSizeModal extends Modal {
 		box.checked = !this.caret;
 		const resizeRow = contentEl.createEl('label', { cls: 'typebetter-default-size-check' });
 		const resize = resizeRow.createEl('input', { type: 'checkbox' });
-		resizeRow.createSpan({ text: 'Resize text and note cards proportionally' });
-		contentEl.createDiv({ cls: 'setting-item-description', text: 'Keeps each card in place and skips new overlaps or cards that would outgrow their group.' });
+		resizeRow.createSpan({ text: 'Resize plain-text cards proportionally' });
+		contentEl.createDiv({ cls: 'setting-item-description', text: 'Keeps cards in place. Cards with graphs, embeds, or linked notes are skipped, as are unsafe overlaps.' });
 		const syncResize = () => { resize.disabled = !box.checked; if (resize.disabled) resize.checked = false; };
 		box.addEventListener('change', syncResize);
 		syncResize();
@@ -103,8 +102,12 @@ class CanvasSizeModal extends Modal {
 			}
 			if (shouldResize && this.view.file?.path === path) {
 				try {
-					const {resized, skipped} = resizeTextCards(this.view.canvas, nextSize / oldSize);
-					if (skipped) new Notice('Resized ' + resized + ' cards. Skipped ' + skipped + ' to avoid overlaps or group overflow.');
+					const {resized, skipped, protectedCards} = resizeTextCards(this.view.canvas, nextSize / oldSize);
+					if (skipped || protectedCards) {
+						const safety = protectedCards ? ' Protected ' + protectedCards + ' complex or linked cards.' : '';
+						const layout = skipped ? ' Skipped ' + skipped + ' to avoid overlap or group overflow.' : '';
+						new Notice('Resized ' + resized + ' cards.' + safety + layout);
+					}
 				} catch (error) {
 					new Notice('Text size saved. ' + (error instanceof Error ? error.message : 'Card resizing was unavailable.'));
 				}
@@ -122,7 +125,6 @@ class CanvasSizeModal extends Modal {
 
 export class DocumentSizeManager {
 	private readonly styled = new Set<HTMLElement>();
-	private readonly controls = new Map<HTMLElement, HTMLElement>();
 	private stopped = false;
 	private writing: Promise<void> = Promise.resolve();
 
@@ -178,7 +180,6 @@ export class DocumentSizeManager {
 	refresh(): void {
 		if (this.stopped) return;
 		const styled = new Set<HTMLElement>();
-		const controls = new Set<HTMLElement>();
 		this.plugin.app.workspace.iterateAllLeaves(({view}) => {
 			const canvas = view.getViewType() === 'canvas';
 			if (!canvas && !(view instanceof MarkdownView)) return;
@@ -186,45 +187,25 @@ export class DocumentSizeManager {
 			if (!root || !file) return;
 			const size = this.plugin.settings.documentFontSizes[file.path];
 			if (size !== undefined) { apply(root, canvas, size); styled.add(root); }
-			if (!canvas || !this.plugin.settings.noteToolbarEnabled) return;
-			controls.add(root);
-			let bar = this.controls.get(root);
-			if (!bar || !root.contains(bar)) {
-				root.classList.add('typebetter-canvas-font-host');
-				bar = root.createDiv({ cls: 'typebetter-canvas-font-control' });
-				const button = bar.createEl('button', { type: 'button' });
-				button.addEventListener('mousedown', event => { event.preventDefault(); event.stopPropagation(); });
-				button.addEventListener('pointerdown', event => event.stopPropagation());
-				button.addEventListener('click', event => {
-					event.stopPropagation();
-					const canvasView = view as CanvasView;
-					const path = canvasView.file?.path;
-					if (!path) return;
-					const surface = toolbarSurfaceInDocument(root.ownerDocument);
-					const current = surface && root.contains(surface.host) ? surface.view : undefined;
-					if (current && !current.state.selection.main.empty) {
-						new Notice('Use the selection toolbar to size selected text. Clear the selection to set the Canvas default.');
-						return;
-					}
-					new CanvasSizeModal(this, canvasView, path, current).open();
-				});
-				this.controls.set(root, bar);
-			}
-			const button = bar.querySelector('button');
-			button?.setText(size === undefined ? 'Text size' : 'Text size · '+size+' pt');
 		});
 		for (const root of this.styled) if (!styled.has(root)) clear(root);
 		for (const root of styled) this.styled.add(root);
 		for (const root of this.styled) if (!styled.has(root)) this.styled.delete(root);
-		for (const [root, bar] of this.controls) if (!controls.has(root)) {
-			bar.remove(); root.classList.remove('typebetter-canvas-font-host'); this.controls.delete(root);
-		}
 	}
+
+	openCanvasTextSize(view: CanvasView, current?: EditorView): void {
+		const path = view.file?.path;
+		if (!path) return;
+		if (current && !current.state.selection.main.empty) {
+			new Notice('Clear the selection to set the Canvas default. Use Size and headings for selected text.');
+			return;
+		}
+		new CanvasSizeModal(this, view, path, current).open();
+	}
+
 	destroy(): void {
 		this.stopped = true;
 		for (const root of this.styled) clear(root);
 		this.styled.clear();
-		for (const [root, bar] of this.controls) { bar.remove(); root.classList.remove('typebetter-canvas-font-host'); }
-		this.controls.clear();
 	}
 }

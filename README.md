@@ -6,9 +6,9 @@ TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente8
 
 ## Default font size for a note or Canvas
 
-With no text selected, open **Size and headings** in a note or **Text size** at the top of a Canvas. Check **Set as default for this note** or **Set as default for this Canvas**, then pick a size and apply it. Select **Default size** with the box checked (or **Reset Canvas default** in Canvas) to restore the theme size. With the box off, the existing typing-size action still applies only to what you type next. Selected text keeps the existing formatting behavior.
+With no text selected, open **Size and headings** in a note or **Text size** in the pinned TypeBetter toolbar at the top-left of a Canvas. Check **Set as default for this note** or **Set as default for this Canvas**, then pick a size and apply it. Select **Default size** with the box checked (or **Reset Canvas default** in Canvas) to restore the theme size. With the box off, the existing typing-size action still applies only to what you type next. Selected text keeps the existing formatting behavior.
 
-The setting applies only to that file. Body text and Markdown headings resize without changing Canvas zoom or text labels inside charts. Existing fixed-size inline formatting is preserved. On Canvas only, optionally check **Resize text and note cards proportionally** to scale each eligible card’s width and height by the change in font size, keeping its top-left corner fixed. It skips new overlaps and cards that would outgrow their group. Images, links, and groups are not resized.
+The setting applies only to that file. Body text and Markdown headings resize without changing Canvas zoom or text labels inside charts. Existing fixed-size inline formatting is preserved. On Canvas only, optionally check **Resize plain-text cards proportionally** to scale eligible cards’ width and height by the change in font size, keeping their top-left corners fixed. Complex cards with SketchGraph, code blocks, embeds, tables, or linked notes are excluded from automatic card resizing. Cards that would overlap more or outgrow their group are skipped. When a card renders a chart or other large embedded content, it also keeps its original text styling in reading view. Images, links, and groups are not resized.
 
 ## One toolbar for inline formatting
 
