@@ -231,7 +231,7 @@ export class VisualCalloutController {
 		sourceBtn.className = 'inkwell-visual-callout-source-btn';
 		sourceBtn.title = this.isRawSourceMode
 			? 'Return to visual editing'
-			: 'Afficher / modifier le balisage Markdown (source)';
+			: 'View or edit the Markdown source';
 		sourceBtn.setAttribute('aria-label', sourceBtn.title);
 		setIcon(sourceBtn, 'code-2');
 		sourceBtn.addEventListener('mousedown', (e) => {
@@ -259,7 +259,7 @@ export class VisualCalloutController {
 		this.rootEl.appendChild(this.visualContainerEl);
 
 		if (isToc) {
-			// --- Dynamic Table of Contents Block (Table des matières dynamique) ---
+			// --- Dynamic Table of Contents Block (Table of contents dynamique) ---
 			const tocHeader = document.createElement('div');
 			tocHeader.className = 'inkwell-visual-toc-header';
 
@@ -303,7 +303,7 @@ export class VisualCalloutController {
 		}
 
 		if (isToggle) {
-			// --- Collapsible Toggle Block (Menu dépliant) ---
+			// --- Collapsible Toggle Block (Collapsible section) ---
 			const headerRow = document.createElement('div');
 			headerRow.className = 'inkwell-visual-toggle-header-row';
 

@@ -113,7 +113,7 @@ function decorateBookmarkCalloutInReadingMode(
 
 		if (url) {
 			menu.addItem((item) => {
-				item.setTitle('Ouvrir dans le navigateur')
+				item.setTitle('Open in browser')
 					.setIcon('external-link')
 					.onClick(() => {
 						window.open(url, '_blank');
@@ -121,7 +121,7 @@ function decorateBookmarkCalloutInReadingMode(
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Copier l’URL')
+				item.setTitle('Copy URL')
 					.setIcon('copy')
 					.onClick(async () => {
 						try {
@@ -134,7 +134,7 @@ function decorateBookmarkCalloutInReadingMode(
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Copier la carte Markdown')
+				item.setTitle('Copy Markdown card')
 					.setIcon('file-text')
 					.onClick(async () => {
 						const md = serializeBookmark({ url, title, description });

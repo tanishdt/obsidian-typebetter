@@ -55,7 +55,7 @@ export class CommandConfirmModal extends Modal {
 
 		const cancelBtn = btnRow.createEl('button', {
 			cls: 'mod-cancel',
-			text: 'Annuler',
+			text: 'Cancel',
 		});
 		cancelBtn.addEventListener('click', () => {
 			this.close();

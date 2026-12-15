@@ -49,7 +49,7 @@ export class CalloutColumnResizer {
 
 			const resizer = document.createElement('div');
 			resizer.className = 'inkwell-callout-resizer';
-			resizer.title = 'Glisser pour redimensionner les colonnes';
+			resizer.title = 'Drag to resize columns';
 			const handle = document.createElement('div');
 			handle.className = 'inkwell-callout-resizer-handle';
 			resizer.appendChild(handle);

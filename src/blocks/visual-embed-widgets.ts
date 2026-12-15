@@ -135,8 +135,8 @@ class VisualTableController {
 		rawBtn.type = 'button';
 		rawBtn.className = 'inkwell-visual-table-source-btn';
 		rawBtn.title = this.isRawMode
-			? 'Revenir au tableau visuel'
-			: 'Afficher / modifier le Markdown brut du tableau';
+			? 'Return to visual table'
+			: 'View or edit the table Markdown';
 		setIcon(rawBtn, 'code-2');
 		rawBtn.addEventListener('mousedown', (e) => {
 			e.preventDefault();
@@ -660,7 +660,7 @@ export class VisualMediaEmbedWidget extends WidgetType {
 				const openBtn = document.createElement('button');
 				openBtn.type = 'button';
 				openBtn.className = 'inkwell-visual-media-file-open-btn';
-				openBtn.textContent = 'Ouvrir';
+				openBtn.textContent = 'Open';
 				openBtn.addEventListener('mousedown', (e) => {
 					e.preventDefault();
 					e.stopPropagation();
@@ -774,7 +774,7 @@ class VisualMathMermaidController {
 		// Live Rendered Preview Container
 		this.previewContainerEl = document.createElement('div');
 		this.previewContainerEl.className = 'inkwell-visual-math-mermaid-preview';
-		this.previewContainerEl.title = 'Cliquez pour modifier la source';
+		this.previewContainerEl.title = 'Click to edit source';
 		this.previewContainerEl.addEventListener('click', (e) => {
 			if (!this.isEditingSource) {
 				e.preventDefault();
@@ -798,7 +798,7 @@ class VisualMathMermaidController {
 			area.placeholder =
 				this.kind === 'math'
 					? 'Enter a LaTeX equation (for example, E = mc^2)…'
-					: 'Saisissez votre diagramme Mermaid (ex: flowchart LR\n    A --> B)…';
+					: 'Enter your Mermaid diagram (e.g. flowchart LR\n    A --> B)…';
 
 			area.addEventListener('input', () => {
 				this.innerSource = area.value;
@@ -834,7 +834,7 @@ class VisualMathMermaidController {
 			emptyEl.textContent =
 				this.kind === 'math'
 					? 'Empty equation. Click to enter a LaTeX formula.'
-					: 'Diagramme Mermaid vide — cliquez pour saisir du code Mermaid';
+					: 'Empty Mermaid diagram. Click to enter Mermaid code.';
 			this.previewContainerEl.appendChild(emptyEl);
 			return;
 		}

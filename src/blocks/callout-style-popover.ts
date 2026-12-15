@@ -141,7 +141,7 @@ export class CalloutStylePopover {
 		const closeBtn = document.createElement('button');
 		closeBtn.type = 'button';
 		closeBtn.className = 'inkwell-style-popover-close-btn';
-		closeBtn.setAttribute('aria-label', 'Fermer le menu');
+		closeBtn.setAttribute('aria-label', 'Close menu');
 		setIcon(closeBtn, 'x');
 		closeBtn.addEventListener('click', () => this.close());
 		header.appendChild(closeBtn);

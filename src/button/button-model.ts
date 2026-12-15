@@ -194,7 +194,7 @@ export function parseButton(markdown: string): ButtonParseResult {
 			},
 			rawMarkdown: raw,
 			isValid: false,
-			validationError: 'Cible d’action manquante',
+			validationError: 'Action target is missing',
 		};
 	}
 
@@ -263,6 +263,6 @@ export function parseButton(markdown: string): ButtonParseResult {
 		},
 		rawMarkdown: raw,
 		isValid: false,
-		validationError: `Type d’action ou cible non valide : « ${bodyText} »`,
+		validationError: `Invalid action type or target: ${bodyText}`,
 	};
 }

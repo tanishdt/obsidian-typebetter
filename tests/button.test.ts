@@ -102,12 +102,12 @@ void test('button model: invalid or ambiguous targets marked invalid without gue
 	// Missing target
 	const parsed1 = parseButton('> [!button] Mon action');
 	assert.strictEqual(parsed1.isValid, false);
-	assert.ok(parsed1.validationError?.includes('manquante'));
+	assert.ok(parsed1.validationError?.includes('missing'));
 
 	// Invalid protocol
 	const parsed2 = parseButton('> [!button] Dangereux\n> javascript:alert(1)');
 	assert.strictEqual(parsed2.isValid, false);
-	assert.ok(parsed2.validationError?.includes('non valide'));
+	assert.ok(parsed2.validationError?.includes('Invalid action'));
 
 	// Malformed header
 	const parsed3 = parseButton('> [!unknown] Bouton\n> [[Note.md]]');

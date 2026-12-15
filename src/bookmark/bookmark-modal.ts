@@ -110,7 +110,7 @@ export class BookmarkModal extends Modal {
 
 		const cancelBtn = btnRow.createEl('button', {
 			cls: 'mod-cancel',
-			text: 'Annuler',
+			text: 'Cancel',
 		});
 		cancelBtn.addEventListener('click', () => {
 			this.close();
@@ -128,7 +128,7 @@ export class BookmarkModal extends Modal {
 	private handleSave(): void {
 		let finalUrl = this.url.trim();
 		if (!finalUrl) {
-			new Notice('Veuillez renseigner l’URL du lien.');
+			new Notice('Enter a link URL.');
 			return;
 		}
 

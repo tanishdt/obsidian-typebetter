@@ -166,7 +166,7 @@ export function validateCommandExecution(
 	if (!isCommandRegistryAvailable(app)) {
 		return {
 			canExecute: false,
-			reason: 'Le registre de commandes d’Obsidian n’est pas disponible dans cet environnement.',
+			reason: 'The Obsidian command registry is unavailable here.',
 		};
 	}
 
@@ -175,7 +175,7 @@ export function validateCommandExecution(
 	if (!cmd) {
 		return {
 			canExecute: false,
-			reason: `La commande « ${commandId} » est introuvable. Le plugin associé est peut-être désactivé ou désinstallé.`,
+			reason: `Command not found: ${commandId}. Its plugin may be disabled or uninstalled.`,
 		};
 	}
 
@@ -214,7 +214,7 @@ export function validateCommandExecution(
 			if (isAllowed === false) {
 				return {
 					canExecute: false,
-					reason: 'La commande indique qu’elle n’est pas disponible dans le contexte actuel.',
+					reason: 'This command is not available in the current context.',
 					command: cmdInfo,
 				};
 			}
@@ -286,7 +286,7 @@ export function executeCommandSafely(
 	} catch (e) {
 		return {
 			success: false,
-			error: `Erreur lors de l’exécution de la commande : ${(e as Error).message}`,
+			error: `Could not run command: ${(e as Error).message}`,
 		};
 	}
 }
