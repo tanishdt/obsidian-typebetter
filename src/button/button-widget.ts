@@ -72,18 +72,18 @@ export class VisualButtonWidget extends WidgetType {
 			btnEl.addClass('is-disabled');
 			btnEl.createSpan({ cls: 'inkwell-btn-icon', text: '⚠️ ' });
 			btnEl.createSpan({
-				text: data?.label ? `${data.label} (invalide)` : 'Bouton invalide',
+				text: data?.label ? `${data.label} (invalid)` : 'Invalid button',
 			});
 			btnEl.setAttribute(
 				'title',
-				this.parseResult.validationError || 'Configuration de bouton invalide',
+				this.parseResult.validationError || 'Invalid button configuration',
 			);
 
 			btnEl.addEventListener('click', (e) => {
 				e.preventDefault();
 				e.stopPropagation();
 				new Notice(
-					`Bouton désactivé : ${this.parseResult.validationError || 'invalid configuration'}. Utilisez le menu pour le modifier.`,
+					`Button disabled: ${this.parseResult.validationError || 'invalid configuration'}. Use the menu to edit it.`,
 					6000,
 				);
 			});
@@ -222,7 +222,7 @@ export class VisualButtonWidget extends WidgetType {
 				);
 				if (!destFile) {
 					new Notice(
-						`Note cible introuvable : « ${targetPath} ». Aucune note n’a été créée.`,
+						`Target note not found: ${targetPath}. No note was created.`,
 						6000,
 					);
 					return;

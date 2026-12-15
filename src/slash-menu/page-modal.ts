@@ -34,13 +34,13 @@ export class PageModal extends Modal {
 
 		const descEl = this.contentEl.createDiv({ cls: 'inkwell-page-modal-desc' });
 		descEl.setText(
-			'Saisissez le nom de la page à créer dans votre coffre (Cmd+Z annule uniquement le lien inséré dans l’éditeur sans jamais supprimer le fichier créé) :',
+			'Name the new note. Undo removes the inserted link without deleting the note.',
 		);
 
 		const inputSetting = new Setting(this.contentEl)
 			.addText((text) => {
 				text
-					.setPlaceholder('Nom de la note')
+					.setPlaceholder('Note name')
 					.setValue(this.noteName)
 					.onChange((val) => {
 						this.noteName = val;
@@ -76,7 +76,7 @@ export class PageModal extends Modal {
 	private async handleSubmit(): Promise<void> {
 		const name = this.noteName.trim();
 		if (!name) {
-			new Notice('Veuillez saisir un nom de note valide.');
+			new Notice('Enter a valid note name.');
 			return;
 		}
 
@@ -119,7 +119,7 @@ export class PageModal extends Modal {
 		new Setting(this.contentEl)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Lier la note existante')
+					.setButtonText('Link existing note')
 					.setCta()
 					.onClick(() => {
 						this.isSubmitted = true;

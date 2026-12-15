@@ -18,6 +18,8 @@ export interface InkwellSettings {
 	defaultColor: string;
 	defaultHighlightColor: string;
 	toolbarEnabled: boolean;
+	hideDuplicateSelectionToolbars: boolean;
+	preferTypeBetterHotkeys: boolean;
 	noteToolbarEnabled: boolean;
 	documentFontSizes: Record<string, number>;
 	experimentalTagNavigation: boolean;
@@ -65,6 +67,8 @@ export const DEFAULT_SETTINGS: InkwellSettings = {
 	defaultColor: DEFAULT_TEXT_COLOR,
 	defaultHighlightColor: DEFAULT_HIGHLIGHT_COLOR,
 	toolbarEnabled: true,
+	hideDuplicateSelectionToolbars: true,
+	preferTypeBetterHotkeys: true,
 	noteToolbarEnabled: true,
 	documentFontSizes: {},
 	toolbarLayout: 'horizontal',
@@ -297,6 +301,8 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 		defaultColor,
 		defaultHighlightColor,
 		toolbarEnabled: rawToolbar,
+		hideDuplicateSelectionToolbars: readBool(data.hideDuplicateSelectionToolbars, DEFAULT_SETTINGS.hideDuplicateSelectionToolbars),
+		preferTypeBetterHotkeys: readBool(data.preferTypeBetterHotkeys, DEFAULT_SETTINGS.preferTypeBetterHotkeys),
 		noteToolbarEnabled: readBool(data.noteToolbarEnabled, DEFAULT_SETTINGS.noteToolbarEnabled),
 		documentFontSizes: cleanDocumentSizes(data.documentFontSizes),
 		toolbarLayout,

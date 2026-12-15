@@ -136,7 +136,7 @@ export class VisualBookmarkWidget extends WidgetType {
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Ouvrir dans le navigateur')
+				item.setTitle('Open in browser')
 					.setIcon('external-link')
 					.onClick(() => {
 						if (this.data.url) {
@@ -146,7 +146,7 @@ export class VisualBookmarkWidget extends WidgetType {
 			});
 
 			menu.addItem((item) => {
-				item.setTitle('Copier l’URL')
+				item.setTitle('Copy URL')
 					.setIcon('copy')
 					.onClick(async () => {
 						try {

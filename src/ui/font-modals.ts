@@ -27,10 +27,10 @@ export class RenameFontModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h3', { text: `Renommer la police « ${this.font.name} »` });
+		contentEl.createEl('h3', { text: `Rename font: ${this.font.name}` });
 
 		new Setting(contentEl)
-			.setName('Nom d’affichage de la police')
+			.setName('Font display name')
 			.setDesc('This name appears in the floating toolbar and menus.')
 			.addText((text) => {
 				text.setValue(this.currentName).onChange((val) => {
@@ -42,11 +42,11 @@ export class RenameFontModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) => {
 			btn
-				.setButtonText('Enregistrer')
+				.setButtonText('Save')
 				.setCta()
 				.onClick(() => {
 					if (!this.currentName) {
-						new Notice('Veuillez saisir un nom pour la police.');
+						new Notice('Enter a font name.');
 						return;
 					}
 					const finalName = resolveUniqueDisplayName(
@@ -56,7 +56,7 @@ export class RenameFontModal extends Modal {
 					);
 					if (finalName !== this.currentName) {
 						new Notice(
-							`Une autre police porte déjà ce nom. Renommée en « ${finalName} ».`,
+							`A font with that name already exists. Renamed to ${finalName}.`,
 						);
 					}
 					this.onSave(finalName);
@@ -86,11 +86,11 @@ export class ConfirmDeleteFontModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h3', { text: `Retirer la police « ${this.font.name} » ?` });
+		contentEl.createEl('h3', { text: `Remove the font ${this.font.name}?` });
 
 		const desc = contentEl.createEl('p');
 		desc.setText(
-			`Le fichier « ${this.font.fileName} » sera supprimé du dossier du coffre (.obsidian/plugins/inkwell/fonts/). Les passages de texte utilisant cette police s’afficheront avec une police de repli standard sans altérer leur contenu.`,
+			`The file ${this.font.fileName} will be removed from the plugin’s font folder. Text using this font will display in a fallback font without changing its content.`,
 		);
 
 		const actions = new Setting(contentEl);
@@ -101,7 +101,7 @@ export class ConfirmDeleteFontModal extends Modal {
 		});
 		actions.addButton((btn) => {
 			btn
-				.setButtonText('Retirer la police')
+				.setButtonText('Remove font')
 				.setWarning()
 				.onClick(() => {
 					this.onConfirm();

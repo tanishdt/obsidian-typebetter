@@ -115,7 +115,7 @@ export function validateImportedPalettesJson(raw: unknown): ImportValidationResu
 	try {
 		const obj: unknown = typeof raw === 'string' ? (JSON.parse(raw) as unknown) : raw;
 		if (!obj || typeof obj !== 'object') {
-			return { valid: false, error: 'Le fichier ne contient pas un objet JSON valide.' };
+			return { valid: false, error: 'The file does not contain a valid JSON object.' };
 		}
 		const data = obj as Record<string, unknown>;
 		if (data.schemaVersion !== 1) {
@@ -130,7 +130,7 @@ export function validateImportedPalettesJson(raw: unknown): ImportValidationResu
 			const p = data.palettes[i] as Record<string, unknown>;
 			if (!p || typeof p !== 'object') continue;
 			const id = typeof p.id === 'string' && p.id.trim() ? p.id.trim() : `imported-palette-${i + 1}`;
-			const name = typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `Palette importée ${i + 1}`;
+			const name = typeof p.name === 'string' && p.name.trim() ? p.name.trim() : `Imported palette ${i + 1}`;
 			const type: PaletteType = p.type === 'highlight' ? 'highlight' : 'text';
 			const isBuiltIn = Boolean(p.isBuiltIn);
 

@@ -30,7 +30,7 @@ test('styled text targeting: detection, validation, and refusal guards', async (
 		const to = line.indexOf('texte') + 2;
 		const res = analyzeStyledSpanTarget(line, from, to);
 		assert.equal(res.success, false);
-		assert.ok(res.reason?.includes('déborde'));
+		assert.ok(res.reason?.includes('goes beyond'));
 	});
 
 	await t.test('refuses selection overlapping multiple spans', () => {
@@ -39,21 +39,21 @@ test('styled text targeting: detection, validation, and refusal guards', async (
 		const to = line.length - 5;
 		const res = analyzeStyledSpanTarget(line, from, to);
 		assert.equal(res.success, false);
-		assert.ok(res.reason?.includes('plusieurs'));
+		assert.ok(res.reason?.includes('multiple'));
 	});
 
 	await t.test('refuses span with third-party attributes cleanly', () => {
 		const line = '<span data-inkwell="1" style="color: #e03131;" class="custom-cls">texte</span>';
 		const res = analyzeStyledSpanTarget(line, 50, 52);
 		assert.equal(res.success, false);
-		assert.ok(res.reason?.includes('attributs tiers'));
+		assert.ok(res.reason?.includes('third-party attributes'));
 	});
 
 	await t.test('refuses span with multiple styles (size, highlight, font)', () => {
 		const line = '<span data-inkwell="1" style="color: #e03131; font-size: 1.25em;">texte</span>';
 		const res = analyzeStyledSpanTarget(line, 55, 57);
 		assert.equal(res.success, false);
-		assert.ok(res.reason?.includes('uniquement une couleur'));
+		assert.ok(res.reason?.includes('text color and no other styles'));
 	});
 
 	await t.test('refuses span containing unhandled HTML entities', () => {

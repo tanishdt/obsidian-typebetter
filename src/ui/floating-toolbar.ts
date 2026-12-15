@@ -1,3 +1,4 @@
+import { SelectionToolbarCompat } from './selection-toolbar-compat';
 import { addWholeDocumentCheckbox, type CanvasView } from './document-size';
 import { parseDocumentSize } from '../editor/document-size-values';
 import { ViewPlugin, type EditorView } from '@codemirror/view';
@@ -82,6 +83,7 @@ export class FloatingToolbarManager {
 	private formatButtons: Partial<Record<FormatType, HTMLButtonElement>> = {};
 	private focusedButtonIndex = 0;
 	private isDestroyed = false;
+	private readonly selectionToolbarCompat = new SelectionToolbarCompat();
 	private pinnedEvents: AbortController | null = null;
 	
 	constructor(plugin: InkwellPlugin, tracker: EmbedSelectionTracker, private noteView?: MarkdownView, private canvasView?: CanvasView) {
@@ -468,6 +470,7 @@ export class FloatingToolbarManager {
 	}
 
 	public hide(): void {
+		this.selectionToolbarCompat.stop();
 		this.closePopover();
 		if (this.toolbarEl) {
 			if (!this.pinnedView) this.toolbarEl.classList.add('is-hidden');
@@ -529,6 +532,11 @@ export class FloatingToolbarManager {
 
 		this.applyButtonStates(validation);
 		this.toolbarEl?.classList.remove('is-hidden');
+		if (!this.pinnedView && this.surface && validation.type === 'valid' && this.plugin.settings.hideDuplicateSelectionToolbars) {
+			this.selectionToolbarCompat.start(this.surface);
+		} else {
+			this.selectionToolbarCompat.stop();
+		}
 		this.reposition();
 	}
 
@@ -1598,7 +1606,7 @@ export class FloatingToolbarManager {
 				emptyMsg.className = 'inkwell-popover-empty';
 				emptyMsg.setText(
 					this.activePaletteTab === 'favorites'
-						? 'Aucune couleur favorite'
+						? 'No favorite colors'
 						: this.activePaletteTab === 'recents'
 							? 'No recent colors'
 							: 'Palette vide',

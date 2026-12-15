@@ -79,12 +79,12 @@ function decorateButtonCalloutInReadingMode(
 	if (!parseResult.isValid || !parseResult.data) {
 		btnEl.addClass('is-disabled');
 		btnEl.createSpan({ cls: 'inkwell-btn-icon', text: '⚠️ ' });
-		btnEl.createSpan({ text: `${label} (invalide)` });
-		btnEl.setAttribute('title', parseResult.validationError || 'Bouton invalide');
+		btnEl.createSpan({ text: `${label} (invalid)` });
+		btnEl.setAttribute('title', parseResult.validationError || 'Invalid button');
 
 		btnEl.addEventListener('click', () => {
 			new Notice(
-				`Bouton désactivé : ${parseResult.validationError || 'invalid configuration'}.`,
+				`Button disabled: ${parseResult.validationError || 'invalid configuration'}.`,
 				6000,
 			);
 		});
@@ -114,7 +114,7 @@ function decorateButtonCalloutInReadingMode(
 				);
 				if (!destFile) {
 					new Notice(
-						`Note cible introuvable : « ${targetPath} ». Aucune note n’a été créée.`,
+						`Target note not found: ${targetPath}. No note was created.`,
 						6000,
 					);
 					return;

@@ -63,11 +63,11 @@ export function extractHeadingsFromDoc(docText: string): HeadingItem[] {
  */
 export function buildTableOfContentsMarkdown(headings: HeadingItem[]): string {
 	if (!headings || headings.length === 0) {
-		return '<!-- Table des matières (statique : aucun titre détecté) -->\n';
+		return '<!-- Table of contents (static: no headings found) -->\n';
 	}
 
 	const minLevel = Math.min(...headings.map((h) => h.level));
-	const lines: string[] = ['<!-- Table des matières (statique) -->'];
+	const lines: string[] = ['<!-- Table of contents (static) -->'];
 
 	for (const h of headings) {
 		const indentSpaces = Math.max(0, (h.level - minLevel) * 2);
@@ -91,7 +91,7 @@ export function generateActiveNoteToc(app: App, docText?: string): string {
 
 	const activeFile = app.workspace.getActiveFile();
 	if (!activeFile) {
-		return '<!-- Table des matières (statique : note non disponible) -->\n';
+		return '<!-- Table of contents (static: note unavailable) -->\n';
 	}
 
 	const cache = app.metadataCache.getFileCache(activeFile);

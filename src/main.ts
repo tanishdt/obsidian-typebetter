@@ -1,3 +1,5 @@
+import { registerTypeBetterFormatHotkeys } from './editor/format-hotkeys';
+import type { ToolbarSurface } from './editor/toolbar-surface';
 import { DocumentSizeManager } from './ui/document-size';
 import { typingStyleExtension } from './editor/typing-style';
 import { NoteToolbarManager } from './ui/note-toolbar';
@@ -38,6 +40,7 @@ import { registerButtonPostProcessor } from './button/button-preview';
 
 export default class InkwellPlugin extends Plugin {
 	settings!: InkwellSettings;
+	readonly formatEditorActions = new Map<string,(surface: ToolbarSurface) => void>();
 	documentSizeManager!: DocumentSizeManager;
 	tracker!: EmbedSelectionTracker;
 	toolbarManager!: FloatingToolbarManager;
@@ -102,6 +105,7 @@ export default class InkwellPlugin extends Plugin {
 		this.editPopover = new EditStyledTextPopover(this);
 		this.tracker = registerEmbedSelectionTracking(this);
 		registerCommands(this, this.tracker);
+		registerTypeBetterFormatHotkeys(this);
 
 		this.toolbarManager = new FloatingToolbarManager(this, this.tracker);
 		this.noteToolbarManager = new NoteToolbarManager(this, this.tracker);

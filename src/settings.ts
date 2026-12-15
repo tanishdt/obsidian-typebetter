@@ -143,6 +143,22 @@ export class InkwellSettingTab extends PluginSettingTab {
 			});
 
 		new Setting(containerEl)
+			.setName('Hide duplicate selection toolbars')
+			.setDesc('Hide competing floating formatting bars only while TypeBetter’s selection toolbar is open. Canvas card controls are not affected.')
+			.addToggle(toggle => toggle.setValue(this.plugin.settings.hideDuplicateSelectionToolbars).onChange(async value => {
+				this.plugin.settings.hideDuplicateSelectionToolbars = value;
+				await this.plugin.saveSettings();
+				this.plugin.onToolbarSettingChanged();
+			}));
+		new Setting(containerEl)
+			.setName('Prefer TypeBetter formatting hotkeys')
+			.setDesc('Use TypeBetter for Ctrl/Cmd+B, I and U in the text editor. Find TypeBetter commands in Settings → Hotkeys to customize them.')
+			.addToggle(toggle => toggle.setValue(this.plugin.settings.preferTypeBetterHotkeys).onChange(async value => {
+				this.plugin.settings.preferTypeBetterHotkeys = value;
+				await this.plugin.saveSettings();
+			}));
+
+		new Setting(containerEl)
 			.setName('Top formatting toolbar')
 			.setDesc('Show a TypeBetter ribbon at the top of Markdown notes in editing mode and on Canvas. Formatting commands and shortcuts remain available when it is hidden.')
 			.addToggle((toggle) => {
@@ -222,7 +238,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 			this.renderColorsAndFonts(containerEl);
 		}
 
-		new Setting(containerEl).setName('Reset settings').setHeading();
+		new Setting(containerEl).setName('Restore defaults').setHeading();
 
 		new Setting(containerEl)
 			.setName('Restore all defaults')
@@ -710,7 +726,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 					.onClick(() => {
 						new ConfirmActionModal(
 							this.app,
-							`Supprimer la palette « ${activePalette.name} » ?`,
+							`Delete palette ${activePalette.name}?`,
 							'Colors in this palette will no longer be offered. Styles already saved in your notes stay unchanged.',
 							'Delete palette',
 							() => {
@@ -887,7 +903,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				text: '✎',
 			});
 			editBtn.setAttribute(FOCUS_ATTR, `color:${activePalette.id}:${c.id}:edit`);
-			editBtn.setAttribute('title', 'Modifier cette couleur');
+			editBtn.setAttribute('title', 'Edit this color');
 			editBtn.addEventListener('click', () => {
 				new EditColorModal(
 					this.app,
@@ -910,7 +926,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 				text: '×',
 			});
 			delBtn.setAttribute(FOCUS_ATTR, `color:${activePalette.id}:${c.id}:delete`);
-			delBtn.setAttribute('title', 'Supprimer cette couleur');
+			delBtn.setAttribute('title', 'Delete this color');
 			delBtn.addEventListener('click', () => {
 				void (async () => {
 					activePalette.colors.splice(index, 1);
@@ -1047,7 +1063,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 					new Notice(
 						importedCount === 1
 							? 'Custom font imported.'
-							: `${importedCount} polices personnelles importées avec succès.`,
+							: `${importedCount} custom fonts imported.`,
 					);
 				}
 				fileInput.value = '';
@@ -1146,7 +1162,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 									await this.app.vault.adapter.remove(font.relativePath);
 								}
 							} catch (err) {
-								console.warn('[TypeBetter] Erreur lors de la suppression du fichier de police:', err);
+								console.warn('[TypeBetter] Could not delete the font file:', err);
 							}
 							this.plugin.settings.customFonts.splice(index, 1);
 							await this.plugin.saveSettings();

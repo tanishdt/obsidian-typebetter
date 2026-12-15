@@ -64,12 +64,12 @@ function decorateSyncedCalloutInReadingMode(
 
 			const rawTitle =
 				titleEl.querySelector<HTMLElement>('.callout-title-inner')?.innerText.trim() ||
-				'Bloc synchronisé';
+				'Synced block';
 
 			const menu = new Menu();
 			if (targetPath) {
 				menu.addItem((item) => {
-					item.setTitle('Ouvrir la note source')
+					item.setTitle('Open source note')
 						.setIcon('external-link')
 						.onClick(() => {
 							void plugin.app.workspace.openLinkText(targetPath, ctx.sourcePath);

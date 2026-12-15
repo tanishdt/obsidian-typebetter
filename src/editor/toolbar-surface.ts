@@ -76,7 +76,7 @@ export function toolbarSurfaceFromNode(node: Node | null): ToolbarSurface | unde
 	const info = editorInfoField ? view.state.field(editorInfoField, false) : undefined;
 	const nativeEditor = info?.editor;
 	// Some widget/card editors point to a file's outer editor. Never write to that other editor.
-	const exactNativeEditor = (nativeEditor as (Editor & { cm?: EditorView }) | undefined)?.cm === view ? nativeEditor : undefined;
+	const exactNativeEditor = nativeEditor && 'cm' in nativeEditor && nativeEditor.cm === view ? nativeEditor : undefined;
 	return {
 		editor: exactNativeEditor ?? toolbarEditorAdapter(view), view, host,
 		path: info?.file?.path ?? null, canvas: host.matches(CANVAS_CARD),

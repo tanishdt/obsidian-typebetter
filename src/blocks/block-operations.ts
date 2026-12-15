@@ -651,7 +651,7 @@ export function convertBlockKind(
 			updatedMarkdown = ['> [!NOTE]', ...effectiveLines.map((l) => `> ${l}`)].join('\n');
 			break;
 		case 'toggle': {
-			const first = effectiveLines[0] || 'Menu dépliant';
+			const first = effectiveLines[0] || 'Collapsible section';
 			const rest = effectiveLines.slice(1);
 			const bodyLines = rest.length > 0 ? rest : [''];
 			updatedMarkdown = [

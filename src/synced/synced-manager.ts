@@ -285,7 +285,7 @@ export class SyncedBlockManager {
 		if (!file) {
 			return {
 				success: false,
-				error: `Source introuvable : ${sourcePath}`,
+				error: `Source not found : ${sourcePath}`,
 			};
 		}
 
@@ -334,7 +334,7 @@ export class SyncedBlockManager {
 			this.internalSavePaths.delete(norm);
 			return {
 				success: false,
-				error: (e as Error).message || 'Échec de l’enregistrement de la source',
+				error: (e as Error).message || 'Could not save the source',
 			};
 		}
 	}
@@ -357,22 +357,22 @@ export class SyncedBlockManager {
 		const fileName = sourceFilePath.split('/').pop() ?? sourceFilePath;
 		const baseName = fileName.replace(/\.md$/i, '').replace(/[/\\:*?"<>|]/g, '-');
 		const title =
-			kind === 'brouillon-local' ? 'Brouillon local' : 'Version source (disque)';
+			kind === 'brouillon-local' ? 'Local draft' : 'Source version (disk)';
 
 		await this.ensureFolderExists(folder);
 		const path = await this.getUniqueSourcePath(`${baseName}-${kind}-${dateStr}`, folder);
 
 		const header =
 			`---\ninkwell-recup-type: ${kind}\ninkwell-source-fichier: "${sourceFilePath}"\ndate-recup: "${now.toISOString()}"\n---\n` +
-			`# Récupération de conflit — ${title}\n` +
+			`# Conflict recovery — ${title}\n` +
 			`- Source : [[${sourceFilePath}]]\n` +
 			`- Date : ${now.toLocaleString()}\n` +
-			`- Choix appliqué : ${choiceLabel}\n\n` +
+			`- Choice applied: ${choiceLabel}\n\n` +
 			`---\n\n`;
 
 		await this.app.vault.create(path, header + content);
 		if (!this.app.vault.getAbstractFileByPath(path)) {
-			throw new Error('Les fichiers de sauvegarde n’ont pas pu être confirmés sur le disque.');
+			throw new Error('The recovery files could not be verified on disk.');
 		}
 		return path;
 	}
@@ -435,7 +435,7 @@ export class SyncedBlockManager {
 			} catch (e) {
 				return {
 					success: false,
-					error: `Lecture de la source impossible : ${(e as Error).message}`,
+					error: `Could not read source: ${(e as Error).message}`,
 				};
 			}
 		}
@@ -446,7 +446,7 @@ export class SyncedBlockManager {
 				sourceFilePath,
 				localDraft,
 				diskBody,
-				'Aucun — sortie d’édition pendant un conflit (source non modifiée)',
+				'None: editing ended during a conflict without changing the source',
 			);
 			return {
 				success: true,
@@ -455,12 +455,12 @@ export class SyncedBlockManager {
 				sourceBackupPath: snapshots.sourceBackupPath,
 			};
 		} catch (e) {
-			console.error('[TypeBetter] Échec de la sauvegarde de récupération:', e);
+			console.error('[TypeBetter] Could not save recovery copy:', e);
 			return {
 				success: false,
 				localBackupPath: lease.preservation?.localBackupPath,
 				sourceBackupPath: lease.preservation?.sourceBackupPath,
-				error: `Échec de l’enregistrement de sécurité : ${(e as Error).message}`,
+				error: `Could not save safety copy: ${(e as Error).message}`,
 			};
 		}
 	}
@@ -536,7 +536,7 @@ export class SyncedBlockManager {
 				success: false,
 				resolvedBody: localDraft,
 				discardedBody: '',
-				error: 'Bail ou note source introuvable.',
+				error: 'The editing lock or source note could not be found.',
 			};
 		}
 
@@ -552,9 +552,9 @@ export class SyncedBlockManager {
 				localBackupPath: lease.preservation?.localBackupPath,
 				sourceBackupPath: lease.preservation?.sourceBackupPath,
 				error:
-					'La note source a de nouveau été modifiée pendant la résolution. ' +
-					'Rien n’a été remplacé et votre brouillon est conservé. ' +
-					'Relancez la résolution pour sauvegarder aussi la nouvelle version.',
+					'The source note changed again during conflict resolution. ' +
+					'Nothing was replaced. Your draft is intact. ' +
+					'Restart conflict resolution to save the new version as well.',
 			};
 		};
 
@@ -572,12 +572,12 @@ export class SyncedBlockManager {
 				success: false,
 				resolvedBody: localDraft,
 				discardedBody: '',
-				error: `Lecture de la source impossible : ${(e as Error).message}`,
+				error: `Could not read source: ${(e as Error).message}`,
 			};
 		}
 
 		// Recovery snapshots in _synced/conflits/ (reused when identical)
-		const choiceLabel = choice === 'keep-mine' ? 'Conserver ma version' : 'Charger la version source';
+		const choiceLabel = choice === 'keep-mine' ? 'Keep my version' : 'Load source version';
 		let localBackupPath: string | undefined;
 		let sourceBackupPath: string | undefined;
 		try {
@@ -588,14 +588,14 @@ export class SyncedBlockManager {
 			sourceBackupPath = snapshots.sourceBackupPath;
 		} catch (e) {
 			// CRITICAL: If backup fails, DO NOT OVERWRITE! Keep conflict state open!
-			console.error('[TypeBetter] Échec de la sauvegarde de récupération:', e);
+			console.error('[TypeBetter] Could not save recovery copy:', e);
 			return {
 				success: false,
 				resolvedBody: localDraft,
 				discardedBody: diskBody,
 				localBackupPath: lease.preservation?.localBackupPath,
 				sourceBackupPath: lease.preservation?.sourceBackupPath,
-				error: `Échec de l’enregistrement de sécurité : ${(e as Error).message}. Le remplacement est annulé et le conflit reste ouvert pour préserver vos données.`,
+				error: `Could not save safety copy: ${(e as Error).message}. The replacement was canceled. The conflict stays open to protect your data.`,
 			};
 		}
 
@@ -614,7 +614,7 @@ export class SyncedBlockManager {
 					discardedBody: diskBody,
 					localBackupPath,
 					sourceBackupPath,
-					error: `Lecture de la source impossible : ${(e as Error).message}`,
+					error: `Could not read source: ${(e as Error).message}`,
 				};
 			}
 		}
@@ -645,7 +645,7 @@ export class SyncedBlockManager {
 					discardedBody: diskBody,
 					localBackupPath,
 					sourceBackupPath,
-					error: (e as Error).message || 'Échec de l’enregistrement de la source',
+					error: (e as Error).message || 'Could not save the source',
 				};
 			}
 			if (!outcome.wrote) {
@@ -710,7 +710,7 @@ export class SyncedBlockManager {
 		folder: string = this.defaultFolder,
 	): Promise<string> {
 		const cleanFolder = folder.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
-		const cleanName = name.replace(/[/\\:*?"<>|]/g, '-').trim() || 'Bloc synchronisé';
+		const cleanName = name.replace(/[/\\:*?"<>|]/g, '-').trim() || 'Synced block';
 
 		let candidate = `${cleanFolder}/${cleanName}.md`;
 		let counter = 1;

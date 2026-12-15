@@ -52,7 +52,7 @@ function executeMultiColumnSlashItem(ctx: SlashExecutionContext, colCount: numbe
 	if (isInsideSubEditor) {
 		replaceSlashAndInsert(ctx.view, ctx.from, ctx.to, '', 0);
 		new Notice(
-			'Les colonnes ne peuvent pas être imbriquées dans un autre bloc. Pour ajouter une colonne à ce groupe, glissez un bloc sur le bord gauche ou droit d’une colonne existante.',
+			'Columns cannot be nested inside another block. To add a column, drag a block to either edge of an existing column.',
 		);
 		return;
 	}
@@ -63,7 +63,7 @@ function executeMultiColumnSlashItem(ctx: SlashExecutionContext, colCount: numbe
 		replaceSlashAndInsert(ctx.view, ctx.from, ctx.to, '', 0);
 		new Notice(
 			check.reason ??
-				`Largeur insuffisante pour créer ${colCount} colonnes dans ce panneau.`,
+				`This pane is too narrow for ${colCount} columns.`,
 		);
 		return;
 	}
@@ -183,7 +183,7 @@ export function createSlashMenuItems(): SlashMenuItem[] {
 				return {
 					...def,
 					execute: (ctx) => {
-						const dynamicTocBlock = '> [!toc] Table des matières\n> ';
+						const dynamicTocBlock = '> [!toc] Table of contents\n> ';
 						replaceSlashAndInsert(
 							ctx.view,
 							ctx.from,

@@ -266,7 +266,7 @@ export class ColumnWidgetController {
 				const divider = document.createElement('div');
 				divider.className = 'inkwell-col-divider';
 				divider.dataset.dividerIndex = String(cIdx);
-				divider.title = 'Glisser pour ajuster la largeur entre ces deux colonnes';
+				divider.title = 'Drag to resize these columns';
 
 				const handle = document.createElement('div');
 				handle.className = 'inkwell-col-divider-handle';

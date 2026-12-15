@@ -22,7 +22,7 @@ export class CommandSuggestModal extends FuzzySuggestModal<ObsidianCommandItem> 
 		private onSelect: (cmd: ObsidianCommandItem) => void,
 	) {
 		super(app);
-		this.setPlaceholder('Rechercher une commande Obsidian...');
+		this.setPlaceholder('Search Obsidian commands...');
 	}
 
 	getItems(): ObsidianCommandItem[] {
@@ -107,7 +107,7 @@ export class ButtonModal extends Modal {
 			.setName('Button label')
 			.setDesc('Text shown on the button')
 			.addText((text) => {
-				text.setPlaceholder('Ex : Ouvrir le tableau de bord');
+				text.setPlaceholder('Example: Open dashboard');
 				text.setValue(this.label);
 				text.onChange((val) => {
 					this.label = val;
@@ -121,11 +121,11 @@ export class ButtonModal extends Modal {
 		// 3. Action Type Selector
 		const isCmdAvailable = isCommandRegistryAvailable(this.app);
 		new Setting(contentEl)
-			.setName('Type d’action')
+			.setName('Action type')
 			.setDesc('Action to run when the button is pressed')
 			.addDropdown((dd) => {
-				dd.addOption('note', 'Ouvrir une note du coffre');
-				dd.addOption('url', 'Ouvrir un lien Web (HTTP/HTTPS)');
+				dd.addOption('note', 'Open a vault note');
+				dd.addOption('url', 'Open a web link (HTTP/HTTPS)');
 				if (isCmdAvailable) {
 					dd.addOption('command', 'Run an Obsidian command');
 				} else {
@@ -144,7 +144,7 @@ export class ButtonModal extends Modal {
 			let noteInput: { setValue: (v: string) => void } | null = null;
 			new Setting(contentEl)
 				.setName('Note cible')
-				.setDesc('Chemin ou titre de la note dans le coffre')
+				.setDesc('Note path or title in the vault')
 				.addText((text) => {
 					noteInput = text;
 					text.setPlaceholder('Ex : Projets/Roadmap.md');
@@ -166,9 +166,9 @@ export class ButtonModal extends Modal {
 		} else if (this.actionType === 'url') {
 			new Setting(contentEl)
 				.setName('URL Web')
-				.setDesc('Adresse Web (strictement HTTP ou HTTPS)')
+				.setDesc('Web address (HTTP or HTTPS)')
 				.addText((text) => {
-					text.setPlaceholder('https://exemple.fr/page');
+					text.setPlaceholder('https://example.com/page');
 					text.setValue(this.target);
 					text.onChange((val) => {
 						this.target = val.trim();
@@ -183,7 +183,7 @@ export class ButtonModal extends Modal {
 
 			new Setting(contentEl)
 				.setName('Commande Obsidian')
-				.setDesc('Commande issue du registre interne d’Obsidian')
+				.setDesc('Command from the Obsidian command registry')
 				.addText((text) => {
 					cmdInput = text;
 					text.setPlaceholder('Select a command...');
@@ -204,11 +204,11 @@ export class ButtonModal extends Modal {
 
 		// 5. Variant Setting
 		new Setting(contentEl)
-			.setName('Variante visuelle')
-			.setDesc('Style d’affichage du bouton')
+			.setName('Appearance')
+			.setDesc('Button style')
 			.addDropdown((dd) => {
-				dd.addOption('filled', 'Rempli (Filled)');
-				dd.addOption('outline', 'Contour (Outline)');
+				dd.addOption('filled', 'Filled');
+				dd.addOption('outline', 'Outline');
 				dd.setValue(this.variant);
 				dd.onChange((val) => {
 					this.variant = sanitizeVariant(val);
@@ -234,7 +234,7 @@ export class ButtonModal extends Modal {
 
 		const cancelBtn = btnRow.createEl('button', {
 			cls: 'mod-cancel',
-			text: 'Annuler',
+			text: 'Cancel',
 		});
 		cancelBtn.addEventListener('click', () => {
 			this.close();
@@ -275,14 +275,14 @@ export class ButtonModal extends Modal {
 
 		if (this.actionType === 'url') {
 			if (!isValidWebUrl(finalTarget)) {
-				new Notice('L’adresse URL doit obligatoirement commencer par http:// ou https://.');
+				new Notice('The URL must start with http:// or https://.');
 				return;
 			}
 		}
 
 		if (this.actionType === 'command') {
 			if (!isCommandRegistryAvailable(this.app)) {
-				new Notice('Le registre de commandes d’Obsidian n’est pas disponible.');
+				new Notice('The Obsidian command registry is unavailable.');
 				return;
 			}
 		}

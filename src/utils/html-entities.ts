@@ -39,7 +39,7 @@ export function decodeHtmlEntities(raw: string): DecodeResult {
 		return {
 			success: false,
 			text: raw,
-			error: 'Entité HTML non fermée ou mal formée détectée dans le passage.',
+			error: 'Unclosed or malformed HTML entity in this passage.',
 		};
 	}
 
@@ -56,13 +56,13 @@ export function decodeHtmlEntities(raw: string): DecodeResult {
 			const hexStr = body.slice(2);
 			const codePoint = parseInt(hexStr, 16);
 			if (isNaN(codePoint) || codePoint < 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
-				error = `Entité hexadécimale invalide : ${match}`;
+				error = `Invalid hexadecimal entity: ${match}`;
 				return match;
 			}
 			try {
 				return String.fromCodePoint(codePoint);
 			} catch {
-				error = `Code point hexadécimal invalide : ${match}`;
+				error = `Invalid hexadecimal code point: ${match}`;
 				return match;
 			}
 		}
@@ -72,19 +72,19 @@ export function decodeHtmlEntities(raw: string): DecodeResult {
 			const decStr = body.slice(1);
 			const codePoint = parseInt(decStr, 10);
 			if (isNaN(codePoint) || codePoint < 0 || codePoint > 0x10ffff || (codePoint >= 0xd800 && codePoint <= 0xdfff)) {
-				error = `Entité décimale invalide : ${match}`;
+				error = `Invalid decimal entity: ${match}`;
 				return match;
 			}
 			try {
 				return String.fromCodePoint(codePoint);
 			} catch {
-				error = `Code point décimal invalide : ${match}`;
+				error = `Invalid decimal code point: ${match}`;
 				return match;
 			}
 		}
 
 		// 4. Entité nommée non gérée dans ce prototype
-		error = `Entité nommée non prise en charge : ${match}`;
+		error = `Unsupported named entity: ${match}`;
 		return match;
 	});
 

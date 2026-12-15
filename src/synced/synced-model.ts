@@ -57,7 +57,7 @@ export function parseSyncedHeader(lineText: string): {
 
 	return {
 		isSynced: true,
-		title: title || 'Bloc synchronisé',
+		title: title || 'Synced block',
 		syncId,
 	};
 }
@@ -85,7 +85,7 @@ export function serializeSyncedReference(
 	title: string,
 	syncId?: string,
 ): string {
-	const cleanTitle = title.replace(/[\r\n]/g, ' ').trim() || 'Bloc synchronisé';
+	const cleanTitle = title.replace(/[\r\n]/g, ' ').trim() || 'Synced block';
 	const meta = syncId ? `|id:${syncId}` : '';
 	return `> [!synced${meta}] ${cleanTitle}\n> ![[${targetPath}]]`;
 }

@@ -165,7 +165,7 @@ export function canAddColumnToGroup(
 			return {
 				allowed: false,
 				maxColumnsForWidth: effectiveMax,
-				reason: `Largeur insuffisante pour ${nextCount} colonnes (min. ${MIN_USABLE_COLUMN_WIDTH_PX} px par colonne).`,
+				reason: `Not enough room for ${nextCount} columns (at least ${MIN_USABLE_COLUMN_WIDTH_PX}px per column).`,
 			};
 		}
 		return {

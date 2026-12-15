@@ -24,7 +24,7 @@ export class SlashMenuView {
 
 		this.footer.createSpan({
 			cls: 'inkwell-slash-footer-text',
-			text: 'Fermer le menu',
+			text: 'Close menu',
 		});
 
 		this.footer.createSpan({

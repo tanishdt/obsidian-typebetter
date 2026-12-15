@@ -20,26 +20,26 @@ export class AdoptModal extends Modal {
 		const { contentEl } = this;
 		contentEl.empty();
 
-		contentEl.createEl('h2', { text: 'Adopter le formatage historique' });
+		contentEl.createEl('h2', { text: 'Adopt legacy formatting' });
 
 		const info = contentEl.createDiv({ cls: 'inkwell-adopt-dialog-info' });
 		info.createEl('p', {
-			text: `${this.options.count} balise(s) correspondant à l’ancien format détectée(s).`,
+			text: `${this.options.count} matching legacy formatting tags found.`,
 		});
 		info.createEl('p', {
-			text: `Périmètre : ${this.options.scopeDescription}.`,
+			text: `Scope: ${this.options.scopeDescription}.`,
 		});
 
 		contentEl.createEl('p', {
 			cls: 'inkwell-adopt-disclaimer',
 			text:
-				'Avertissement : Ces balises correspondent au format historique d’Inkwell, mais leur origine exacte ne peut pas être prouvée avec certitude. Confirmez-vous l’ajout du marqueur data-inkwell="1" pour permettre leur gestion par le plugin ?',
+				'These tags match the legacy Inkwell format, but their exact origin is unknown. Add the data-inkwell="1" marker so TypeBetter can manage them?',
 		});
 
 		new Setting(contentEl)
 			.addButton((btn) => {
 				btn
-					.setButtonText('Confirmer l’adoption')
+					.setButtonText('Adopt formatting')
 					.setCta()
 					.onClick(() => {
 						this.confirmed = true;

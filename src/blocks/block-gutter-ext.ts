@@ -844,10 +844,10 @@ class BlockGutterViewPlugin {
 					this.runRelativeAction(target.block.id, 'split-col-right', target.availableWidthPx),
 				);
 			}
-			addActionItem('⤴ Remettre dans le flux normal (au-dessus)', () =>
+			addActionItem('⤴ Move out of group (above)', () =>
 				this.runRelativeAction(target.block.id, 'exit-above', target.availableWidthPx),
 			);
-			addActionItem('⤵ Remettre dans le flux normal (en dessous)', () =>
+			addActionItem('⤵ Move out of group (below)', () =>
 				this.runRelativeAction(target.block.id, 'exit-below', target.availableWidthPx),
 			);
 		}

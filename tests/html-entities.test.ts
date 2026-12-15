@@ -31,7 +31,7 @@ test('html entities: encoding and decoding for styled text editing', async (t) =
 	await t.test('refuses malformed or unclosed entities cleanly', () => {
 		const res = decodeHtmlEntities('Texte avec &amp sans point virgule');
 		assert.equal(res.success, false);
-		assert.ok(res.error?.includes('non fermée'));
+		assert.ok(res.error?.includes('Unclosed'));
 	});
 
 	await t.test('encodes only &, <, > without touching accents, emoji, or Japanese', () => {

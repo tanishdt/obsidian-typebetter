@@ -218,7 +218,7 @@ export class VisualSyncedBlockController {
 		);
 		if (!sourceFile) {
 			this.badgeEl.className = 'inkwell-synced-badge is-missing';
-			this.badgeEl.setText('Source introuvable');
+			this.badgeEl.setText('Source not found');
 			return;
 		}
 
@@ -266,7 +266,7 @@ export class VisualSyncedBlockController {
 			setIcon(warnIcon, 'alert-circle');
 			missingEl.createSpan({
 				cls: 'inkwell-synced-missing-text',
-				text: `Note source introuvable : ${this.reference.targetPath}`,
+				text: `Source note not found : ${this.reference.targetPath}`,
 			});
 
 			const createBtn = missingEl.createEl('button', {
@@ -353,7 +353,7 @@ export class VisualSyncedBlockController {
 			this.reference.syncId,
 		);
 		if (!sourceFile) {
-			new Notice(`Source introuvable : ${this.reference.targetPath}`);
+			new Notice(`Source not found : ${this.reference.targetPath}`);
 			return;
 		}
 
@@ -503,7 +503,7 @@ export class VisualSyncedBlockController {
 
 		const keepMineBtn = btnsEl.createEl('button', {
 			cls: 'mod-cta',
-			text: 'Conserver ma version',
+			text: 'Keep my version',
 		});
 		keepMineBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
@@ -511,7 +511,7 @@ export class VisualSyncedBlockController {
 		});
 
 		const reloadSourceBtn = btnsEl.createEl('button', {
-			text: 'Charger la version source',
+			text: 'Load source version',
 		});
 		reloadSourceBtn.addEventListener('click', (e) => {
 			e.stopPropagation();
@@ -646,7 +646,7 @@ export class VisualSyncedBlockController {
 		const menu = new Menu();
 
 		menu.addItem((item) => {
-			item.setTitle('Ouvrir la note source')
+			item.setTitle('Open source note')
 				.setIcon('external-link')
 				.onClick(() => {
 					void this.plugin.app.workspace.openLinkText(
@@ -671,7 +671,7 @@ export class VisualSyncedBlockController {
 		});
 
 		menu.addItem((item) => {
-			item.setTitle('Dissocier cette occurrence')
+			item.setTitle('Unlink this instance')
 				.setIcon('unlink')
 				.onClick(async () => {
 					await this.dissociateOccurrence();

@@ -81,20 +81,20 @@ export function analyzeStyledSpanTarget(
 	if (overlappingSpans.length === 0) {
 		return {
 			success: false,
-			reason: 'Aucun passage coloré TypeBetter sous le curseur ou dans la sélection.',
+			reason: 'No TypeBetter-colored text at the cursor or in the selection.',
 		};
 	}
 
 	if (overlappingSpans.length > 1) {
 		return {
 			success: false,
-			reason: 'La sélection chevauche plusieurs passages stylés. Veuillez en cibler un seul.',
+			reason: 'The selection spans multiple styled passages. Select just one.',
 		};
 	}
 
 	const candidate = overlappingSpans[0];
 	if (!candidate) {
-		return { success: false, reason: 'Passage introuvable.' };
+		return { success: false, reason: 'Styled passage not found.' };
 	}
 
 	// 2. Si sélection étendue, vérifier qu'elle ne déborde pas en dehors du span
@@ -102,7 +102,7 @@ export function analyzeStyledSpanTarget(
 		if (selFrom < candidate.spanStart || selTo > candidate.spanEnd) {
 			return {
 				success: false,
-				reason: 'La sélection déborde en dehors du passage coloré. Veuillez cibler uniquement le passage stylé.',
+				reason: 'The selection goes beyond the colored passage. Select only the styled text.',
 			};
 		}
 	}
@@ -111,7 +111,7 @@ export function analyzeStyledSpanTarget(
 	if (/<[a-zA-Z0-9/]\b[^>]*>/i.test(candidate.rawInnerText)) {
 		return {
 			success: false,
-			reason: 'Le passage contient des balises imbriquées non prises en charge dans ce prototype.',
+			reason: 'This passage contains unsupported nested tags.',
 		};
 	}
 
@@ -121,7 +121,7 @@ export function analyzeStyledSpanTarget(
 	if (!parsedAttrs.isInkwell) {
 		return {
 			success: false,
-			reason: 'Le span détecté n’est pas géré par TypeBetter (absence de data-inkwell).',
+			reason: 'TypeBetter does not manage this span (data-inkwell is missing).',
 		};
 	}
 
@@ -129,7 +129,7 @@ export function analyzeStyledSpanTarget(
 	if (Object.keys(parsedAttrs.otherAttrs).length > 0) {
 		return {
 			success: false,
-			reason: 'Ce prototype est limité aux passages colorés simples sans attributs tiers.',
+			reason: 'This editor supports simple colored passages without third-party attributes.',
 		};
 	}
 
@@ -142,14 +142,14 @@ export function analyzeStyledSpanTarget(
 	) {
 		return {
 			success: false,
-			reason: 'Ce prototype est limité aux passages ayant uniquement une couleur de texte.',
+			reason: 'This editor only supports passages with text color and no other styles.',
 		};
 	}
 
 	if (!parsedAttrs.color) {
 		return {
 			success: false,
-			reason: 'Le passage TypeBetter ne possède aucune couleur de texte définie.',
+			reason: 'This TypeBetter passage has no text color.',
 		};
 	}
 
@@ -158,7 +158,7 @@ export function analyzeStyledSpanTarget(
 	if (!decodeRes.success) {
 		return {
 			success: false,
-			reason: decodeRes.error ?? 'Entité HTML non prise en charge dans le passage.',
+			reason: decodeRes.error ?? 'Unsupported HTML entity in this passage.',
 		};
 	}
 

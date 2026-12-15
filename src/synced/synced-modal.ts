@@ -31,7 +31,7 @@ export class SyncedBlockModal extends Modal {
 		contentEl.empty();
 		contentEl.addClass('inkwell-synced-modal');
 
-		contentEl.createEl('h2', { text: 'Bloc synchronisé' });
+		contentEl.createEl('h2', { text: 'Synced block' });
 
 		// Tab selector
 		const tabsBar = contentEl.createDiv({ cls: 'inkwell-synced-modal-tabs' });
@@ -70,7 +70,7 @@ export class SyncedBlockModal extends Modal {
 
 		new Setting(container)
 			.setName('Synced block title')
-			.setDesc('Ce nom servira de titre visible et nommera le fichier Markdown source.')
+			.setDesc('This becomes the visible title and the source Markdown filename.')
 			.addText((text) => {
 				text
 					.setPlaceholder('Example: Project brief or team reminder…')
@@ -104,7 +104,7 @@ export class SyncedBlockModal extends Modal {
 					});
 			})
 			.addButton((btn) => {
-				btn.setButtonText('Annuler').onClick(() => {
+				btn.setButtonText('Cancel').onClick(() => {
 					this.close();
 				});
 			});
@@ -112,7 +112,7 @@ export class SyncedBlockModal extends Modal {
 
 	private async submitCreate(): Promise<void> {
 		const rawTitle = this.newBlockTitle.trim();
-		const title = rawTitle || 'Bloc synchronisé';
+		const title = rawTitle || 'Synced block';
 
 		try {
 			await this.plugin.syncedBlockManager.ensureFolderExists(
@@ -143,10 +143,10 @@ export class SyncedBlockModal extends Modal {
 		});
 
 		new Setting(container)
-			.setName('Rechercher un bloc')
+			.setName('Find a block')
 			.addText((text) => {
 				text
-					.setPlaceholder('Filtrer par nom ou chemin…')
+					.setPlaceholder('Filter by name or path…')
 					.setValue(this.searchQuery)
 					.onChange((val) => {
 						this.searchQuery = val.toLowerCase();

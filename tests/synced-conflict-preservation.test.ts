@@ -175,12 +175,12 @@ void describe('synced conflict: draft preservation on exit', () => {
 		assert.ok(res.localBackupPath?.startsWith('_synced/conflits/Cadrage-brouillon-local-'));
 		assert.ok(res.sourceBackupPath?.startsWith('_synced/conflits/Cadrage-version-source-'));
 		const local = snapshotContent(h, 'brouillon-local');
-		assert.ok(local.includes('# Récupération de conflit — Brouillon local'));
+		assert.ok(local.includes('# Conflict recovery — Local draft'));
 		assert.ok(local.includes(`- Source : [[${PATH}]]`));
-		assert.ok(local.includes('- Choix appliqué : Charger la version source'));
+		assert.ok(local.includes('- Choice applied: Load source version'));
 		assert.ok(local.endsWith('Brouillon A précieux'));
 		const source = snapshotContent(h, 'version-source');
-		assert.ok(source.includes('# Récupération de conflit — Version source (disque)'));
+		assert.ok(source.includes('# Conflict recovery — Source version (disk)'));
 		assert.ok(source.endsWith('Version écrite ailleurs'));
 		assert.equal(h.disk(PATH), 'Version écrite ailleurs');
 		assert.equal(h.manager.getLeaseInfo(PATH)?.hasConflict, false);
