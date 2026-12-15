@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.4
+
+- Eight vivid marker colors, including electric yellow, with automatic dark ink on solid highlights and a slightly rounded marker edge. Explicit text colors, custom palettes, and old highlights remain unchanged.
+
 ## 2.5.3
 
 - Keep the saved Canvas font size for headings and prose in editing and preview, even when the same card contains SketchGraph, MathPad, or Note Divider content. Embedded blocks keep their own typography and layout.
