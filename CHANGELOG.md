@@ -1,5 +1,14 @@
 # Changelog
 
+## TypeBetter 2.5.0
+
+- Keep Enter working at the boundaries of styled text without breaking formatting tags.
+- Hide competing floating formatting bars when TypeBetter is shown.
+- Use TypeBetter formatting shortcuts for a selection or for text you type next.
+- Translate remaining plugin labels, settings, and messages into English. Existing note text is not translated.
+
+## Upstream Inkwell changelog (archived)
+
 Toutes les modifications notables apportées au plugin **Inkwell** sont consignées dans ce fichier.
 
 Le format s’appuie sur [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/) et respecte les règles de [Semantic Versioning](https://semver.org/lang/fr/).

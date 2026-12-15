@@ -6,9 +6,9 @@ TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente8
 
 ## Latest release
 
-[2.4.0](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.4.0)
+[2.5.0](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.0)
 
-Canvas now has the full TypeBetter toolbar pinned at the top left, with **Text size** in the bar. Set a default for a whole note or Canvas, or just style what you type next. Optional resizing applies only to eligible plain-text Canvas cards. It does not repair sizes changed by older versions. See [font sizes and card safety](#default-font-size-for-a-note-or-canvas).
+TypeBetter fixes Enter at the edge of styled text, can hide duplicate floating formatting bars, use the standard formatting shortcuts in editable notes and Canvas cards, and keep formatting active as you type. Plugin menus, settings, and messages are in English.
 
 ## Default font size for a note or Canvas
 
@@ -25,6 +25,13 @@ Use either toolbar to stack **bold, italic, underline, strikethrough, text color
 [See the original Inkwell toolbar](assets/inkwell_toolbar_compact.png).
 
 Styling is saved as inline HTML in your Markdown. TypeBetter hides the tags during supported editing so you can work with the text directly. A plain-text editor will still show the tags. For multi-paragraph selections, style each paragraph separately.
+
+## Formatting shortcuts
+
+- **Ctrl+B, Ctrl+I, Ctrl+U** (or **Cmd+B, Cmd+I, Cmd+U** on macOS) use TypeBetter in the focused text editor by default. Select a span to toggle its style, or place the caret and use the shortcuts to style what you type next. Pressing the same shortcut again turns off only that style.
+- In **Obsidian Settings → Hotkeys**, search **TypeBetter** to assign **Toggle bold**, **Toggle italic**, **Toggle underline**, **Toggle strikethrough**, text color, highlight, size, font, and clear styles. Strikethrough has no default shortcut. When remapping, check Obsidian’s conflict indicator for any existing assignment.
+- To return to the built-in shortcuts, turn off **Prefer TypeBetter formatting hotkeys**. TypeBetter does not rewrite the vault’s hotkey preferences.
+- **Hide duplicate selection toolbars** hides competing formatting bars near text only while TypeBetter’s floating selection toolbar is open. It leaves the pinned toolbar and Canvas card controls alone. Turn it off if you use another formatting toolbar alongside TypeBetter.
 
 ## Install with BRAT
 
