@@ -29,3 +29,6 @@ export class Notice {
 
 export const Platform = { isMacOS: false };
 export const editorInfoField = undefined;
+
+export class MarkdownView {}
+export class Modal {}

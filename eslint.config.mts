@@ -14,6 +14,7 @@ export default defineConfig(
 		'package-lock.json',
 		'tsconfig.json',
 		'.test-build',
+		'tests/canvas-default-font.browser.cjs', // Optional browser integration runner.
 		'release-v1.0.0',
 		'release-v1.1.0',
 		'release-*/**',

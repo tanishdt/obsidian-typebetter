@@ -1,3 +1,4 @@
+import { CanvasTextFrameSize } from './canvas-text-frame-size';
 import { resizeTextCards, type ResizableCanvas } from '../editor/canvas-resize';
 import { MarkdownView, Modal, Notice, TFile, type View } from 'obsidian';
 import type InkwellPlugin from '../main';
@@ -25,14 +26,15 @@ function basePoints(root?: HTMLElement): number {
 	probe.remove();
 	return Number.isFinite(px) && px > 0 ? px * .75 : 12;
 }
-function apply(root: HTMLElement, canvas: boolean, size: number): void {
+function apply(root: HTMLElement, canvas: boolean, size: number, frames?: CanvasTextFrameSize): void {
 	root.classList.add(ROOT, canvas ? CANVAS : NOTE);
 	root.classList.remove(canvas ? NOTE : CANVAS);
 	root.style.setProperty(SIZE, size + 'pt');
 	const doc = root.ownerDocument;
 	const win = doc.defaultView;
 	if (!win) return;
-	root.style.setProperty(RATIO, String(size / basePoints(root)));
+	const ratio = String(size / basePoints(root));
+	root.style.setProperty(RATIO, ratio);
 	const theme = win.getComputedStyle(root);
 	for (let i = 1; i <= 6; i++) {
 		const key = '--typebetter-doc-h' + i;
@@ -40,6 +42,7 @@ function apply(root: HTMLElement, canvas: boolean, size: number): void {
 		if (scaled) root.style.setProperty(key, scaled);
 		else root.style.removeProperty(key);
 	}
+	frames?.set(size, ratio, theme);
 }
 
 export function addWholeDocumentCheckbox(host: HTMLElement, canvas: boolean): HTMLInputElement {
@@ -125,6 +128,7 @@ class CanvasSizeModal extends Modal {
 
 export class DocumentSizeManager {
 	private readonly styled = new Set<HTMLElement>();
+	private readonly canvasFrames = new Map<HTMLElement, CanvasTextFrameSize>();
 	private stopped = false;
 	private writing: Promise<void> = Promise.resolve();
 
@@ -186,9 +190,26 @@ export class DocumentSizeManager {
 			const { contentEl: root, file } = view as CanvasView;
 			if (!root || !file) return;
 			const size = this.plugin.settings.documentFontSizes[file.path];
-			if (size !== undefined) { apply(root, canvas, size); styled.add(root); }
+			if (size === undefined) return;
+			let frames = this.canvasFrames.get(root);
+			if (canvas && !frames) {
+				frames = new CanvasTextFrameSize(root);
+				this.canvasFrames.set(root, frames);
+			}
+			if (!canvas && frames) {
+				frames.destroy();
+				this.canvasFrames.delete(root);
+				frames = undefined;
+			}
+			apply(root, canvas, size, frames);
+			styled.add(root);
 		});
-		for (const root of this.styled) if (!styled.has(root)) clear(root);
+		for (const root of this.styled) {
+			if (styled.has(root)) continue;
+			clear(root);
+			this.canvasFrames.get(root)?.destroy();
+			this.canvasFrames.delete(root);
+		}
 		for (const root of styled) this.styled.add(root);
 		for (const root of this.styled) if (!styled.has(root)) this.styled.delete(root);
 	}
@@ -207,5 +228,7 @@ export class DocumentSizeManager {
 		this.stopped = true;
 		for (const root of this.styled) clear(root);
 		this.styled.clear();
+		for (const frames of this.canvasFrames.values()) frames.destroy();
+		this.canvasFrames.clear();
 	}
 }

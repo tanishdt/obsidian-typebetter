@@ -4860,7 +4860,8 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 	font-size: var(--font-text-size, 16px);
 }
 .typebetter-doc-note :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller),
-.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller) {
+.typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller, .cm-content),
+.typebetter-doc-canvas .canvas-node-content:is(.markdown-preview-view, .markdown-rendered):not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) {
 	font-size: var(--typebetter-doc-size);
 }
 .typebetter-doc-note :is(.markdown-preview-view h1, .markdown-rendered h1, .markdown-source-view .HyperMD-header-1),
