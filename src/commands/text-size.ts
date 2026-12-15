@@ -1,3 +1,4 @@
+import { applyCanvasCardFormat } from './canvas-card-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, Notice } from 'obsidian';
 import type InkwellPlugin from '../main';
@@ -29,6 +30,11 @@ export function applySizeToCapturedRange(
 		return false;
 	}
 
+	if (captured.wholeCanvasText !== undefined) {
+		return applyCanvasCardFormat(editor, captured.wholeCanvasText,
+			size === null ? { type: 'remove-size' } : { type: 'set-size', size });
+	}
+
 	if (
 		captured.lineNo >= editor.lineCount() ||
 		editor.getLine(captured.lineNo) !== captured.lineText
@@ -37,7 +43,7 @@ export function applySizeToCapturedRange(
 		return false;
 	}
 
-	if (captured.lineNo !== captured.targetToLine) {
+	if (captured.wholeCanvasText === undefined && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
 	}
@@ -139,7 +145,7 @@ export function chooseAndApplySize(
 		return;
 	}
 
-	if (captured.lineNo !== captured.targetToLine) {
+	if (captured.wholeCanvasText === undefined && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return;
 	}

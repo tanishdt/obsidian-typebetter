@@ -1,3 +1,4 @@
+import { applyCanvasCardFormat, canvasFormattingState } from '../commands/canvas-card-format';
 import { SelectionToolbarCompat } from './selection-toolbar-compat';
 import { addWholeDocumentCheckbox, type CanvasView } from './document-size';
 import { parseDocumentSize } from '../editor/document-size-values';
@@ -80,6 +81,7 @@ export class FloatingToolbarManager {
 	private dismissedKey: string | null = null;
 	private isMouseDown = false;
 	private buttons: HTMLButtonElement[] = [];
+	private sizeButton?: HTMLButtonElement;
 	private formatButtons: Partial<Record<FormatType, HTMLButtonElement>> = {};
 	private focusedButtonIndex = 0;
 	private isDestroyed = false;
@@ -132,9 +134,14 @@ export class FloatingToolbarManager {
 			sizeButton.setAttribute('aria-label', 'Default Canvas text size');
 			sizeButton.addEventListener('click', event => {
 				event.stopPropagation();
-				if (this.canvasView) this.plugin.documentSizeManager.openCanvasTextSize(
-					this.canvasView, this.getCanvasSurface(doc)?.view,
-				);
+				if (!this.canvasView) return;
+				const surface = this.getCanvasSurface(doc);
+				if (surface && !surface.view.state.selection.main.empty) {
+					this.update(doc);
+					if (this.capturedSelection?.hasSelection && this.sizeButton && !this.sizeButton.disabled) this.togglePopover('size');
+					return;
+				}
+				this.plugin.documentSizeManager.openCanvasTextSize(this.canvasView, surface?.view);
 			});
 			this.toolbarEl.appendChild(sizeButton);
 			for (const type of ['pointerdown', 'mousedown', 'touchstart', 'dblclick']) {
@@ -215,6 +222,7 @@ export class FloatingToolbarManager {
 			() => this.togglePopover('size'),
 			grpStyles,
 		);
+		this.sizeButton = btnSize;
 		const btnFontFamily = this.createButton(
 			'lucide-case-sensitive',
 			'Font family',
@@ -345,6 +353,7 @@ export class FloatingToolbarManager {
 		};
 		doc.addEventListener('selectionchange', refresh, { signal });
 		root.addEventListener('focusin', refresh, { signal });
+		if (this.canvasView) root.addEventListener('typebetter:canvas-editor-selection', refresh, { signal });
 		root.addEventListener('pointerup', refresh, { signal });
 		doc.addEventListener('pointerdown', (event) => {
 			const node = event.target as Node;
@@ -510,7 +519,7 @@ export class FloatingToolbarManager {
 			return;
 		}
 
-		const selKey = `${validation.captured.filePath}:${validation.captured.lineNo}:${validation.captured.fromCh}-${validation.captured.toCh}`;
+		const selKey = `${validation.captured.filePath}:${validation.captured.lineNo}:${validation.captured.fromCh}-${validation.captured.targetToLine}:${validation.captured.toCh}`;
 		if (!this.pinnedView && this.dismissedKey && this.dismissedKey === selKey && this.dismissedEditor === validation.captured.editor) {
 			// User dismissed the toolbar for this exact selection range via Escape
 			return;
@@ -554,7 +563,8 @@ export class FloatingToolbarManager {
 
 		if (!captured.hasSelection && !this.pinnedView) return { type: 'hidden' };
 
-		// Multiline selection: do not show toolbar
+		// Only editing a whole Canvas card opts into safe multiline formatting.
+		if (captured.wholeCanvasText !== undefined) return { type: 'valid', captured };
 		if (captured.lineNo !== captured.targetToLine) return { type: 'hidden' };
 
 		// Check links
@@ -619,15 +629,18 @@ export class FloatingToolbarManager {
 			});
 			this.closePopover();
 		} else if (validation.type === 'valid') {
+			const whole = validation.captured.wholeCanvasText;
+			const allowed = [this.sizeButton, ...Object.values(this.formatButtons)];
 			this.buttons.forEach((btn) => {
-				btn.disabled = false;
-				btn.classList.remove('is-disabled');
+				const disabled = whole !== undefined && !allowed.includes(btn);
+				btn.disabled = disabled;
+				btn.classList.toggle('is-disabled', disabled);
 				const title = btn.dataset.defaultTitle ?? '';
 				btn.setAttribute('aria-label', title);
-				setTooltip(btn, title);
+				setTooltip(btn, disabled ? 'Select a smaller passage to use this option' : title);
 			});
 
-			const fmt = analyzeSelectionFormatting(
+			const fmt = whole !== undefined ? canvasFormattingState(whole) : analyzeSelectionFormatting(
 				validation.captured.lineText,
 				validation.captured.fromCh,
 				validation.captured.toCh,
@@ -668,9 +681,9 @@ export class FloatingToolbarManager {
 		let rawRect = range?.getBoundingClientRect();
 		let selRect = rawRect && (rawRect.width || rawRect.height) ? toToolbarPortalRect(rawRect, sourceDoc) : null;
 		if (!selRect && sourceCm) {
-			const { lineNo, fromCh, toCh } = this.capturedSelection;
+			const { lineNo, targetToLine, fromCh, toCh } = this.capturedSelection;
 			const from = this.currentEditor.posToOffset({ line: lineNo, ch: fromCh });
-			const to = this.currentEditor.posToOffset({ line: lineNo, ch: toCh });
+			const to = this.currentEditor.posToOffset({ line: targetToLine, ch: toCh });
 			const a = sourceCm.coordsAtPos(from);
 			const b = sourceCm.coordsAtPos(to);
 			if (a && b) selRect = toToolbarPortalRect({
@@ -835,47 +848,49 @@ export class FloatingToolbarManager {
 			this.handlePopoverKeyDown(e);
 		});
 
-		// 1. Section: Titres Markdown
-		const headingHeader = doc.createElement('div');
-		headingHeader.className = 'inkwell-popover-group-label';
-		headingHeader.setText('Markdown headings');
-		this.popoverEl.appendChild(headingHeader);
+		// Heading levels edit block structure, not the whole-card range.
+		if (this.capturedSelection?.wholeCanvasText === undefined) {
+			const headingHeader = doc.createElement('div');
+			headingHeader.className = 'inkwell-popover-group-label';
+			headingHeader.setText('Markdown headings');
+			this.popoverEl.appendChild(headingHeader);
 
-		const currentHeading = this.capturedSelection
-			? getLineHeadingLevel(this.capturedSelection.lineText)
-			: null;
+			const currentHeading = this.capturedSelection
+				? getLineHeadingLevel(this.capturedSelection.lineText)
+				: null;
 
-		HEADING_OPTIONS.forEach((opt, index) => {
-			const btn = doc.createElement('button');
-			btn.className = 'inkwell-heading-btn';
-			btn.setAttribute('type', 'button');
-			btn.setAttribute('data-heading-level', opt.level !== null ? String(opt.level) : 'normal');
-			btn.setAttribute('aria-label', opt.label);
-			btn.setAttribute('tabindex', index === 0 ? '0' : '-1');
+			HEADING_OPTIONS.forEach((opt, index) => {
+				const btn = doc.createElement('button');
+				btn.className = 'inkwell-heading-btn';
+				btn.setAttribute('type', 'button');
+				btn.setAttribute('data-heading-level', opt.level !== null ? String(opt.level) : 'normal');
+				btn.setAttribute('aria-label', opt.label);
+				btn.setAttribute('tabindex', index === 0 ? '0' : '-1');
 
-			if (opt.level === currentHeading) {
-				btn.classList.add('is-active');
-			}
+				if (opt.level === currentHeading) {
+					btn.classList.add('is-active');
+				}
 
-			const label = doc.createElement('span');
-			label.className = `inkwell-heading-label inkwell-heading-preview-${opt.level !== null ? `h${opt.level}` : 'normal'}`;
-			label.setText(opt.label);
-			btn.appendChild(label);
+				const label = doc.createElement('span');
+				label.className = `inkwell-heading-label inkwell-heading-preview-${opt.level !== null ? `h${opt.level}` : 'normal'}`;
+				label.setText(opt.label);
+				btn.appendChild(label);
 
-			const badge = doc.createElement('span');
-			badge.className = 'inkwell-heading-badge';
-			badge.setText(opt.desc);
-			btn.appendChild(badge);
+				const badge = doc.createElement('span');
+				badge.className = 'inkwell-heading-badge';
+				badge.setText(opt.desc);
+				btn.appendChild(badge);
 
-			btn.addEventListener('click', (e) => {
-				e.stopPropagation();
-				this.applyHeading(opt.level);
+				btn.addEventListener('click', (e) => {
+					e.stopPropagation();
+					this.applyHeading(opt.level);
+				});
+
+				this.popoverEl?.appendChild(btn);
 			});
+		}
 
-			this.popoverEl?.appendChild(btn);
-		});
-
-		// 2. Section: Taille du texte (Word-like pt sizing)
+		// 2. Section: Text size (Word-like pt sizing)
 		const sizeHeader = doc.createElement('div');
 		sizeHeader.className = 'inkwell-popover-group-label';
 		sizeHeader.setText('Text size');
@@ -883,7 +898,7 @@ export class FloatingToolbarManager {
 
 		// Determine current selection sizes
 		const sizes = new Set<string>();
-		if (this.capturedSelection) {
+		if (this.capturedSelection && this.capturedSelection.wholeCanvasText === undefined) {
 			const parsed = parseLine(this.capturedSelection.lineText);
 			const minSel = Math.min(this.capturedSelection.fromCh, this.capturedSelection.toCh);
 			const maxSel = Math.max(this.capturedSelection.fromCh, this.capturedSelection.toCh);
@@ -1318,6 +1333,11 @@ export class FloatingToolbarManager {
 		if (typing && this.applyTypingPatch({ [format]: !readTypingStyle(typing)[format] })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
+		const whole = this.capturedSelection.wholeCanvasText;
+		if (whole !== undefined) {
+			if (applyCanvasCardFormat(editor, whole, { type: `toggle-${format}` })) this.afterEditSuccess(editor);
+			return;
+		}
 		const lineNo = this.capturedSelection.lineNo;
 		const lineText = this.capturedSelection.lineText;
 		const fromCh = this.capturedSelection.fromCh;
@@ -2035,7 +2055,8 @@ export class FloatingToolbarManager {
 	 */
 	private afterEditSuccess(editor: Editor): void {
 		const updated = captureSelectionState(editor, this.tracker, this.currentFilePath);
-		if (updated.hasSelection && updated.lineNo === updated.targetToLine) {
+		if (updated.hasSelection && (updated.wholeCanvasText !== undefined || updated.lineNo === updated.targetToLine)) {
+			if (updated.wholeCanvasText !== undefined) editor.focus();
 			this.capturedSelection = updated;
 			this.currentEditor = editor;
 			this.currentFilePath = updated.filePath;
@@ -2062,7 +2083,7 @@ export class FloatingToolbarManager {
 				// Dismiss toolbar and return focus to editor
 				if (this.capturedSelection) {
 					this.dismissedEditor = this.capturedSelection.editor;
-					this.dismissedKey = `${this.capturedSelection.filePath}:${this.capturedSelection.lineNo}:${this.capturedSelection.fromCh}-${this.capturedSelection.toCh}`;
+					this.dismissedKey = `${this.capturedSelection.filePath}:${this.capturedSelection.lineNo}:${this.capturedSelection.fromCh}-${this.capturedSelection.targetToLine}:${this.capturedSelection.toCh}`;
 				}
 				const editor = this.currentEditor;
 				this.hide();

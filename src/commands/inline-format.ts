@@ -1,3 +1,4 @@
+import { applyCanvasCardFormat } from './canvas-card-format';
 import type { EditorView } from '@codemirror/view';
 import { readTypingStyle, setTypingStyle } from '../editor/typing-style';
 import { Editor, Notice } from 'obsidian';
@@ -26,6 +27,9 @@ export function toggleSelectionFormat(
 	}
 	const captured = captureSelectionState(editor, tracker, filePath);
 	if (!captured.hasSelection) return false;
+	if (captured.wholeCanvasText !== undefined) {
+		return applyCanvasCardFormat(editor, captured.wholeCanvasText, { type: `toggle-${format}` });
+	}
 
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');

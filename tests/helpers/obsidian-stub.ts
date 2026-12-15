@@ -32,3 +32,7 @@ export const editorInfoField = undefined;
 
 export class MarkdownView {}
 export class Modal {}
+export class FuzzySuggestModal<T> { declare item: T; }
+export function setIcon(el: HTMLElement, icon: string): void { el.dataset.icon = icon; }
+export function setTooltip(el: HTMLElement, text: string): void { el.title = text; }
+export class Setting {}

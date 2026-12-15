@@ -1,3 +1,4 @@
+import { EditorSelection } from '@codemirror/state';
 import { ViewPlugin } from '@codemirror/view';
 import { Platform, type Hotkey } from 'obsidian';
 import type TypeBetter from '../main';
@@ -61,6 +62,16 @@ export function registerTypeBetterFormatHotkeys(plugin: TypeBetter): void {
 			if (!element?.closest('.cm-content') || element.closest('.modal-container,.prompt')) return;
 			const surface = toolbarSurfaceFromNode(element);
 			if (!surface?.view.hasFocus || surface.view.state.selection.ranges.length !== 1) return;
+			// Keep Ctrl/Cmd+A inside the focused Canvas editor; the surrounding
+			// Canvas still handles its native select-all when no text editor is active.
+			if (surface.canvas && event.key.toLowerCase() === 'a' && !event.shiftKey && !event.altKey
+				&& (Platform.isMacOS ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)) {
+				event.preventDefault();
+				event.stopImmediatePropagation();
+				surface.view.dispatch({ selection: EditorSelection.single(0, surface.view.state.doc.length), userEvent: 'select' });
+				surface.host.dispatchEvent(new Event('typebetter:canvas-editor-selection', { bubbles: true }));
+				return;
+			}
 			const manager = (plugin.app as unknown as {hotkeyManager?: {customKeys?: Record<string,Hotkey[]>}}).hotkeyManager;
 			const custom = manager?.customKeys ?? {};
 			const format = formatForHotkey(event,custom,plugin.settings.preferTypeBetterHotkeys,Platform.isMacOS,plugin.manifest.id);

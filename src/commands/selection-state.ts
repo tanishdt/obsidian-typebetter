@@ -1,3 +1,4 @@
+import { wholeCanvasSelection } from './canvas-card-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, EditorPosition } from 'obsidian';
 import { EmbedSelectionTracker } from '../editor/embed-selection';
@@ -41,6 +42,7 @@ export interface CapturedEditorSelection {
 	fromCh: number;
 	toCh: number;
 	hasSelection: boolean;
+	wholeCanvasText?: string;
 }
 
 export function captureSelectionState(
@@ -54,8 +56,10 @@ export function captureSelectionState(
 	const hasSelection = from.line !== to.line || from.ch !== to.ch;
 	const lineText = editor.getLine(from.line);
 
+	const wholeCanvasText = hasSelection ? wholeCanvasSelection(editor) : undefined;
 	return {
 		editor,
+		wholeCanvasText,
 		filePath,
 		lineNo: from.line,
 		targetToLine: to.line,
