@@ -91,3 +91,44 @@ test('composition events are not rewritten while the IME is active', () => {
 	assert.equal(e.doc(), '漢字');
 	assert.equal(readTypingStyle(e.styleView).bold, true);
 });
+
+
+test('Enter at a hidden closing tag, after styled typing, and inside styled text never breaks markup', () => {
+	const span = '<span data-inkwell="1" style="font-weight: bold;">hello</span>';
+	const close = span.indexOf('</span>');
+	const hidden = editor(span,close+2);
+	hidden.type('\n','input');
+	assert.equal(hidden.doc(),span+'\n');
+	assert.deepEqual(hidden.refusals,[]);
+	const actual = editor('');
+	setTypingStyle(actual.styleView,{bold:true,italic:true});
+	actual.type('both');
+	const previous = actual.doc();
+	actual.type('\n','input');
+	assert.equal(actual.doc(),previous+'\n');
+	assert.deepEqual(actual.refusals,[]);
+	const start = span.indexOf('hello');
+	const middle = editor(span,start+2);
+	middle.type('\n- ','input');
+	assert.equal(middle.doc(),span.replace('hello','he')+'\n- '+span.replace('hello','llo'));
+	assert.deepEqual(middle.refusals,[]);
+});
+
+test('Backspace through a styled word from outside its hidden closing tag', () => {
+	const span = (word: string) => '<span data-inkwell="1" style="font-weight: bold;">'+word+'</span>';
+	const e = editor(span('estimator')+'!');
+	const backspace = () => {
+		const head = e.styleView.state.selection.main.head;
+		e.styleView.dispatch({changes:{from:head-1,to:head},selection:{anchor:head-1},userEvent:'delete.backward'});
+	};
+	backspace();
+	backspace();
+	assert.equal(e.doc(),span('estimato'));
+	for(let i=0;i<8;i++)backspace();
+	assert.equal(e.doc(),'');
+	assert.deepEqual(e.refusals,[]);
+	const other = editor(span('a&amp;'));
+	const head = other.styleView.state.selection.main.head;
+	other.styleView.dispatch({changes:{from:head-1,to:head},selection:{anchor:head-1},userEvent:'delete.backward'});
+	assert.equal(other.doc(),span('a'));
+});

@@ -91,6 +91,7 @@ export function findDecision(
 	startState: EditorState,
 	changes: ChangeSet,
 	isBoldSupported = true,
+	backspace = false,
 ): ChangeDecision {
 	const doc = startState.doc;
 	const allSpans = findFormattingSpansInDoc(doc.toString(), isBoldSupported);
@@ -101,7 +102,7 @@ export function findDecision(
 			return;
 		}
 
-		const d = checkChange(allSpans, fromA, toA, inserted.toString(), doc);
+		const d = checkChange(allSpans, fromA, toA, inserted.toString(), doc, backspace);
 		if (d.type !== 'allow') {
 			decision = d;
 		}
@@ -268,7 +269,7 @@ export function createEditGuard(options: TagNavigationOptions): Extension {
 		}
 
 		// 2. Evaluate normal decision
-		const decision = findDecision(tr.startState, tr.changes, isBoldSupported);
+		const decision = findDecision(tr.startState, tr.changes, isBoldSupported, tr.isUserEvent('delete.backward'));
 		if (decision.type === 'no-op') {
 			return {
 				changes: [],

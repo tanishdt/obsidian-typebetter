@@ -10,10 +10,10 @@ export type GuardRefusal =
 	| 'partial-bold';
 
 export const REFUSAL_MESSAGES: Record<GuardRefusal, string> = {
-	tag: 'TypeBetter : modification de balise.',
-	newline: 'TypeBetter: line break.',
-	'special-char': 'TypeBetter: special character.',
-	'partial-bold': 'TypeBetter : formatage gras partiel.',
+	tag: 'TypeBetter: This edit would cut through a formatting tag.',
+	newline: 'TypeBetter: This line break would split unsupported formatting.',
+	'special-char': 'TypeBetter: This character cannot be inserted at the current position.',
+	'partial-bold': 'TypeBetter: Select the whole styled passage to change its bold formatting.',
 };
 
 export type ChangeDecision =
@@ -34,8 +34,53 @@ export function checkChange(
 	toA: number,
 	inserted: string,
 	doc?: Text,
+	backspace = false,
 ): ChangeDecision {
 	const insStr = inserted.toString();
+
+	// When Enter lands in a hidden edge tag, move the break to its visible boundary.
+	// Preserve actual indentation and list/quote continuation supplied by the editor.
+	if (doc && /^\n(?:[ \t>]|[-+*] |\d+[.)] |\[[ xX]\] )*$/.test(insStr)) {
+		for (const span of spans) {
+			const openStart = span.enclosedInUnderline ? span.spanStart - (span.uOpenLen ?? 3) : span.enclosedInBold ? span.spanStart - 2 : span.spanStart;
+			const closeEnd = span.enclosedInUnderline ? span.spanEnd + (span.uCloseLen ?? 4) : span.enclosedInBold ? span.spanEnd + 2 : span.spanEnd;
+			const left = span.innerStart + (span.innerBold ? 2 : 0);
+			const right = span.innerEnd - (span.innerBold ? 2 : 0);
+			if (fromA === toA && fromA >= openStart && fromA <= closeEnd) {
+				const edge = fromA <= left ? openStart : fromA >= right ? closeEnd : null;
+				if (edge !== null) {
+					if (fromA === edge) continue;
+					return {type:'rewrite',changes:[{from:edge,to:edge,insert:insStr}],newCursor:edge+insStr.length};
+				}
+			}
+			if (fromA < left || toA > right) continue;
+			const open = doc.sliceString(openStart,left), close = doc.sliceString(right,closeEnd);
+			const before = doc.sliceString(left,fromA), after = doc.sliceString(toA,right);
+			const first = before ? open+before+close : '';
+			const second = after ? open+after+close : '';
+			return {type:'rewrite',changes:[{from:openStart,to:closeEnd,insert:first+insStr+second}],
+				newCursor:openStart+first.length+insStr.length+(after?open.length:0)};
+		}
+	}
+
+	// Backspace from just after (or inside) a hidden closing wrapper deletes
+	// one visible character, never a piece of the formatting tag.
+	if (doc && backspace && !insStr && toA - fromA === 1) {
+		for (const span of spans) {
+			const left = span.innerStart + (span.innerBold ? 2 : 0);
+			const right = span.innerEnd - (span.innerBold ? 2 : 0);
+			const closeEnd = span.enclosedInUnderline ? span.spanEnd + (span.uCloseLen ?? 4) : span.enclosedInBold ? span.spanEnd + 2 : span.spanEnd;
+			// A visible raw-source edit into an opening tag should still be refused.
+			if (fromA < right || toA <= right || toA > closeEnd || left >= right) continue;
+			const text = doc.sliceString(left,right);
+			const entity = /&(?:[A-Za-z]+|#\d+|#x[0-9a-fA-F]+);$/.exec(text);
+			const last = entity?.[0] ?? Array.from(text).pop();
+			if (!last) continue;
+			if (last.length === text.length) return {type:'clean-span',span};
+			const from = right-last.length;
+			return {type:'rewrite',changes:[{from,to:right,insert:''}],newCursor:from};
+		}
+	}
 
 	// Check multi-span edits first if selection spans across multiple characters or has newline
 	if (doc && (fromA < toA || /[\r\n]/.test(insStr))) {
