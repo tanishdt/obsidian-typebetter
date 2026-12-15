@@ -1,6 +1,7 @@
 import { cleanDocumentSizes } from '../editor/document-size-values';
 import {
 	DEFAULT_HIGHLIGHT_COLOR,
+	LEGACY_HIGHLIGHT_PALETTE,
 	DEFAULT_TEXT_COLOR,
 } from '../utils/constants';
 import { CustomPalette } from '../palette/types';
@@ -147,6 +148,7 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 
 	// Palettes sanitization
 	let palettes: CustomPalette[] = DEFAULT_SETTINGS.palettes;
+	let upgradedLegacyPalette = false;
 	if (Array.isArray(data.palettes) && data.palettes.length > 0) {
 		const validList: CustomPalette[] = [];
 		for (const p of data.palettes) {
@@ -185,12 +187,30 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 								typeof cRec.name === 'string' && cRec.name.trim()
 									? cRec.name.trim()
 									: val;
-							const defaultColor = builtIn?.colors.find((color) => color.id === cId);
+							const legacyColor = id === BUILTIN_HIGHLIGHT_PALETTE_ID
+								? LEGACY_HIGHLIGHT_PALETTE.find((color) => color.id === cId) : undefined;
+							const defaultColor = builtIn && (legacyColor ?? builtIn.colors.find((color) => color.id === cId));
 							const wasUntouched = defaultColor && cName === legacyColors[cId]
 								&& normalizeColorValue(defaultColor.value) === normalizeColorValue(val);
 							return { id: cId, name: wasUntouched ? defaultColor.name : cName, value: val };
 						})
 				: [];
+
+			// Upgrade only the untouched stock palette. A renamed, edited, reordered,
+			// or partial palette stays exactly as the owner left it.
+			const isStockHighlight = builtIn && id === BUILTIN_HIGHLIGHT_PALETTE_ID
+				&& (name === builtIn.name || name === legacyName)
+				&& colors.length === LEGACY_HIGHLIGHT_PALETTE.length
+				&& LEGACY_HIGHLIGHT_PALETTE.every((old, i) => {
+					const current = colors[i];
+					return current?.id === old.id && current.name === old.name
+						&& normalizeColorValue(current.value) === normalizeColorValue(old.value);
+				});
+			if (isStockHighlight) {
+				validList.push({ ...builtIn, colors: builtIn.colors.map(color => ({ ...color })) });
+				upgradedLegacyPalette = true;
+				continue;
+			}
 
 			validList.push({
 				id,
@@ -202,6 +222,12 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 		}
 		if (validList.length > 0) {
 			palettes = validList;
+			const stock = DEFAULT_SETTINGS.palettes.find((palette) => palette.id === BUILTIN_HIGHLIGHT_PALETTE_ID);
+			if (stock && !palettes.some(p => p.id === 'typebetter-vivid-markers'
+				|| p.type === 'highlight' && p.colors.some(c => normalizeColorValue(c.value) === DEFAULT_HIGHLIGHT_COLOR))) {
+				palettes.push({ ...stock, id: 'typebetter-vivid-markers', name: 'Vivid markers',
+					colors: stock.colors.map(color => ({ ...color })) });
+			}
 		}
 	}
 
@@ -242,7 +268,11 @@ export function sanitizeSettings(loaded: unknown): InkwellSettings {
 
 	// Validate defaultColor & defaultHighlightColor: must be valid color values, else fallback explicitly
 	const defaultColor = isValidColorValue(rawColor) ? rawColor : DEFAULT_SETTINGS.defaultColor;
-	const defaultHighlightColor = isValidColorValue(rawHighlight)
+	const oldDefault = LEGACY_HIGHLIGHT_PALETTE[0]?.value ?? '';
+	const hasStoredPalettes = Array.isArray(data.palettes) && data.palettes.length > 0;
+	const useNewDefault = (upgradedLegacyPalette || !hasStoredPalettes)
+		&& normalizeColorValue(rawHighlight) === normalizeColorValue(oldDefault);
+	const defaultHighlightColor = !useNewDefault && isValidColorValue(rawHighlight)
 		? rawHighlight
 		: DEFAULT_SETTINGS.defaultHighlightColor;
 

@@ -1,3 +1,4 @@
+import { isVividMarker, VIVID_MARKER_INK } from '../format/vivid-marker';
 import { applyCanvasCardFormat, canvasFormattingState } from '../commands/canvas-card-format';
 import { SelectionToolbarCompat } from './selection-toolbar-compat';
 import { addWholeDocumentCheckbox, type CanvasView } from './document-size';
@@ -1487,7 +1488,7 @@ export class FloatingToolbarManager {
 
 		// 4. Contrast computation
 		const textColor = isHighlightMode
-			? (selCtx.textColor ?? (isDark ? '#dadada' : '#1e1e1e'))
+			? (selCtx.textColor ?? (isVividMarker(evaluatedColor) ? VIVID_MARKER_INK : isDark ? '#dadada' : '#1e1e1e'))
 			: evaluatedColor;
 		const highlightColor = isHighlightMode ? evaluatedColor : (selCtx.highlightColor ?? null);
 
@@ -1647,6 +1648,11 @@ export class FloatingToolbarManager {
 				const circle = doc.createElement('span');
 				circle.className = 'inkwell-swatch-circle';
 				circle.style.setProperty('--inkwell-swatch-color', item.value);
+				if (type === 'highlight' && isVividMarker(item.value)) {
+					circle.classList.add('typebetter-vivid-swatch');
+					circle.textContent = 'Aa';
+					circle.setAttribute('aria-hidden', 'true');
+				}
 				btn.appendChild(circle);
 
 				btn.addEventListener('mouseenter', () => {

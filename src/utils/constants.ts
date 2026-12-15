@@ -28,7 +28,7 @@ export const COLOR_PALETTE: PaletteColor[] = [
  * 5 translucent pastel highlights with alpha 0.35 (Inkwell V0.3.0).
  * Tested for contrast in light and dark themes.
  */
-export const HIGHLIGHT_PALETTE: HighlightColor[] = [
+export const LEGACY_HIGHLIGHT_PALETTE: HighlightColor[] = [
 	{ id: 'yellow', name: 'Yellow', value: 'rgba(255, 212, 59, 0.35)' },
 	{ id: 'green', name: 'Green', value: 'rgba(81, 207, 102, 0.35)' },
 	{ id: 'blue', name: 'Blue', value: 'rgba(77, 171, 247, 0.35)' },
@@ -36,11 +36,23 @@ export const HIGHLIGHT_PALETTE: HighlightColor[] = [
 	{ id: 'orange', name: 'Orange', value: 'rgba(255, 146, 43, 0.35)' },
 ];
 
+/** Bright, solid markers. Their readable dark ink is applied only if no text color was explicitly chosen. */
+export const HIGHLIGHT_PALETTE: HighlightColor[] = [
+	{ id: 'yellow', name: 'Electric yellow', value: '#fff238' },
+	{ id: 'green', name: 'Lime green', value: '#b9f65a' },
+	{ id: 'mint', name: 'Mint', value: '#62ecc2' },
+	{ id: 'blue', name: 'Sky cyan', value: '#66ddff' },
+	{ id: 'lavender', name: 'Lavender', value: '#c5a2ff' },
+	{ id: 'pink', name: 'Hot pink', value: '#ff94d4' },
+	{ id: 'orange', name: 'Tangerine', value: '#ffb15f' },
+	{ id: 'coral', name: 'Coral', value: '#ff8794' },
+];
+
 /** The default fallback text color (Red). */
 export const DEFAULT_TEXT_COLOR = '#e03131';
 
-/** The default fallback highlight color (Jaune translucent). */
-export const DEFAULT_HIGHLIGHT_COLOR = 'rgba(255, 212, 59, 0.35)';
+/** The default vivid yellow marker. */
+export const DEFAULT_HIGHLIGHT_COLOR = '#fff238';
 
 /** Explicit marker identifying spans managed by Inkwell. */
 export const INKWELL_MARKER_ATTR = 'data-inkwell';
@@ -96,14 +108,14 @@ export function getPaletteColorByHex(hex: string): PaletteColor | undefined {
 
 export function isValidHighlightColor(value: string): boolean {
 	const norm = value.replace(/\s+/g, '').toLowerCase();
-	return HIGHLIGHT_PALETTE.some(
+	return [...HIGHLIGHT_PALETTE, ...LEGACY_HIGHLIGHT_PALETTE].some(
 		(h) => h.value.replace(/\s+/g, '').toLowerCase() === norm,
 	);
 }
 
 export function getHighlightColorByValue(value: string): HighlightColor | undefined {
 	const norm = value.replace(/\s+/g, '').toLowerCase();
-	return HIGHLIGHT_PALETTE.find(
+	return [...HIGHLIGHT_PALETTE, ...LEGACY_HIGHLIGHT_PALETTE].find(
 		(h) => h.value.replace(/\s+/g, '').toLowerCase() === norm,
 	);
 }

@@ -335,12 +335,12 @@ describe('legacy inverted formatting fixer', () => {
 });
 
 describe('palette and settings validation (V0.3.0)', () => {
-	it('contains 8 text colors and 5 highlight colors', () => {
+	it('contains 8 text colors and 8 vivid marker colors', () => {
 		assert.equal(COLOR_PALETTE.length, 8);
-		assert.equal(HIGHLIGHT_PALETTE.length, 5);
+		assert.equal(HIGHLIGHT_PALETTE.length, 8);
 
 		const hlIds = HIGHLIGHT_PALETTE.map((h) => h.id);
-		assert.deepEqual(hlIds, ['yellow', 'green', 'blue', 'pink', 'orange']);
+		assert.deepEqual(hlIds, ['yellow', 'green', 'mint', 'blue', 'lavender', 'pink', 'orange', 'coral']);
 	});
 
 	it('validates highlight colors', () => {
@@ -372,6 +372,6 @@ describe('palette and settings validation (V0.3.0)', () => {
 
 	it('retains DEFAULT_SETTINGS intact on reset', () => {
 		assert.equal(DEFAULT_SETTINGS.defaultColor, '#e03131');
-		assert.equal(DEFAULT_SETTINGS.defaultHighlightColor, 'rgba(255, 212, 59, 0.35)');
+		assert.equal(DEFAULT_SETTINGS.defaultHighlightColor, '#fff238');
 	});
 });

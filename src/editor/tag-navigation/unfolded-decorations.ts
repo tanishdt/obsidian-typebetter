@@ -1,3 +1,4 @@
+import { isVividMarker, vividMarkerUsesInk, VIVID_MARKER_INK_STYLE } from '../../format/vivid-marker';
 import {
 	Decoration,
 	DecorationSet,
@@ -55,11 +56,12 @@ function buildSpanStyles(s: SimpleSpan): { markAttributes: Record<string, string
 
 	let styleAttr = '';
 	if (parsed?.color) styleAttr += `color: ${parsed.color};`;
+	else if (vividMarkerUsesInk(parsed?.highlight, parsed?.highlightAppearance)) styleAttr += 'color: ' + VIVID_MARKER_INK_STYLE + ';';
 	if (parsed?.highlight) {
 		const app = parsed.highlightAppearance;
 		const thick = app?.thickness ?? 100;
 		const pos = app?.position ?? 0;
-		const radius = app?.radius ?? 0;
+		const radius = app?.radius ?? (isVividMarker(parsed.highlight) ? 2 : 0);
 
 		if (thick < 100 || pos > 0) {
 			const clampedThick = Math.max(10, Math.min(100, thick));
@@ -105,7 +107,7 @@ function buildSpanStyles(s: SimpleSpan): { markAttributes: Record<string, string
 	}
 
 	const isLightHl = isLightBackground(parsed?.highlight);
-	const needsDarkText = isLightHl && !parsed?.color;
+	const needsDarkText = isLightHl && !parsed?.color && !isVividMarker(parsed?.highlight);
 
 	const markAttributes: Record<string, string> = {};
 	if (styleAttr) markAttributes['style'] = styleAttr;

@@ -24,7 +24,7 @@ test('palette-manager: creates default built-in text and highlight palettes', ()
 
 	const hlP = defaults.find((p) => p.type === 'highlight');
 	assert.ok(hlP !== null);
-	assert.equal(hlP?.colors.length, 5);
+	assert.equal(hlP?.colors.length, 8);
 	assert.equal(hlP?.isBuiltIn, true);
 });
 
@@ -137,8 +137,9 @@ test('settings: sanitizeSettings validates custom palettes and safe fallbacks', 
 
 	assert.equal(s.defaultColor, '#fab005');
 	assert.equal(s.defaultHighlightColor, DEFAULT_SETTINGS.defaultHighlightColor);
-	assert.equal(s.palettes.length, 1);
+	assert.equal(s.palettes.length, 2);
 	assert.equal(s.palettes[0]?.name, 'Custom');
+	assert.equal(s.palettes[1]?.id, 'typebetter-vivid-markers');
 	assert.deepEqual(s.recentColors, ['#fab005']);
 });
 

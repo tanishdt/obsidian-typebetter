@@ -15,6 +15,8 @@
  * - Code blocks and inline code are protected: spans within them are never parsed or adopted.
  */
 
+import { isAutomaticMarkerInk, isVividMarker, vividMarkerUsesInk, VIVID_MARKER_INK_STYLE } from './vivid-marker';
+
 export interface HighlightAppearance {
 	radius?: number; // border-radius in px (e.g. 0 to 12)
 	thickness?: number; // band height in % (e.g. 15 to 100)
@@ -187,11 +189,13 @@ export function serializeStyleAttr(
 	const parts: string[] = [];
 	if (color) {
 		parts.push(`color: ${color}`);
+	} else if (vividMarkerUsesInk(highlight, highlightAppearance)) {
+		parts.push('color: ' + VIVID_MARKER_INK_STYLE);
 	}
 	if (highlight) {
 		const thick = highlightAppearance?.thickness ?? 100;
 		const pos = highlightAppearance?.position ?? 0;
-		const radius = highlightAppearance?.radius ?? 0;
+		const radius = highlightAppearance?.radius ?? (isVividMarker(highlight) ? 2 : 0);
 
 		if (thick < 100 || pos > 0) {
 			const clampedThick = Math.max(10, Math.min(100, thick));
@@ -276,7 +280,7 @@ export function parseTagAttributes(attrsStr: string): SpanAttributes {
 	}
 
 	const parsedStyles = styleStr ? parseStyleAttr(styleStr) : {};
-	const color = parsedStyles['color'] ?? null;
+	const color = isAutomaticMarkerInk(parsedStyles['color']) ? null : parsedStyles['color'] ?? null;
 	let highlight = parsedStyles['background-color'] ?? null;
 	let highlightAppearance: HighlightAppearance | null = null;
 

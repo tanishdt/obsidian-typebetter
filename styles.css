@@ -504,6 +504,18 @@
 	box-sizing: border-box;
 }
 
+.inkwell-swatch-circle.typebetter-vivid-swatch {
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 17px;
+	border-radius: 3px;
+	color: #191622;
+	font-size: 9px;
+	font-weight: 700;
+	line-height: 1;
+}
+
 /* Text Size & Headings Popover Styles (V1.3.0) */
 .inkwell-size-popover {
 	display: flex;
