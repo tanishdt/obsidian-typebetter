@@ -379,7 +379,7 @@ export class CustomColorPickerModal extends Modal {
 			});
 
 		new Setting(paletteDetailsContainer)
-			.setName('Palette de destination')
+			.setName('Destination palette')
 			.addDropdown((dropdown) => {
 				availablePalettes.forEach((p) => {
 					dropdown.addOption(p.id, `${p.name}${p.isBuiltIn ? ' (built-in)' : ''}`);

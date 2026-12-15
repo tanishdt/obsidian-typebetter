@@ -238,7 +238,7 @@ export class InkwellSettingTab extends PluginSettingTab {
 			this.renderColorsAndFonts(containerEl);
 		}
 
-		new Setting(containerEl).setName('Reset settings').setHeading();
+		new Setting(containerEl).setName('Restore defaults').setHeading();
 
 		new Setting(containerEl)
 			.setName('Restore all defaults')

@@ -146,7 +146,7 @@ export class SyncedBlockModal extends Modal {
 			.setName('Find a block')
 			.addText((text) => {
 				text
-					.setPlaceholder('Filtrer par nom ou chemin…')
+					.setPlaceholder('Filter by name or path…')
 					.setValue(this.searchQuery)
 					.onChange((val) => {
 						this.searchQuery = val.toLowerCase();

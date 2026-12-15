@@ -235,7 +235,7 @@ export class EditColorModal extends Modal {
 
 		new Setting(contentEl)
 			.setName('Color value (CSS)')
-			.setDesc('Hex (#1971c2), rgb(25, 113, 194) ou rgba(...)')
+			.setDesc('Hex (#1971c2), rgb(25, 113, 194), or rgba(...)')
 			.addText((text) => {
 				text.setValue(this.colorValue).onChange((val) => {
 					this.colorValue = val.trim();

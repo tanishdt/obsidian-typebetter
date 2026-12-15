@@ -85,7 +85,7 @@ class VisualTableController {
 			const addRowBtn = document.createElement('button');
 			addRowBtn.type = 'button';
 			addRowBtn.className = 'inkwell-visual-table-action-btn';
-			addRowBtn.textContent = '+ Ligne';
+			addRowBtn.textContent = '+ Row';
 			addRowBtn.title = 'Add a table row';
 			addRowBtn.addEventListener('mousedown', (e) => {
 				e.preventDefault();
@@ -108,7 +108,7 @@ class VisualTableController {
 				const delRowBtn = document.createElement('button');
 				delRowBtn.type = 'button';
 				delRowBtn.className = 'inkwell-visual-table-action-btn';
-				delRowBtn.textContent = '− Ligne';
+				delRowBtn.textContent = '− Row';
 				delRowBtn.title = 'Remove the last row';
 				delRowBtn.addEventListener('mousedown', (e) => {
 					e.preventDefault();

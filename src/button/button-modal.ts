@@ -166,9 +166,9 @@ export class ButtonModal extends Modal {
 		} else if (this.actionType === 'url') {
 			new Setting(contentEl)
 				.setName('URL Web')
-				.setDesc('Adresse Web (strictement HTTP ou HTTPS)')
+				.setDesc('Web address (HTTP or HTTPS)')
 				.addText((text) => {
-					text.setPlaceholder('https://exemple.fr/page');
+					text.setPlaceholder('https://example.com/page');
 					text.setValue(this.target);
 					text.onChange((val) => {
 						this.target = val.trim();
@@ -204,11 +204,11 @@ export class ButtonModal extends Modal {
 
 		// 5. Variant Setting
 		new Setting(contentEl)
-			.setName('Variante visuelle')
+			.setName('Appearance')
 			.setDesc('Button style')
 			.addDropdown((dd) => {
-				dd.addOption('filled', 'Rempli (Filled)');
-				dd.addOption('outline', 'Contour (Outline)');
+				dd.addOption('filled', 'Filled');
+				dd.addOption('outline', 'Outline');
 				dd.setValue(this.variant);
 				dd.onChange((val) => {
 					this.variant = sanitizeVariant(val);
@@ -275,7 +275,7 @@ export class ButtonModal extends Modal {
 
 		if (this.actionType === 'url') {
 			if (!isValidWebUrl(finalTarget)) {
-				new Notice('L’adresse URL doit obligatoirement commencer par http:// ou https://.');
+				new Notice('The URL must start with http:// or https://.');
 				return;
 			}
 		}

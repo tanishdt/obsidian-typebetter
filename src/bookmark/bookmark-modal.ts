@@ -52,10 +52,10 @@ export class BookmarkModal extends Modal {
 
 		// URL setting
 		new Setting(contentEl)
-			.setName('URL du lien')
-			.setDesc('Adresse Web (HTTP ou HTTPS)')
+			.setName('Link URL')
+			.setDesc('Web address (HTTP or HTTPS)')
 			.addText((text) => {
-				text.setPlaceholder('https://exemple.fr/page');
+				text.setPlaceholder('https://example.com/page');
 				text.setValue(this.url);
 				text.onChange((val) => {
 					this.url = val.trim();
@@ -96,7 +96,7 @@ export class BookmarkModal extends Modal {
 			.setName('Description')
 			.setDesc('Optional summary or description; multiple lines are supported')
 			.addTextArea((textArea) => {
-				textArea.setPlaceholder('Description de la page...');
+				textArea.setPlaceholder('Page description...');
 				textArea.setValue(this.description);
 				textArea.inputEl.rows = 4;
 				textArea.inputEl.addClass('inkwell-bookmark-textarea');
