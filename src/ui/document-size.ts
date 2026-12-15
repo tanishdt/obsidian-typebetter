@@ -4,7 +4,7 @@ import { MarkdownView, Modal, Notice, TFile, type View } from 'obsidian';
 import type InkwellPlugin from '../main';
 import type { EditorView } from '@codemirror/view';
 import { setTypingStyle } from '../editor/typing-style';
-import { isSizeDocument, parseDocumentSize, scaledHeading } from '../editor/document-size-values';
+import { isSizeDocument, parseDocumentSize, scaledHeading, canvasHeadingSize } from '../editor/document-size-values';
 
 export type CanvasView = View & { file?: TFile; contentEl?: HTMLElement; canvas?: ResizableCanvas };
 const NOTE = 'typebetter-doc-note';
@@ -38,7 +38,8 @@ function apply(root: HTMLElement, canvas: boolean, size: number, frames?: Canvas
 	const theme = win.getComputedStyle(root);
 	for (let i = 1; i <= 6; i++) {
 		const key = '--typebetter-doc-h' + i;
-		const scaled = scaledHeading(theme.getPropertyValue('--h'+i+'-size'), i);
+		const native = theme.getPropertyValue('--h'+i+'-size');
+		const scaled = canvas ? canvasHeadingSize(native, i, 'var(' + SIZE + ')', 'var(' + RATIO + ')') : scaledHeading(native, i);
 		if (scaled) root.style.setProperty(key, scaled);
 		else root.style.removeProperty(key);
 	}

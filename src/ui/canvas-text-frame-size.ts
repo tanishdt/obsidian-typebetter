@@ -2,31 +2,30 @@
  * Canvas can mount a text editor in a blank, same-origin iframe. CSS on the
  * Canvas pane does not cross that document boundary, including for new cards.
  */
-const PROTECTED = '.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, img, table, .math-block';
+import { canvasHeadingSize } from '../editor/document-size-values';
+
+const PROTECTED = '.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, .cm-embed-block, .cm-preview-code-block, .HyperMD-codeblock, .math-block, .mathpad-editing-block, pre, table';
 const EMBED_CARD = '.canvas-node.is-file, .canvas-node.is-link, [data-node-type="file"], [data-node-type="link"]';
-const TEXT_SURFACE = '.markdown-preview-view, .markdown-rendered, .markdown-source-view, .cm-editor, .cm-scroller, .cm-content';
-const DEFAULT_HEADING = ['1.802em', '1.602em', '1.424em', '1.266em', '1.125em', '1em'];
 const FRAME_STYLE = 'typebetter-canvas-frame-size';
+// Set prose and editor lines directly, so neighboring widgets do not alter or inherit the override.
+const PROSE = '.cm-content .cm-line, .markdown-rendered :is(p, li, dt, dd), .markdown-preview-view :is(p, li, dt, dd)';
 
 function frameRules(size: number, ratio: string, theme: CSSStyleDeclaration): string {
-	const heading = DEFAULT_HEADING.map((fallback, index) => {
+	const safe = ':not(:is(' + PROTECTED + ', ' + EMBED_CARD + '), :is(' + PROTECTED + ', ' + EMBED_CARD + ') *)';
+	const body = ':root :is(' + PROSE + ')' + safe + ':not(li:has(:is(' + PROTECTED + '))) { font-size: ' + size + 'pt; }';
+	const heading = Array.from({ length: 6 }, (_, index) => {
 		const n = index + 1;
-		const native = theme.getPropertyValue('--h' + n + '-size').trim();
-		const value = /^(?:\d+(?:\.\d+)?|\.\d+)(?:px|pt|rem)$/i.test(native)
-			? 'calc(' + native + ' * ' + ratio + ')'
-			: /^(?:\d+(?:\.\d+)?|\.\d+)(?:em|%)$/i.test(native) ? native : fallback;
+		const value = canvasHeadingSize(theme.getPropertyValue('--h' + n + '-size'), n, size + 'pt', ratio);
 		return ':root :is(.markdown-preview-view h' + n + ', .markdown-rendered h' + n
-			+ ', .cm-editor .HyperMD-header-' + n + '):not(:is(' + PROTECTED + ') *) { font-size: ' + value + '; }';
+			+ ', .cm-content .HyperMD-header-' + n + ', .cm-content .cm-header-' + n + ')' + safe + ' { font-size: ' + value + '; }';
 	});
-	return ':root :is(' + TEXT_SURFACE + '):not(:is(' + PROTECTED + ', iframe) *, :has(' + PROTECTED + ', iframe)) { font-size: '
-		+ size + 'pt; }\n' + heading.join('\n');
+	return [body, ...heading].join('\n');
 }
 
 function isCanvasEditorFrame(frame: HTMLIFrameElement): boolean {
 	const content = frame.closest('.canvas-node-content');
 	const src = frame.getAttribute('src')?.trim();
 	return !!content && !frame.closest(PROTECTED + ', ' + EMBED_CARD)
-		&& !content.querySelector(PROTECTED)
 		&& (!src || src === 'about:blank' || src === 'about:srcdoc');
 }
 

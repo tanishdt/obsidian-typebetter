@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cleanDocumentSizes, isSizeDocument, parseDocumentSize, scaledHeading } from '../src/editor/document-size-values';
+import { cleanDocumentSizes, isSizeDocument, parseDocumentSize, scaledHeading, canvasHeadingSize } from '../src/editor/document-size-values';
 import { sanitizeSettings } from '../src/settings/types';
 
 test('only valid local document size settings and points enter CSS', () => {
@@ -26,4 +26,11 @@ test('fixed theme headings scale; relative headings inherit the new body size on
 	assert.equal(scaledHeading(' 22px ', 1), 'calc(var(--h1-size) * var(--typebetter-doc-size-ratio))');
 	assert.match(scaledHeading('1.2rem',2) ?? '', /--h2-size/);
 	for (const value of ['1.5em', '125%', '', 'inherit']) assert.equal(scaledHeading(value,3), null);
+});
+
+test('Canvas heading sizes use the saved body default and scale native absolute sizes', () => {
+	assert.equal(canvasHeadingSize('1.5em', 2, '16pt', '1.333'), 'calc(16pt * 1.5)');
+	assert.equal(canvasHeadingSize('125%', 3, '16pt', '1.333'), 'calc(16pt * 1.25)');
+	assert.equal(canvasHeadingSize('24px', 1, '16pt', '1.333'), 'calc(24px * 1.333)');
+	assert.equal(canvasHeadingSize('inherit', 2, '16pt', '1.333'), 'calc(16pt * 1.602)');
 });

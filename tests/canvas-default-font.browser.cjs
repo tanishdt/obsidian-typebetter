@@ -13,8 +13,8 @@ const js = buildSync({
 		resolveDir: process.cwd(),
 		contents: `
 			import { DocumentSizeManager } from './src/ui/document-size';
-			import { EditorView } from '@codemirror/view';
-			import { EditorState } from '@codemirror/state';
+			import { Decoration, EditorView } from '@codemirror/view';
+			import { EditorState, StateEffect } from '@codemirror/state';
 
 			HTMLElement.prototype.createSpan = function(options) {
 				const span = this.ownerDocument.createElement('span');
@@ -55,7 +55,7 @@ const js = buildSync({
 				root.appendChild(card);
 				if (framed) {
 					const iframe = document.createElement('iframe');
-					iframe.srcdoc = '<style>.cm-content,.markdown-rendered{font-size: 12pt}</style><body></body>';
+					iframe.srcdoc = '<style>.cm-content,.markdown-rendered{font-size:12pt}.cm-content .cm-header-1,.markdown-rendered h1{font-size:24px}.widget-fixture{font-size:12pt}</style><body></body>';
 					await new Promise(resolve => {
 						iframe.addEventListener('load', resolve, {once: true});
 						content.appendChild(iframe);
@@ -80,9 +80,42 @@ const js = buildSync({
 				formatted.style.fontSize = '28pt';
 			};
 
+			window.markHeading = id => {
+				const {view} = window.cards[id];
+				view.dispatch({changes: {from: view.state.doc.length, insert: '\\nOrdinary body'}});
+				// Model Obsidian's heading line class and independently styled token.
+				const line = view.state.doc.line(1);
+				const decorations = Decoration.set([
+					Decoration.line({attributes:{class:'HyperMD-header-1'}}).range(line.from),
+					Decoration.mark({class:'cm-header cm-header-1'}).range(line.from,line.to),
+				],true);
+				view.dispatch({effects:StateEffect.appendConfig.of(EditorView.decorations.of(decorations))});
+			};
+			window.mixCard = id => {
+				const {parent} = window.cards[id];
+				const target = parent.querySelector('.markdown-rendered') || parent;
+				for (const [cls,name] of [['sg-block','Graph'],['math-block','MathPad equation'],['note-separator','Note Divider'],['internal-embed','Linked note']]) {
+					const widget = target.appendChild(parent.ownerDocument.createElement('div'));
+					widget.className = 'widget-fixture ' + cls;
+					widget.innerHTML = '<p>' + name + '</p>';
+				}
+			};
+			window.headingMetrics = id => {
+				const {parent} = window.cards[id];
+				const win = parent.ownerDocument.defaultView;
+				const heading = parent.querySelector('.cm-content .cm-header-1, .markdown-rendered h1');
+				const widgets = Array.from(parent.querySelectorAll('.widget-fixture p'));
+				return [parseFloat(win.getComputedStyle(heading).fontSize), widgets.map(el=>parseFloat(win.getComputedStyle(el).fontSize))];
+			};
+			window.printHeading = (id, title) => {
+				const {parent} = window.cards[id];
+				const rendered = parent.querySelector('.markdown-rendered');
+				rendered.prepend(parent.ownerDocument.createElement('h1'));
+				rendered.firstElementChild.textContent=title;
+			};
 			window.cardInfo = id => {
 				const {card, parent} = window.cards[id];
-				const target = parent.querySelector('.cm-content') || parent.querySelector('.markdown-rendered p');
+				const target = parent.querySelector('.cm-content .cm-line:not(.HyperMD-header-1)') || parent.querySelector('.markdown-rendered p');
 				const win = parent.ownerDocument.defaultView;
 				const span = target.querySelector('span[style]');
 				return [parseFloat(win.getComputedStyle(target).fontSize), target.textContent,
@@ -100,7 +133,8 @@ const js = buildSync({
 		page.on('pageerror', error => errors.push(error));
 		await page.setContent(`
 			<style>.canvas-test-pane{--font-text-size:16px;--h1-size:24px;}
-			.cm-content,.markdown-rendered {font-size:12pt}</style>
+			.cm-content,.markdown-rendered {font-size:12pt}
+			.cm-content .cm-header-1,.markdown-rendered h1{font-size:24px}.widget-fixture{font-size:12pt}</style>
 			<div class="canvas-test-pane" id="main"></div>
 			<div class="canvas-test-pane" id="other"></div>
 		`);
@@ -149,17 +183,40 @@ const js = buildSync({
 		await size('link-card', 12);
 		await size('graph', 12);
 
-		await page.evaluate(() => window.previewCard('new'));
+		await page.evaluate(() => {
+			const outerGraph = document.createElement('div');
+			outerGraph.className = 'sg-block';
+			document.querySelector('#new .canvas-node-content').append(outerGraph);
+		});
+		for (const id of ['inline','new']) {
+			await page.evaluate(id => {window.markHeading(id);window.mixCard(id);}, id);
+			await size(id, 16);
+			const [editHeading, editWidgets] = await page.evaluate(id => window.headingMetrics(id), id);
+			within(editHeading, 32);
+			assert.deepEqual(editWidgets, [16,16,16,16]);
+			await page.evaluate(id => {
+				const {parent}=window.cards[id];
+				parent.querySelectorAll('.widget-fixture').forEach(el=>el.remove());
+				window.previewCard(id);
+				window.printHeading(id,'Heading');
+				window.mixCard(id);
+			}, id);
+			await size(id, 16);
+			const [previewHeading, previewWidgets] = await page.evaluate(id => window.headingMetrics(id), id);
+			within(previewHeading, 32);
+			assert.deepEqual(previewWidgets, [16,16,16,16]);
+		}
+
 		await size('new', 16);
 		const [, text, width, explicit] = await page.evaluate(() => window.cardInfo('new'));
-		assert.equal(text, 'Brand newstyled');
+		assert.equal(text, 'Brand new\nOrdinary bodystyled');
 		assert.equal(width, 240);
 		within(explicit, 28 * 4 / 3);
 		assert.deepEqual(errors, []);
 		await page.evaluate(() => window.manager.destroy());
 		await size('new', 12);
 		await size('inline', 12);
-		console.log('Canvas font browser regression passed (live CodeMirror, late mount, reset/reapply, preview, split panes, linked and chart frames, explicit spans and unload).');
+		console.log('Canvas font browser regression passed (live CodeMirror, late mount, reset/reapply, preview, split panes, headings and mixed chart/math/divider cards, protected embeds, explicit spans and unload).');
 	} finally {
 		await browser.close();
 	}
