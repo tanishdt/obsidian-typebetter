@@ -1,3 +1,4 @@
+import { toggleSelectionFormat } from '../src/commands/inline-format';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { EditorState, Transaction, type TransactionSpec } from '@codemirror/state';
@@ -92,6 +93,20 @@ test('composition events are not rewritten while the IME is active', () => {
 	assert.equal(readTypingStyle(e.styleView).bold, true);
 });
 
+
+test('format commands arm and stack styles at the caret, then unarm independently', () => {
+	const e = editor('Before ');
+	const adapter = {cm:e.styleView} as unknown as Parameters<typeof toggleSelectionFormat>[0];
+	const tracker = null as unknown as Parameters<typeof toggleSelectionFormat>[1];
+	assert.equal(toggleSelectionFormat(adapter,tracker,'bold'),true);
+	assert.equal(toggleSelectionFormat(adapter,tracker,'italic'),true);
+	assert.equal(e.doc(),'Before ');
+	e.type('both');
+	assert.equal(toggleSelectionFormat(adapter,tracker,'bold'),true);
+	e.type('italic only');
+	assert.match(e.doc(),/font-weight: bold[^>]*font-style: italic[^>]*>both<\/span><span[^>]*font-style: italic[^>]*>italic only<\/span>/);
+	assert.equal((e.doc().match(/font-weight: bold/g) ?? []).length,1);
+});
 
 test('Enter at a hidden closing tag, after styled typing, and inside styled text never breaks markup', () => {
 	const span = '<span data-inkwell="1" style="font-weight: bold;">hello</span>';

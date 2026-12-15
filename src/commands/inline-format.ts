@@ -1,3 +1,5 @@
+import type { EditorView } from '@codemirror/view';
+import { readTypingStyle, setTypingStyle } from '../editor/typing-style';
 import { Editor, Notice } from 'obsidian';
 import { EmbedSelectionTracker } from '../editor/embed-selection';
 import { transformLine, OperationType } from '../format/color-spans';
@@ -18,7 +20,12 @@ export function toggleSelectionFormat(
 	format: InlineFormatType,
 	filePath: string | null = null,
 ): boolean {
+	const view = (editor as Editor & {cm?:EditorView}).cm;
+	if (view?.state.selection.main.empty) {
+		return setTypingStyle(view,{[format]:!readTypingStyle(view)[format]});
+	}
 	const captured = captureSelectionState(editor, tracker, filePath);
+	if (!captured.hasSelection) return false;
 
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');

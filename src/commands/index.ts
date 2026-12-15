@@ -1,4 +1,5 @@
 import type InkwellPlugin from '../main';
+import type { Editor } from 'obsidian';
 import { EmbedSelectionTracker } from '../editor/embed-selection';
 import { adoptLegacySpansCommand } from './adopt-legacy';
 import { clearInkwellFormatting } from './clear-styles';
@@ -19,7 +20,6 @@ import {
 	chooseAndApplyFontFamily,
 	setSelectionFontFamily,
 } from './font-family';
-import { toggleSelectionFormat } from './inline-format';
 import { SyncedBlockModal } from '../synced/synced-modal';
 import { BookmarkModal } from '../bookmark/bookmark-modal';
 import { ButtonModal } from '../button/button-modal';
@@ -29,8 +29,12 @@ export function registerCommands(
 	plugin: InkwellPlugin,
 	tracker: EmbedSelectionTracker,
 ): void {
+	const addFormatCommand = (command: {id:string; name:string; editorCallback:(editor: Editor) => unknown}) => {
+		plugin.addCommand(command);
+		plugin.formatEditorActions.set(command.id,surface=>{ command.editorCallback(surface.editor); });
+	};
 	// Text color commands
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'apply-text-color',
 		name: 'Apply default text color',
 		editorCallback: (editor) =>
@@ -42,13 +46,13 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'choose-text-color',
 		name: 'Choose text color...',
 		editorCallback: (editor) => chooseAndApplyColor(plugin, editor, tracker),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'remove-text-color',
 		name: 'Remove text color',
 		editorCallback: (editor) =>
@@ -61,7 +65,7 @@ export function registerCommands(
 	});
 
 	// Highlight commands
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'apply-text-highlight',
 		name: 'Apply default highlight',
 		editorCallback: (editor) =>
@@ -73,13 +77,13 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'choose-text-highlight',
 		name: 'Choose highlight color...',
 		editorCallback: (editor) => chooseAndApplyHighlight(plugin, editor, tracker),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'remove-text-highlight',
 		name: 'Remove highlight',
 		editorCallback: (editor) =>
@@ -92,13 +96,13 @@ export function registerCommands(
 	});
 
 	// Text size commands (V0.5.0)
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'choose-text-size',
 		name: 'Choose text size...',
 		editorCallback: (editor) => chooseAndApplySize(plugin, editor, tracker),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-size-small',
 		name: 'Set text size to small',
 		editorCallback: (editor) =>
@@ -110,7 +114,7 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-size-normal',
 		name: 'Set text size to normal',
 		editorCallback: (editor) =>
@@ -122,7 +126,7 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-size-large',
 		name: 'Set text size to large',
 		editorCallback: (editor) =>
@@ -135,13 +139,13 @@ export function registerCommands(
 	});
 
 	// Font family commands (V0.6.0)
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'choose-font-family',
 		name: 'Choose font family...',
 		editorCallback: (editor) => chooseAndApplyFontFamily(plugin, editor, tracker),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-font-sans-serif',
 		name: 'Set font family to sans-serif',
 		editorCallback: (editor) =>
@@ -153,7 +157,7 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-font-serif',
 		name: 'Set font family to serif',
 		editorCallback: (editor) =>
@@ -165,7 +169,7 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'set-font-monospace',
 		name: 'Set font family to monospace',
 		editorCallback: (editor) =>
@@ -177,7 +181,7 @@ export function registerCommands(
 			),
 	});
 
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'remove-font-family',
 		name: 'Remove font family',
 		editorCallback: (editor) =>
@@ -190,7 +194,7 @@ export function registerCommands(
 	});
 
 	// Global clearing command
-	plugin.addCommand({
+	addFormatCommand({
 		id: 'clear-all-styles',
 		name: 'Clear all styles',
 		editorCallback: (editor) =>
@@ -232,58 +236,10 @@ export function registerCommands(
 		},
 	});
 
-	// Unified HTML inline formatting commands (V1.5.0)
-	plugin.addCommand({
-		id: 'toggle-bold',
-		name: 'Gras (HTML)',
-		editorCallback: (editor) =>
-			toggleSelectionFormat(
-				editor,
-				tracker,
-				'bold',
-				plugin.app.workspace.getActiveFile()?.path ?? null,
-			),
-	});
-
-	plugin.addCommand({
-		id: 'toggle-italic',
-		name: 'Italique (HTML)',
-		editorCallback: (editor) =>
-			toggleSelectionFormat(
-				editor,
-				tracker,
-				'italic',
-				plugin.app.workspace.getActiveFile()?.path ?? null,
-			),
-	});
-
-	plugin.addCommand({
-		id: 'toggle-underline',
-		name: 'Underline (HTML)',
-		editorCallback: (editor) =>
-			toggleSelectionFormat(
-				editor,
-				tracker,
-				'underline',
-				plugin.app.workspace.getActiveFile()?.path ?? null,
-			),
-	});
-
-	plugin.addCommand({
-		id: 'toggle-strikethrough',
-		name: 'Strikethrough (HTML)',
-		editorCallback: (editor) =>
-			toggleSelectionFormat(
-				editor,
-				tracker,
-				'strikethrough',
-				plugin.app.workspace.getActiveFile()?.path ?? null,
-			),
-	});
 
 	plugin.addCommand({
 		id: 'toggle-page-width',
-		name: 'Basculer la largeur de page (standard / pleine largeur)',
+		name: 'Toggle page width (standard / full width)',
 		callback: async () => {
 			plugin.settings.pageWidthMode =
 				plugin.settings.pageWidthMode === 'full' ? 'standard' : 'full';

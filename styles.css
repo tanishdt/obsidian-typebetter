@@ -4887,3 +4887,6 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 .typebetter-doc-canvas .canvas-node-content:not(:has(.sg-block, .block-language-sketchgraph, .note-separator, .internal-embed, pre, iframe, img, table, .math-block)) :is(.markdown-preview-view h6, .markdown-rendered h6, .markdown-source-view .HyperMD-header-6) {
 	font-size: var(--typebetter-doc-h6, var(--h6-size, 1em));
 }
+
+/* A duplicate text-selection bar, scoped by the active TypeBetter selection. */
+.typebetter-duplicate-selection-toolbar { display: none !important; }

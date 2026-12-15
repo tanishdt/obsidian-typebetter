@@ -26,3 +26,6 @@ export class Notice {
 	}
 	hide(): void {}
 }
+
+export const Platform = { isMacOS: false };
+export const editorInfoField = undefined;
