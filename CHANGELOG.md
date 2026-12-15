@@ -1,5 +1,9 @@
 # Changelog
 
+## TypeBetter 2.5.1
+
+- Apply the saved Canvas font size to new text cards as soon as editing starts, including editor frames. Reset and reapply also update cards that are already open. Existing inline formatting and card positions are unchanged.
+
 ## TypeBetter 2.5.0
 
 - Keep Enter working at the boundaries of styled text without breaking formatting tags.
