@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.2
+
+- Use Ctrl/Cmd+A while editing a Canvas text card to select and format all of its prose. The Canvas text-size control now adapts to the selection, and Bold, Italic, Underline, and Strikethrough work across lines. Code, links, formulas, and embedded blocks are protected.
+
 ## TypeBetter 2.5.1
 
 - Apply the saved Canvas font size to new text cards as soon as editing starts, including editor frames. Reset and reapply also update cards that are already open. Existing inline formatting and card positions are unchanged.
