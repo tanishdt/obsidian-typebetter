@@ -40,7 +40,7 @@ void describe('synced blocks model & parser', () => {
 
 		const noTitle = parseSyncedHeader('> [!synced]');
 		assert.strictEqual(noTitle.isSynced, true);
-		assert.strictEqual(noTitle.title, 'Bloc synchronisé');
+		assert.strictEqual(noTitle.title, 'Synced block');
 	});
 
 	void test('parses embed line inside synced callout', () => {

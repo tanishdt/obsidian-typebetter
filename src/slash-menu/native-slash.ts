@@ -68,7 +68,7 @@ export function disableNativeSlash(app: App): DisableNativeSlashResult {
 		return {
 			ok: false,
 			reason: 'error',
-			message: `La désactivation des « Commandes slash » d’Obsidian a échoué : ${(e as Error).message}`,
+			message: `Could not turn off Obsidian’s Slash commands: ${(e as Error).message}`,
 		};
 	}
 

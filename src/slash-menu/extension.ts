@@ -19,7 +19,7 @@ class SlashPlaceholderWidget extends WidgetType {
 	toDOM(): HTMLElement {
 		return createSpan({
 			cls: 'inkwell-slash-placeholder',
-			text: 'Saisissez du texte pour chercher',
+			text: 'Type to search',
 		});
 	}
 

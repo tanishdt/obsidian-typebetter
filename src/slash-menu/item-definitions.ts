@@ -225,7 +225,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'tabs',
-		label: 'Onglets',
+		label: 'Tabs',
 		section: 'advanced',
 		icon: 'panels-top-left',
 		syntax: 'tabs',
@@ -369,7 +369,7 @@ export const SLASH_ITEM_DEFINITIONS: SlashItemDefinition[] = [
 	},
 	{
 		id: 'media-file',
-		label: 'Fichier',
+		label: 'File',
 		section: 'media',
 		icon: 'paperclip',
 		keywords: ['fichier', 'piece jointe', 'document', 'pdf', 'attachment'],
@@ -403,7 +403,7 @@ export function getStaticInsertTemplate(id: string): InsertTemplate | null {
 			return { text: '- [ ] ', cursorOffset: 6 };
 		case 'collapsible-callout':
 			return {
-				text: '> [!NOTE]+ Menu dépliant\n> ',
+				text: '> [!NOTE]+ Collapsible section\n> ',
 				cursorOffset: 27,
 			};
 		case 'callout':
@@ -418,8 +418,8 @@ export function getStaticInsertTemplate(id: string): InsertTemplate | null {
 		}
 		case 'tabs': {
 			const template =
-				'> [!tabs]\n>\n> > [!tab] Onglet 1\n> > \n>\n> > [!tab] Onglet 2\n> > \n';
-			const cursorOffset = '> [!tabs]\n>\n> > [!tab] Onglet 1\n> > '.length;
+				'> [!tabs]\n>\n> > [!tab] Tab 1\n> > \n>\n> > [!tab] Tab 2\n> > \n';
+			const cursorOffset = '> [!tabs]\n>\n> > [!tab] Tab 1\n> > '.length;
 			return { text: template, cursorOffset };
 		}
 		case 'divider':
@@ -430,7 +430,7 @@ export function getStaticInsertTemplate(id: string): InsertTemplate | null {
 			return { text: '$$\n\n$$\n', cursorOffset: 3 };
 		case 'mermaid-block':
 			return {
-				text: '```mermaid\ngraph TD\n    A[Début] --> B[Fin]\n```\n',
+				text: '```mermaid\ngraph TD\n    A[Start] --> B[End]\n```\n',
 				cursorOffset: 25,
 			};
 		default:

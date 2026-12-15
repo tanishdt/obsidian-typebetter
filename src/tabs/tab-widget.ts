@@ -286,7 +286,7 @@ export class VisualTabsController {
 				const deleteBtn = actions.createEl('button', {
 					cls: 'inkwell-tab-delete-btn',
 					type: 'button',
-					title: 'Fermer / supprimer l’onglet',
+					title: 'Close or delete tab',
 					attr: { 'aria-label': 'Delete tab' },
 				});
 				setIcon(deleteBtn, 'x');
@@ -641,7 +641,7 @@ export class VisualTabsController {
 		const deleteBtn = buttonsRow.createEl('button', {
 			cls: 'inkwell-tab-confirm-delete mod-warning',
 			type: 'button',
-			text: 'Supprimer',
+			text: 'Delete',
 		});
 		deleteBtn.addEventListener('click', (e) => {
 			e.preventDefault();
@@ -653,7 +653,7 @@ export class VisualTabsController {
 		const cancelBtn = buttonsRow.createEl('button', {
 			cls: 'inkwell-tab-confirm-cancel',
 			type: 'button',
-			text: 'Annuler',
+			text: 'Cancel',
 		});
 		cancelBtn.addEventListener('click', (e) => {
 			e.preventDefault();

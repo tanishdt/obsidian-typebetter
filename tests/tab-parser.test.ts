@@ -32,7 +32,7 @@ test('tab-parser: header detection and title sanitization', () => {
 		sanitizeTabTitle(' [Projet 2026] Étape 1 & 2 : "Spécial" (L\'analyse) \n\r'),
 		'[Projet 2026] Étape 1 & 2 : "Spécial" (L\'analyse)',
 	);
-	assert.strictEqual(sanitizeTabTitle(''), 'Onglet');
+	assert.strictEqual(sanitizeTabTitle(''), 'Tab');
 });
 
 test('tab-parser: parses multi-tab markdown with contents and source map', () => {

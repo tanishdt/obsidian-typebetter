@@ -28,14 +28,14 @@ export class CreatePaletteModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h3', { text: 'Nouvelle palette de couleurs' });
+		contentEl.createEl('h3', { text: 'New color palette' });
 
 		new Setting(contentEl)
-			.setName('Nom de la palette')
+			.setName('Palette name')
 			.setDesc('Name shown in menus and settings')
 			.addText((text) => {
 				text
-					.setPlaceholder('Ex : Mes teintes de projet')
+					.setPlaceholder('Example: My project colors')
 					.onChange((val) => {
 						this.name = val.trim();
 					});
@@ -43,11 +43,11 @@ export class CreatePaletteModal extends Modal {
 			});
 
 		new Setting(contentEl)
-			.setName('Type de palette')
+			.setName('Palette type')
 			.setDesc('Choose whether these colors apply to text or highlighting.')
 			.addDropdown((dropdown) => {
-				dropdown.addOption('text', 'Couleurs de texte');
-				dropdown.addOption('highlight', 'Couleurs de surlignage');
+				dropdown.addOption('text', 'Text colors');
+				dropdown.addOption('highlight', 'Highlight colors');
 				dropdown.setValue(this.type);
 				dropdown.onChange((val) => {
 					this.type = val as PaletteType;
@@ -60,7 +60,7 @@ export class CreatePaletteModal extends Modal {
 				.setCta()
 				.onClick(() => {
 					if (!this.name) {
-						new Notice('Veuillez saisir un nom de palette.');
+						new Notice('Enter a palette name.');
 						return;
 					}
 					this.onSave(this.name, this.type);
@@ -90,10 +90,10 @@ export class RenamePaletteModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h3', { text: 'Renommer la palette' });
+		contentEl.createEl('h3', { text: 'Rename palette' });
 
 		new Setting(contentEl)
-			.setName('Nouveau nom')
+			.setName('New name')
 			.addText((text) => {
 				text.setValue(this.name).onChange((val) => {
 					this.name = val.trim();
@@ -103,7 +103,7 @@ export class RenamePaletteModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) => {
 			btn
-				.setButtonText('Enregistrer')
+				.setButtonText('Save')
 				.setCta()
 				.onClick(() => {
 					if (!this.name) {
@@ -152,14 +152,14 @@ export class EditColorModal extends Modal {
 		contentEl.empty();
 		contentEl.createEl('h3', {
 			text: this.initialItem
-				? `Modifier la couleur « ${this.initialItem.name} »`
+				? `Edit color: ${this.initialItem.name}`
 				: this.isHighlight
 					? 'Add a highlight color'
 					: 'Add a text color',
 		});
 
 		new Setting(contentEl)
-			.setName('Nom de la couleur')
+			.setName('Color name')
 			.setDesc('Label shown on hover and in commands')
 			.addText((text) => {
 				text.setValue(this.colorName).onChange((val) => {
@@ -172,7 +172,7 @@ export class EditColorModal extends Modal {
 		const previewBox = contentEl.createDiv({ cls: 'inkwell-color-edit-preview' });
 		const previewText = previewBox.createSpan({
 			cls: 'inkwell-color-edit-text',
-			text: 'Exemple de texte avec cette couleur',
+			text: 'Sample text in this color',
 		});
 		const contrastInfoEl = contentEl.createDiv({ cls: 'inkwell-color-edit-contrast' });
 
@@ -229,12 +229,12 @@ export class EditColorModal extends Modal {
 			} else {
 				contrastInfoEl.empty();
 				const errBadge = contrastInfoEl.createDiv({ cls: 'inkwell-contrast-badge is-low' });
-				errBadge.setText('Valeur CSS invalide (format hex #rrggbb ou rgba(...) requis)');
+				errBadge.setText('Invalid CSS value. Use #rrggbb or rgba(...).');
 			}
 		};
 
 		new Setting(contentEl)
-			.setName('Valeur de couleur (CSS)')
+			.setName('Color value (CSS)')
 			.setDesc('Hex (#1971c2), rgb(25, 113, 194) ou rgba(...)')
 			.addText((text) => {
 				text.setValue(this.colorValue).onChange((val) => {
@@ -261,11 +261,11 @@ export class EditColorModal extends Modal {
 				.setCta()
 				.onClick(() => {
 					if (!this.colorName) {
-						new Notice('Veuillez renseigner un nom pour la couleur.');
+						new Notice('Enter a color name.');
 						return;
 					}
 					if (!isValidColorValue(this.colorValue)) {
-						new Notice('La valeur de couleur est invalide. Utilisez un format hex ou rgba.');
+						new Notice('Invalid color. Use hex or RGBA.');
 						return;
 					}
 					const id = this.initialItem?.id ?? `color-${Date.now()}`;
@@ -303,7 +303,7 @@ export class ImportPalettesModal extends Modal {
 	onOpen(): void {
 		const { contentEl } = this;
 		contentEl.empty();
-		contentEl.createEl('h3', { text: 'Importer des palettes (JSON)' });
+		contentEl.createEl('h3', { text: 'Import palettes (JSON)' });
 
 		contentEl.createEl('p', {
 			cls: 'setting-item-description',
@@ -350,10 +350,10 @@ export class ImportPalettesModal extends Modal {
 
 		// Conflict mode
 		new Setting(contentEl)
-			.setName('Gestion des conflits')
+			.setName('Conflict handling')
 			.setDesc('Merge with current palettes or replace all custom palettes.')
 			.addDropdown((dropdown) => {
-				dropdown.addOption('merge', 'Fusionner (conserver l’existant et renommer les doublons)');
+				dropdown.addOption('merge', 'Merge (keep existing palettes and rename duplicates)');
 				dropdown.addOption('replace', 'Replace existing custom palettes');
 				dropdown.setValue(this.mode);
 				dropdown.onChange((val) => {
@@ -365,7 +365,7 @@ export class ImportPalettesModal extends Modal {
 
 		new Setting(contentEl).addButton((btn) => {
 			btn
-				.setButtonText('Valider et importer')
+				.setButtonText('Validate and import')
 				.setCta()
 				.onClick(() => {
 					if (!this.jsonContent.trim()) {

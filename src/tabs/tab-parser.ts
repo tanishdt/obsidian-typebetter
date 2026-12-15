@@ -36,7 +36,7 @@ export function isTabSubheaderLine(
 	}
 	const pipeTitle = (match[1] ?? '').trim();
 	const spaceTitle = (match[2] ?? '').trim();
-	const title = spaceTitle || pipeTitle || 'Onglet';
+	const title = spaceTitle || pipeTitle || 'Tab';
 	return { isTab: true, title };
 }
 
@@ -49,7 +49,7 @@ export function sanitizeTabTitle(title: string): string {
 		.replace(/[\r\n]+/g, ' ')
 		.replace(/[ \t]+/g, ' ')
 		.trim();
-	return sanitized || 'Onglet';
+	return sanitized || 'Tab';
 }
 
 /**
@@ -129,8 +129,8 @@ export function parseTabsMarkdown(rawMarkdown: string): ParsedTabsData {
 		return {
 			rawMarkdown,
 			tabs: [
-				{ title: 'Onglet 1', text: '', map: [] },
-				{ title: 'Onglet 2', text: '', map: [] },
+				{ title: 'Tab 1', text: '', map: [] },
+				{ title: 'Tab 2', text: '', map: [] },
 			],
 		};
 	}
@@ -154,8 +154,8 @@ export function serializeTabsMarkdown(
 	tabs: { title: string; text?: string }[],
 ): string {
 	const safeTabs = tabs.length > 0 ? tabs : [
-		{ title: 'Onglet 1', text: '' },
-		{ title: 'Onglet 2', text: '' },
+		{ title: 'Tab 1', text: '' },
+		{ title: 'Tab 2', text: '' },
 	];
 
 	const lines: string[] = ['> [!tabs]', '>'];
@@ -192,7 +192,7 @@ export function addTab(
 	newTitle?: string,
 ): { title: string; text: string }[] {
 	const nextNum = tabs.length + 1;
-	const title = newTitle?.trim() || `Onglet ${nextNum}`;
+	const title = newTitle?.trim() || `Tab ${nextNum}`;
 	return [
 		...tabs.map((t) => ({ title: t.title, text: t.text ?? '' })),
 		{ title: sanitizeTabTitle(title), text: '' },

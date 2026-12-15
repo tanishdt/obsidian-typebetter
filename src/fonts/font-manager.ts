@@ -123,7 +123,7 @@ export async function validateFontFaceBuffer(
 	weight: FontWeight,
 ): Promise<FontValidationResult> {
 	if (!buffer || buffer.byteLength === 0) {
-		return { valid: false, error: 'Le fichier est vide (0 octet).' };
+		return { valid: false, error: 'The file is empty.' };
 	}
 
 	if (typeof FontFace === 'undefined') {
@@ -142,7 +142,7 @@ export async function validateFontFaceBuffer(
 		const msg = err instanceof Error ? err.message : String(err);
 		return {
 			valid: false,
-			error: `Le fichier n'est pas un fichier de police valide ou est corrompu (${msg}).`,
+			error: `The font file is invalid or corrupted (${msg}).`,
 		};
 	}
 }
@@ -260,7 +260,7 @@ export async function loadFontItemIntoDocument(
 	try {
 		const exists = await vault.adapter.exists(fontItem.relativePath);
 		if (!exists) {
-			console.warn(`[TypeBetter] Fichier de police introuvable : ${fontItem.relativePath}. Repli automatique activé.`);
+			console.warn(`[TypeBetter] Font file not found: ${fontItem.relativePath}. Using a fallback font.`);
 			return false;
 		}
 
@@ -302,13 +302,13 @@ export async function loadFontItemIntoDocument(
 				(doc.fonts as unknown as Set<FontFace>).add(fontFace);
 				loadedInAtLeastOne = true;
 			} catch (err) {
-				console.warn(`[TypeBetter] Erreur lors de l’injection de la police « ${fontItem.name} » :`, err);
+				console.warn(`[TypeBetter] Could not apply font ${fontItem.name}:`, err);
 			}
 		}
 
 		return loadedInAtLeastOne;
 	} catch (err) {
-		console.warn(`[TypeBetter] Impossible de charger la police « ${fontItem.name} » :`, err);
+		console.warn(`[TypeBetter] Could not load font ${fontItem.name}:`, err);
 		return false;
 	}
 }

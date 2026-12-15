@@ -293,7 +293,7 @@ export class CustomColorPickerModal extends Modal {
 				.setDesc(`Highlight offset (current: ${this.position}%)`)
 				.addSlider((slider) => {
 					positionSliderEl = slider.sliderEl;
-					slider.sliderEl.setAttribute('aria-label', 'Position verticale du surlignage');
+					slider.sliderEl.setAttribute('aria-label', 'Highlight vertical position');
 					slider
 						.setLimits(0, 85, 5)
 						.setValue(this.position)
@@ -355,7 +355,7 @@ export class CustomColorPickerModal extends Modal {
 		let paletteDetailsContainer: HTMLElement | null = null;
 
 		new Setting(paletteSaveContainer)
-			.setName('Enregistrer dans une palette')
+			.setName('Save to a palette')
 			.setDesc('Optional. Save this color in a palette to reuse it later.')
 			.addToggle((toggle) => {
 				toggle.setValue(this.isSaveToPalette).onChange((val) => {
@@ -371,7 +371,7 @@ export class CustomColorPickerModal extends Modal {
 		});
 
 		new Setting(paletteDetailsContainer)
-			.setName('Nom dans la palette')
+			.setName('Name in palette')
 			.addText((text) => {
 				text.setPlaceholder('Ex : Bleu nuit').onChange((val) => {
 					this.customColorName = val.trim();
@@ -392,7 +392,7 @@ export class CustomColorPickerModal extends Modal {
 				});
 			});
 
-		// 6. Action buttons (Annuler & Appliquer)
+		// 6. Action buttons (Cancel & Appliquer)
 		new Setting(contentEl)
 			.addButton((btn) => {
 				btn.setButtonText('Cancel').onClick(() => {

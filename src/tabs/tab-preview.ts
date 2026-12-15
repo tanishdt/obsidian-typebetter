@@ -65,7 +65,7 @@ export function harmonizeTabsPreview(
 			if (meta && meta.trim().length > 0) {
 				return sanitizeTabTitle(meta);
 			}
-			return `Onglet ${idx + 1}`;
+			return `Tab ${idx + 1}`;
 		});
 
 		// Hide default callout title of the container (> [!tabs])

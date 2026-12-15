@@ -37,12 +37,12 @@ function showNoticeWithSettingsLink(plugin: InkwellPlugin, message: string): voi
 
 const MESSAGES = {
 	'inkwell-off':
-		'Le menu d’insertion d’TypeBetter est désactivé dans ses réglages : aucun « / » n’a été inséré.',
+		'TypeBetter’s insert menu is off in settings. No slash was inserted.',
 	'native-reenabled':
-		'Les « Commandes slash » d’Obsidian ont été réactivées : le menu slash d’TypeBetter a été désactivé pour éviter deux menus simultanés. Vous pouvez le réactiver dans les réglages d’TypeBetter.',
+		'Obsidian’s Slash commands are on again, so TypeBetter turned off its own slash menu. You can turn it back on in TypeBetter settings.',
 	conflict:
-		'Les « Commandes slash » d’Obsidian sont actives : le menu slash d’TypeBetter ne s’ouvre pas pour éviter deux menus simultanés. Choisissez le menu souhaité dans les réglages d’TypeBetter.',
-	unknown: `L’état des « Commandes slash » d’Obsidian ne peut pas être détecté : le menu slash d’TypeBetter ne s’ouvre pas. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
+		'Obsidian’s Slash commands are on. Choose which slash menu to use in TypeBetter settings.',
+	unknown: `TypeBetter could not check Obsidian’s Slash commands setting, so its slash menu did not open. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 } as const;
 
 /**
@@ -90,7 +90,7 @@ export function checkSlashMenuOpening(
 
 	// 'conflict' or 'unknown': refuse to open, settings unchanged.
 	if (source === 'plus-button') {
-		showNoticeWithSettingsLink(plugin, `${MESSAGES[decision]} Aucun « / » n’a été inséré.`);
+		showNoticeWithSettingsLink(plugin, `${MESSAGES[decision]} No slash was inserted.`);
 		return false;
 	}
 
@@ -138,7 +138,7 @@ export async function requestInkwellSlashMenu(
 		if (!result.ok) {
 			return {
 				enabled: false,
-				message: `${result.message} Le menu slash d’TypeBetter reste désactivé. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
+				message: `${result.message} The TypeBetter slash menu is still off. ${NATIVE_SLASH_MANUAL_PROCEDURE}`,
 			};
 		}
 		message = 'Obsidian Slash commands is off; the TypeBetter slash menu is on.';

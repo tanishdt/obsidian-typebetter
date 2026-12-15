@@ -50,7 +50,7 @@ export function renderPaletteSelector(
 	list.setAttribute('aria-labelledby', labelEl.id);
 
 	if (options.palettes.length === 0) {
-		list.createDiv({ cls: 'inkwell-palette-selector-empty', text: 'Aucune palette disponible.' });
+		list.createDiv({ cls: 'inkwell-palette-selector-empty', text: 'No palettes available.' });
 		return;
 	}
 
@@ -102,7 +102,7 @@ export function renderPaletteSelector(
 		}
 		item.setAttribute(
 			'aria-label',
-			`${palette.name}, ${palette.colors.length} couleur${palette.colors.length > 1 ? 's' : ''}`,
+			`${palette.name}, ${palette.colors.length} color${palette.colors.length !== 1 ? 's' : ''}`,
 		);
 		item.addEventListener('click', () => select(index, true));
 		item.addEventListener('keydown', (e) => {

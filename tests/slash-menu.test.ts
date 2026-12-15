@@ -263,7 +263,7 @@ void test('slash menu toc helper: table of contents generation', () => {
 
 	// Empty headings
 	const emptyToc = buildTableOfContentsMarkdown([]);
-	assert.ok(emptyToc.includes('aucun titre détecté'));
+	assert.ok(emptyToc.includes('no headings found'));
 
 	// Flat headings
 	const flatHeadings = [

@@ -26,7 +26,7 @@ export class NativeSlashChoiceModal extends Modal {
 		contentEl.empty();
 
 		if (this.mode === 'disable-native') {
-			contentEl.createEl('h3', { text: 'Utiliser le menu slash d’TypeBetter ?' });
+			contentEl.createEl('h3', { text: 'Use the TypeBetter slash menu?' });
 			contentEl.createEl('p', {
 				text:
 					'Obsidian Slash commands is on. TypeBetter can turn it off for this vault so only one slash menu opens.',

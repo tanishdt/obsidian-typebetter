@@ -172,7 +172,7 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(w.enabled, true, 'native module never disabled without confirmation');
 		assert.equal(w.disableCalls, 0);
 		assert.equal(Notice.shown.length, 1, 'single notice');
-		assert.ok(noticeTexts()[0]?.includes('Choisissez le menu souhaité'));
+		assert.ok(noticeTexts()[0]?.includes('Choose which slash menu'));
 		assert.ok(noticeTexts()[0]?.includes('Settings → TypeBetter'));
 		assert.equal(p.settings.slashConflictNoticeShown, true, 'notice remembered');
 	});
@@ -182,7 +182,7 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(checkSlashMenuOpening(asPlugin(p), 'plus-button'), false);
 		assert.equal(checkSlashMenuOpening(asPlugin(p), 'plus-button'), false);
 		assert.equal(Notice.shown.length, 2);
-		assert.ok(noticeTexts().every((t) => t.includes('Aucun « / » n’a été inséré')));
+		assert.ok(noticeTexts().every((t) => t.includes('No slash was inserted')));
 		assert.equal(p.settings.slashMenuEnabled, true);
 	});
 
@@ -203,7 +203,7 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(p.saves, 1);
 		assert.equal(w.enabled, true, 'native untouched');
 		assert.equal(Notice.shown.length, 1);
-		assert.ok(noticeTexts()[0]?.includes('ont été réactivées'));
+		assert.ok(noticeTexts()[0]?.includes('are on again'));
 
 		// Next attempts: Inkwell menu is simply off, no new notice, no further writes.
 		assert.equal(checkSlashMenuOpening(asPlugin(p), 'typing'), false);
@@ -216,8 +216,8 @@ void describe('slash exclusivity: opening checkpoint', () => {
 		assert.equal(checkSlashMenuOpening(asPlugin(p), 'typing'), false);
 		assert.equal(checkSlashMenuOpening(asPlugin(p), 'typing'), false);
 		assert.equal(Notice.shown.length, 1);
-		assert.ok(noticeTexts()[0]?.includes('ne peut pas être détecté'));
-		assert.ok(noticeTexts()[0]?.includes('Commandes slash'));
+		assert.ok(noticeTexts()[0]?.includes('could not check'));
+		assert.ok(noticeTexts()[0]?.includes('Slash commands'));
 		assert.equal(p.saves, 0);
 
 		const confirmed = fakePlugin({}, { nativeSlashManuallyConfirmed: true });
