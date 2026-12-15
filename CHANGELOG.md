@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.3
+
+- Keep the saved Canvas font size for headings and prose in editing and preview, even when the same card contains SketchGraph, MathPad, or Note Divider content. Embedded blocks keep their own typography and layout.
+
 ## 2.5.2
 
 - Use Ctrl/Cmd+A while editing a Canvas text card to select and format all of its prose. The Canvas text-size control now adapts to the selection, and Bold, Italic, Underline, and Strikethrough work across lines. Code, links, formulas, and embedded blocks are protected.
