@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.5.5
+
+- Apply text styling to a partial selection across several lines in a note or Canvas text card. Keep Markdown list markers and protected code, formulas, links and embeds intact. Undo restores the formatting change in one step.
+
 ## 2.5.4
 
 - Eight vivid marker colors, including electric yellow, with automatic dark ink on solid highlights and a slightly rounded marker edge. Explicit text colors, custom palettes, and old highlights remain unchanged.

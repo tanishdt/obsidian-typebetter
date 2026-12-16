@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import { applyCanvasCardFormat } from './canvas-card-format';
 import type { EditorView } from '@codemirror/view';
 import { readTypingStyle, setTypingStyle } from '../editor/typing-style';
@@ -31,6 +32,7 @@ export function toggleSelectionFormat(
 		return applyCanvasCardFormat(editor, captured.wholeCanvasText, { type: `toggle-${format}` });
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: `toggle-${format}` });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;

@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, Notice } from 'obsidian';
 import type InkwellPlugin from '../main';
@@ -39,6 +40,7 @@ export function applyHighlightToCapturedRange(
 		return false;
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'set-highlight', highlight, appearance });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -135,6 +137,7 @@ export function removeHighlightAppearanceFromCapturedRange(
 		return false;
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'remove-highlight-appearance' });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -185,6 +188,7 @@ export function setSelectionHighlight(
 	}
 
 	// For removal (highlight === null)
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'remove-highlight' });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -229,7 +233,7 @@ export function chooseAndApplyHighlight(
 		return;
 	}
 
-	if (captured.lineNo !== captured.targetToLine) {
+	if (!captured.multiLine && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return;
 	}

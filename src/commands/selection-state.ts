@@ -1,4 +1,5 @@
 import { wholeCanvasSelection } from './canvas-card-format';
+import type { MultiLineRange } from './multi-line-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, EditorPosition } from 'obsidian';
 import { EmbedSelectionTracker } from '../editor/embed-selection';
@@ -43,6 +44,7 @@ export interface CapturedEditorSelection {
 	toCh: number;
 	hasSelection: boolean;
 	wholeCanvasText?: string;
+	multiLine?: MultiLineRange;
 }
 
 export function captureSelectionState(
@@ -57,15 +59,24 @@ export function captureSelectionState(
 	const lineText = editor.getLine(from.line);
 
 	const wholeCanvasText = hasSelection ? wholeCanvasSelection(editor) : undefined;
+	const cm = (editor as Editor & { cm?: EditorView }).cm;
+	const actual = cm?.state.selection;
+	// Widget-only selections and multiple carets do not map to a single editable Markdown range.
+	const multiLine = from.line !== to.line && wholeCanvasText === undefined
+		&& (!cm || (actual?.ranges.length === 1 && !tracker.getSelection(cm))) ? {
+			text: editor.getValue(), from, to,
+			backward: actual ? actual.main.anchor > actual.main.head : false,
+		} : undefined;
 	return {
 		editor,
 		wholeCanvasText,
+		multiLine,
 		filePath,
 		lineNo: from.line,
 		targetToLine: to.line,
 		lineText,
-		fromCh: Math.min(from.ch, to.ch),
-		toCh: Math.max(from.ch, to.ch),
+		fromCh: from.ch,
+		toCh: to.ch,
 		hasSelection,
 	};
 }

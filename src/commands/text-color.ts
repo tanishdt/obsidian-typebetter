@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, Notice } from 'obsidian';
 import type InkwellPlugin from '../main';
@@ -40,6 +41,7 @@ export function applyColorToCapturedRange(
 		return false;
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'set-color', color });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -124,6 +126,7 @@ export function setSelectionColor(
 	}
 
 	// For removal (color === null)
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'remove-color' });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -168,7 +171,7 @@ export function chooseAndApplyColor(
 		return;
 	}
 
-	if (captured.lineNo !== captured.targetToLine) {
+	if (!captured.multiLine && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return;
 	}

@@ -1,12 +1,14 @@
 # TypeBetter
 
+Drag-select across lines in an editable note or Canvas card to apply inline formatting to the selected text. Code, equations, and other protected Markdown are skipped.
+
 **Style your text in Obsidian without seeing the markup.**
 
 TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente89-lab/obsidian-inkwell), maintained by [Tanish Vijay](https://tanish.digital/). It builds on Inkwell 2.0.0 with its own name, plugin ID, and editing toolbars.
 
 ## Latest release
 
-[2.5.0](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.0)
+[2.5.5](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.5)
 
 TypeBetter fixes Enter at the edge of styled text, can hide duplicate floating formatting bars, use the standard formatting shortcuts in editable notes and Canvas cards, and keep formatting active as you type. Plugin menus, settings, and messages are in English.
 

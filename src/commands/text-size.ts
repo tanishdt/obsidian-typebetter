@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import { applyCanvasCardFormat } from './canvas-card-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, Notice } from 'obsidian';
@@ -43,6 +44,7 @@ export function applySizeToCapturedRange(
 		return false;
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, size === null ? { type: 'remove-size' } : { type: 'set-size', size });
 	if (captured.wholeCanvasText === undefined && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -145,7 +147,7 @@ export function chooseAndApplySize(
 		return;
 	}
 
-	if (captured.wholeCanvasText === undefined && captured.lineNo !== captured.targetToLine) {
+	if (captured.wholeCanvasText === undefined && !captured.multiLine && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return;
 	}

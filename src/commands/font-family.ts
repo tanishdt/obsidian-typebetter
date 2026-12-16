@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import type { EditorView } from '@codemirror/view';
 import { Editor, Notice } from 'obsidian';
 import type InkwellPlugin from '../main';
@@ -37,6 +38,7 @@ export function applyFontFamilyToCapturedRange(
 		return false;
 	}
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, fontFamily === null ? { type: 'remove-font-family' } : { type: 'set-font-family', fontFamily });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;
@@ -142,7 +144,7 @@ export function chooseAndApplyFontFamily(
 		return;
 	}
 
-	if (captured.lineNo !== captured.targetToLine) {
+	if (!captured.multiLine && captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return;
 	}

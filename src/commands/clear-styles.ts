@@ -1,3 +1,4 @@
+import { applyMultiLineFormat } from './multi-line-format';
 import { Editor, Notice } from 'obsidian';
 import { EmbedSelectionTracker } from '../editor/embed-selection';
 import { transformLine } from '../format/color-spans';
@@ -17,6 +18,7 @@ export function clearInkwellFormatting(
 ): boolean {
 	const captured = captureSelectionState(editor, tracker, filePath);
 
+	if (captured.multiLine) return applyMultiLineFormat(editor, captured.multiLine, { type: 'clear-all' });
 	if (captured.lineNo !== captured.targetToLine) {
 		new Notice('Selections over several lines are not supported yet.');
 		return false;

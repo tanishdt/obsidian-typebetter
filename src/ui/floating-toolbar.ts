@@ -1,3 +1,4 @@
+import { applyMultiLineFormat, multiLineFormatting, multiLineSegments } from '../commands/multi-line-format';
 import { isVividMarker, VIVID_MARKER_INK } from '../format/vivid-marker';
 import { applyCanvasCardFormat, canvasFormattingState } from '../commands/canvas-card-format';
 import { SelectionToolbarCompat } from './selection-toolbar-compat';
@@ -61,7 +62,7 @@ import { isFormattingSpan } from '../editor/tag-navigation/simple-spans';
 
 export type SelectionSupportStatus =
 	| { type: 'valid'; captured: CapturedEditorSelection }
-	| { type: 'disabled'; reason: 'link' | 'unmarked_span'; explanation: string; captured: CapturedEditorSelection }
+	| { type: 'disabled'; reason: 'link' | 'unmarked_span' | 'protected'; explanation: string; captured: CapturedEditorSelection }
 	| { type: 'hidden' };
 
 export class FloatingToolbarManager {
@@ -564,8 +565,10 @@ export class FloatingToolbarManager {
 
 		if (!captured.hasSelection && !this.pinnedView) return { type: 'hidden' };
 
-		// Only editing a whole Canvas card opts into safe multiline formatting.
 		if (captured.wholeCanvasText !== undefined) return { type: 'valid', captured };
+		if (captured.multiLine) return multiLineFormatting(captured.multiLine).hasProse
+			? { type: 'valid', captured }
+			: { type: 'disabled', reason: 'protected', explanation: 'Select text outside code, equations or protected Markdown.', captured };
 		if (captured.lineNo !== captured.targetToLine) return { type: 'hidden' };
 
 		// Check links
@@ -633,15 +636,17 @@ export class FloatingToolbarManager {
 			const whole = validation.captured.wholeCanvasText;
 			const allowed = [this.sizeButton, ...Object.values(this.formatButtons)];
 			this.buttons.forEach((btn) => {
-				const disabled = whole !== undefined && !allowed.includes(btn);
+				const title = btn.dataset.defaultTitle ?? '';
+				const disabled = (whole !== undefined && !allowed.includes(btn))
+					|| (!!validation.captured.multiLine && title === 'Edit styled text');
 				btn.disabled = disabled;
 				btn.classList.toggle('is-disabled', disabled);
-				const title = btn.dataset.defaultTitle ?? '';
 				btn.setAttribute('aria-label', title);
 				setTooltip(btn, disabled ? 'Select a smaller passage to use this option' : title);
 			});
 
-			const fmt = whole !== undefined ? canvasFormattingState(whole) : analyzeSelectionFormatting(
+			const fmt = whole !== undefined ? canvasFormattingState(whole) : validation.captured.multiLine
+				? multiLineFormatting(validation.captured.multiLine).state : analyzeSelectionFormatting(
 				validation.captured.lineText,
 				validation.captured.fromCh,
 				validation.captured.toCh,
@@ -850,7 +855,7 @@ export class FloatingToolbarManager {
 		});
 
 		// Heading levels edit block structure, not the whole-card range.
-		if (this.capturedSelection?.wholeCanvasText === undefined) {
+		if (this.capturedSelection?.wholeCanvasText === undefined && !this.capturedSelection?.multiLine) {
 			const headingHeader = doc.createElement('div');
 			headingHeader.className = 'inkwell-popover-group-label';
 			headingHeader.setText('Markdown headings');
@@ -899,7 +904,9 @@ export class FloatingToolbarManager {
 
 		// Determine current selection sizes
 		const sizes = new Set<string>();
-		if (this.capturedSelection && this.capturedSelection.wholeCanvasText === undefined) {
+		if (this.capturedSelection?.multiLine) {
+			for (const seg of multiLineSegments(this.capturedSelection.multiLine)) sizes.add(seg.fontSize ?? 'default');
+		} else if (this.capturedSelection && this.capturedSelection.wholeCanvasText === undefined) {
 			const parsed = parseLine(this.capturedSelection.lineText);
 			const minSel = Math.min(this.capturedSelection.fromCh, this.capturedSelection.toCh);
 			const maxSel = Math.max(this.capturedSelection.fromCh, this.capturedSelection.toCh);
@@ -1146,7 +1153,9 @@ export class FloatingToolbarManager {
 
 		// Determine current selection font families
 		const fonts = new Set<string | null>();
-		if (this.capturedSelection) {
+		if (this.capturedSelection?.multiLine) {
+			for (const seg of multiLineSegments(this.capturedSelection.multiLine)) fonts.add(seg.fontFamily);
+		} else if (this.capturedSelection) {
 			const parsed = parseLine(this.capturedSelection.lineText);
 			const minSel = Math.min(this.capturedSelection.fromCh, this.capturedSelection.toCh);
 			const maxSel = Math.max(this.capturedSelection.fromCh, this.capturedSelection.toCh);
@@ -1334,6 +1343,11 @@ export class FloatingToolbarManager {
 		if (typing && this.applyTypingPatch({ [format]: !readTypingStyle(typing)[format] })) return;
 		if (!this.validateBeforeEdit() || !this.currentEditor || !this.capturedSelection) return;
 		const editor = this.currentEditor;
+		const multiline = this.capturedSelection.multiLine;
+		if (multiline) {
+			if (applyMultiLineFormat(editor, multiline, { type: `toggle-${format}` })) this.afterEditSuccess(editor);
+			return;
+		}
 		const whole = this.capturedSelection.wholeCanvasText;
 		if (whole !== undefined) {
 			if (applyCanvasCardFormat(editor, whole, { type: `toggle-${format}` })) this.afterEditSuccess(editor);
@@ -1386,7 +1400,8 @@ export class FloatingToolbarManager {
 		const parsed = parseLine(this.capturedSelection.lineText);
 		const minSel = Math.min(this.capturedSelection.fromCh, this.capturedSelection.toCh);
 		const maxSel = Math.max(this.capturedSelection.fromCh, this.capturedSelection.toCh);
-		const overlapping = parsed.filter((s) => s.rawStart < maxSel && s.rawEnd > minSel);
+		const overlapping = this.capturedSelection.multiLine ? multiLineSegments(this.capturedSelection.multiLine)
+			: parsed.filter((s) => s.rawStart < maxSel && s.rawEnd > minSel);
 
 		const colors = new Set<string>();
 		const highlights = new Set<string>();
@@ -1980,7 +1995,7 @@ export class FloatingToolbarManager {
 				editor.focus();
 				editor.setSelection(
 					{ line: captured.lineNo, ch: captured.fromCh },
-					{ line: captured.lineNo, ch: captured.toCh },
+					{ line: captured.targetToLine, ch: captured.toCh },
 				);
 				this.update();
 			},
@@ -2061,8 +2076,8 @@ export class FloatingToolbarManager {
 	 */
 	private afterEditSuccess(editor: Editor): void {
 		const updated = captureSelectionState(editor, this.tracker, this.currentFilePath);
-		if (updated.hasSelection && (updated.wholeCanvasText !== undefined || updated.lineNo === updated.targetToLine)) {
-			if (updated.wholeCanvasText !== undefined) editor.focus();
+		if (updated.hasSelection && (updated.wholeCanvasText !== undefined || updated.multiLine || updated.lineNo === updated.targetToLine)) {
+			if (updated.wholeCanvasText !== undefined || updated.multiLine) editor.focus();
 			this.capturedSelection = updated;
 			this.currentEditor = editor;
 			this.currentFilePath = updated.filePath;

@@ -1,6 +1,6 @@
 {
 	"name": "typebetter",
-	"version": "2.5.4",
+	"version": "2.5.5",
 	"description": "TypeBetter: Visual inline formatting for Obsidian",
 	"main": "main.js",
 	"type": "module",

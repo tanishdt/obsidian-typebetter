@@ -9,7 +9,7 @@ const formats = ['bold', 'italic', 'underline', 'strikethrough'] as const;
 type TextLine = { index: number; line: string; from: number; to: number };
 
 /** Treat code, display math, links, embeds and unmanaged markup as protected. */
-function proseLines(text: string): TextLine[] {
+export function proseLines(text: string, first = 0, last = Infinity): TextLine[] {
 	const lines = text.split('\n');
 	const prose: TextLine[] = [];
 	let fence: { sign: string; count: number } | undefined;
@@ -20,10 +20,13 @@ function proseLines(text: string): TextLine[] {
 	const frontmatterEnd = lines[0]?.trim() === '---' ? lines.findIndex((line, i) => i > 0 && /^(?:---|\.\.\.)$/.test(line.trim())) : -1;
 	const tableDivider = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*\|/.test(line);
 	for (const [index, line] of lines.entries()) {
+		if (index > last) break;
 		if (index <= frontmatterEnd) continue;
 		const quote = /^(?:\s*>[ \t]?)+/.exec(line)?.[0].length ?? 0;
 		const body = line.slice(quote);
-		const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(body);
+		const listPrefix = /^ {0,3}(?:[-+*]|\d+[.)])[ \t]+(?:\[[ xX]\][ \t]+)?/.exec(body)?.[0].length ?? 0;
+		const block = body.slice(listPrefix);
+		const marker = /^\s*(`{3,}|~{3,})(.*)$/.exec(block);
 		if (fence) {
 			if (marker && marker[1]?.[0] === fence.sign && marker[1].length >= fence.count && !marker[2]?.trim()) fence = undefined;
 			continue;
@@ -32,9 +35,9 @@ function proseLines(text: string): TextLine[] {
 			fence = { sign: marker[1][0], count: marker[1].length };
 			continue;
 		}
-		const dollar = /^\s*\$\$/.test(body);
+		const dollar = /^\s*\$\$/.test(block);
 		if (math || dollar) {
-			if (dollar && (math || !body.trim().slice(2).includes('$$'))) math = !math;
+			if (dollar && (math || !block.trim().slice(2).includes('$$'))) math = !math;
 			continue;
 		}
 		if (comment || body.includes('<!--')) {
@@ -45,7 +48,7 @@ function proseLines(text: string): TextLine[] {
 			if (body.toLowerCase().includes('</' + html + '>')) html = undefined;
 			continue;
 		}
-		const open = /^\s*<(div|details|section|figure|pre|table|ul|ol|blockquote)\b/i.exec(body)?.[1]?.toLowerCase();
+		const open = /^\s*<(div|details|section|figure|pre|table|ul|ol|blockquote)\b/i.exec(block)?.[1]?.toLowerCase();
 		if (open) {
 			if (!body.toLowerCase().includes('</' + open + '>')) html = open;
 			continue;
@@ -53,7 +56,7 @@ function proseLines(text: string): TextLine[] {
 		if (lines[index + 1] && tableDivider(lines[index + 1] ?? '')) { table = true; continue; }
 		if (table && body.includes('|')) continue;
 		table = false;
-		if (!body.trim() || /^ {4}|^\t/.test(body) || /^\s*(?:[-*_]\s*){3,}$/.test(body)
+		if (index < first || !body.trim() || /^ {4}|^\t/.test(body) || /^\s*(?:[-*_]\s*){3,}$/.test(body)
 			|| /^\s*=+\s*$/.test(body) || /^\s*\[.+?\]:/.test(body)
 			|| /^\s*\[![^\]]+\]/.test(body) || /\x60|\$(?!\s)[^$\n]+\$|\[\[|\]\(|https?:\/\/|%%/.test(body)) continue;
 
@@ -61,7 +64,7 @@ function proseLines(text: string): TextLine[] {
 			|| /^<span\b[^>]*\bdata-inkwell\s*=\s*["']1["'][^>]*>$/i.test(tag);
 		if (Array.from(body.matchAll(/<\/?[A-Za-z][^>]*>/g)).some(m => !isManagedTag(m[0]))) continue;
 		if (parseLine(body).some(segment => segment.isUnmarked)) continue;
-		const prefix = getLinePrefixLength(body) || /^\s*\d+\)\s+/.exec(body)?.[0].length || 0;
+		const prefix = Math.max(listPrefix, getLinePrefixLength(body)) || /^\s*\d+\)\s+/.exec(body)?.[0].length || 0;
 		const from = quote + prefix;
 		const to = line.trimEnd().length;
 		if (from < to) prose.push({ index, line, from, to });
