@@ -1,3 +1,4 @@
+import { splitAlignmentMarker } from '../format/alignment-marker';
 import { wholeCanvasSelection } from './canvas-card-format';
 import type { MultiLineRange } from './multi-line-format';
 import type { EditorView } from '@codemirror/view';
@@ -43,6 +44,7 @@ export interface CapturedEditorSelection {
 	fromCh: number;
 	toCh: number;
 	hasSelection: boolean;
+	widgetSelection?: boolean;
 	wholeCanvasText?: string;
 	multiLine?: MultiLineRange;
 }
@@ -57,6 +59,7 @@ export function captureSelectionState(
 	const to = normalizeEnd(editor, from, target.to);
 	const hasSelection = from.line !== to.line || from.ch !== to.ch;
 	const lineText = editor.getLine(from.line);
+	const { marker: alignment } = splitAlignmentMarker(lineText);
 
 	const wholeCanvasText = hasSelection ? wholeCanvasSelection(editor) : undefined;
 	const cm = (editor as Editor & { cm?: EditorView }).cm;
@@ -69,13 +72,14 @@ export function captureSelectionState(
 		} : undefined;
 	return {
 		editor,
+		widgetSelection: !!(cm && tracker.getSelection(cm)),
 		wholeCanvasText,
 		multiLine,
 		filePath,
 		lineNo: from.line,
 		targetToLine: to.line,
 		lineText,
-		fromCh: from.ch,
+		fromCh: from.line === to.line && to.ch > alignment.length ? Math.max(from.ch, alignment.length) : from.ch,
 		toCh: to.ch,
 		hasSelection,
 	};

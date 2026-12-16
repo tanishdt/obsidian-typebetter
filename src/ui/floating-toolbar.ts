@@ -1,3 +1,4 @@
+import { applyParagraphAlignment, canAlignParagraphSelection } from '../commands/paragraph-alignment';
 import { applyMultiLineFormat, multiLineFormatting, multiLineSegments } from '../commands/multi-line-format';
 import { isVividMarker, VIVID_MARKER_INK } from '../format/vivid-marker';
 import { applyCanvasCardFormat, canvasFormattingState } from '../commands/canvas-card-format';
@@ -70,7 +71,7 @@ export class FloatingToolbarManager {
 	private tracker: EmbedSelectionTracker;
 	private toolbarEl: HTMLElement | null = null;
 	private popoverEl: HTMLElement | null = null;
-	private activePopover: 'color' | 'highlight' | 'size' | 'font' | 'cleanup' | null = null;
+	private activePopover: 'color' | 'highlight' | 'size' | 'font' | 'cleanup' | 'alignment' | null = null;
 	private activePaletteTab: 'palette' | 'favorites' | 'recents' = 'palette';
 
 	private capturedSelection: CapturedEditorSelection | null = null;
@@ -84,6 +85,7 @@ export class FloatingToolbarManager {
 	private isMouseDown = false;
 	private buttons: HTMLButtonElement[] = [];
 	private sizeButton?: HTMLButtonElement;
+	private alignmentButton?: HTMLButtonElement;
 	private formatButtons: Partial<Record<FormatType, HTMLButtonElement>> = {};
 	private focusedButtonIndex = 0;
 	private isDestroyed = false;
@@ -264,6 +266,12 @@ export class FloatingToolbarManager {
 			grpCleanup,
 		);
 
+		this.alignmentButton = this.createButton(
+			'lucide-align-center', 'Alignment', () => this.togglePopover('alignment'), grpStyles,
+		);
+		this.alignmentButton.setAttribute('aria-haspopup', 'menu');
+		this.alignmentButton.setAttribute('aria-expanded', 'false');
+
 		this.buttons = [
 			btnBold,
 			btnItalic,
@@ -276,6 +284,7 @@ export class FloatingToolbarManager {
 			btnEditText,
 			btnCleanupMenu,
 			btnClearAll,
+			this.alignmentButton,
 		];
 
 		this.updateRovingTabIndex(0);
@@ -637,12 +646,13 @@ export class FloatingToolbarManager {
 			const allowed = [this.sizeButton, ...Object.values(this.formatButtons)];
 			this.buttons.forEach((btn) => {
 				const title = btn.dataset.defaultTitle ?? '';
-				const disabled = (whole !== undefined && !allowed.includes(btn))
-					|| (!!validation.captured.multiLine && title === 'Edit styled text');
+				const disabled = btn === this.alignmentButton ? !canAlignParagraphSelection(validation.captured)
+					: (whole !== undefined && !allowed.includes(btn))
+						|| (!!validation.captured.multiLine && title === 'Edit styled text');
 				btn.disabled = disabled;
 				btn.classList.toggle('is-disabled', disabled);
 				btn.setAttribute('aria-label', title);
-				setTooltip(btn, disabled ? 'Select a smaller passage to use this option' : title);
+				setTooltip(btn, disabled ? (btn === this.alignmentButton ? 'Select part of a plain Markdown paragraph' : 'Select a smaller passage to use this option') : title);
 			});
 
 			const fmt = whole !== undefined ? canvasFormattingState(whole) : validation.captured.multiLine
@@ -733,7 +743,7 @@ export class FloatingToolbarManager {
 		}
 	}
 
-	private getAnchorIndex(type: 'color' | 'highlight' | 'size' | 'font' | 'cleanup'): number {
+	private getAnchorIndex(type: 'color' | 'highlight' | 'size' | 'font' | 'cleanup' | 'alignment'): number {
 		switch (type) {
 			case 'color':
 				return 4;
@@ -745,10 +755,12 @@ export class FloatingToolbarManager {
 				return 7;
 			case 'cleanup':
 				return 9;
+			case 'alignment':
+				return this.alignmentButton ? this.buttons.indexOf(this.alignmentButton) : -1;
 		}
 	}
 
-	private togglePopover(type: 'color' | 'highlight' | 'size' | 'font' | 'cleanup'): void {
+	private togglePopover(type: 'color' | 'highlight' | 'size' | 'font' | 'cleanup' | 'alignment'): void {
 		if (this.activePopover === type) {
 			this.closePopover();
 			return;
@@ -759,9 +771,70 @@ export class FloatingToolbarManager {
 			this.openFontPopover();
 		} else if (type === 'cleanup') {
 			this.openCleanupPopover();
+		} else if (type === 'alignment') {
+			this.openAlignmentPopover();
 		} else {
 			this.openPopover(type);
 		}
+	}
+
+	private openAlignmentPopover(): void {
+		const captured = this.capturedSelection;
+		const editor = this.currentEditor;
+		if (!captured || !editor || !canAlignParagraphSelection(captured) || !this.toolbarEl) return;
+		const source = editor.getValue();
+		const anchor = editor.getCursor('anchor');
+		const head = editor.getCursor('head');
+		this.closePopover();
+		this.activePopover = 'alignment';
+		this.alignmentButton?.setAttribute('aria-expanded', 'true');
+		const doc = this.toolbarEl.ownerDocument;
+		const popover = doc.createElement('div');
+		this.popoverEl = popover;
+		popover.className = 'inkwell-toolbar-popover inkwell-cleanup-popover';
+		popover.setAttribute('role', 'menu');
+		popover.setAttribute('aria-label', 'Paragraph alignment');
+		popover.addEventListener('mousedown', event => event.preventDefault());
+		popover.addEventListener('keydown', event => this.handlePopoverKeyDown(event));
+		const options = [
+			['left','Left','lucide-align-left'],
+			['center','Center','lucide-align-center'],
+			['right','Right','lucide-align-right'],
+			['justify','Justify','lucide-align-justify'],
+			[null,'Reset alignment','lucide-rotate-ccw'],
+		] as const;
+		for (const [alignment, label, icon] of options) {
+			const button = doc.createElement('button');
+			button.type = 'button';
+			button.className = 'inkwell-cleanup-item-btn';
+			button.setAttribute('role','menuitem');
+			button.tabIndex = alignment === 'left' ? 0 : -1;
+			const graphic = doc.createElement('span');
+			graphic.className = 'inkwell-cleanup-item-icon';
+			graphic.setAttribute('aria-hidden','true');
+			setIcon(graphic, icon);
+			button.append(graphic,doc.createTextNode(label));
+			button.addEventListener('click', event => {
+				event.stopPropagation();
+				const samePosition = (a: typeof anchor, b: typeof anchor) => a.line === b.line && a.ch === b.ch;
+				if (!this.validateBeforeEdit() || this.currentEditor !== editor || editor.getValue() !== source
+					|| !samePosition(anchor,editor.getCursor('anchor')) || !samePosition(head,editor.getCursor('head'))) {
+					this.closePopover();
+					return;
+				}
+				const success = applyParagraphAlignment(captured,alignment);
+				this.closePopover();
+				if (success) {
+					editor.focus();
+					this.afterEditSuccess(editor);
+				} else this.alignmentButton?.focus();
+			});
+			popover.append(button);
+		}
+		this.applyThemeClasses();
+		doc.body.appendChild(popover);
+		this.reposition();
+		popover.querySelector('button')?.focus();
 	}
 
 	private openCleanupPopover(): void {
@@ -1814,6 +1887,7 @@ export class FloatingToolbarManager {
 	}
 
 	public closePopover(): void {
+		this.alignmentButton?.setAttribute('aria-expanded', 'false');
 		this.defaultSizeScope = undefined;
 		if (this.popoverEl) {
 			this.popoverEl.remove();
@@ -2150,7 +2224,7 @@ export class FloatingToolbarManager {
 		);
 		if (items.length === 0) return;
 
-		const currentIdx = items.indexOf(activeWindow.document.activeElement as HTMLButtonElement);
+		const currentIdx = items.indexOf(this.popoverEl.ownerDocument.activeElement as HTMLButtonElement);
 
 		if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
 			e.preventDefault();

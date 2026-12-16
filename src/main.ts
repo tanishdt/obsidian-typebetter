@@ -1,3 +1,4 @@
+import { paragraphAlignmentExtension } from './commands/paragraph-alignment';
 import { registerTypeBetterFormatHotkeys } from './editor/format-hotkeys';
 import type { ToolbarSurface } from './editor/toolbar-surface';
 import { DocumentSizeManager } from './ui/document-size';
@@ -69,6 +70,7 @@ export default class InkwellPlugin extends Plugin {
 
 		registerLivePreviewExtension(this);
 		this.registerEditorExtension(typingStyleExtension);
+		this.registerEditorExtension(paragraphAlignmentExtension);
 		this.calloutResizer = new CalloutColumnResizer(this.app);
 		this.registerMarkdownPostProcessor((el, ctx) => {
 			const spans = el.querySelectorAll('span[data-inkwell], span[style*="background-color"]');

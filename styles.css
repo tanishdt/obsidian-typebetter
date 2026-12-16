@@ -4918,3 +4918,14 @@ body.inkwell-page-full-width .workspace-leaf-content[data-type="markdown"] .mark
 
 /* A duplicate text-selection bar, scoped by the active TypeBetter selection. */
 .typebetter-duplicate-selection-toolbar { display: none !important; }
+
+/* TypeBetter paragraph alignment: the empty inline marker preserves Markdown parsing. */
+.cm-content .typebetter-paragraph-align-left,
+p:has(> span[data-typebetter-align="left"]:first-child) { text-align: left; }
+.cm-content .typebetter-paragraph-align-center,
+p:has(> span[data-typebetter-align="center"]:first-child) { text-align: center; }
+.cm-content .typebetter-paragraph-align-right,
+p:has(> span[data-typebetter-align="right"]:first-child) { text-align: right; }
+.cm-content .typebetter-paragraph-align-justify,
+p:has(> span[data-typebetter-align="justify"]:first-child) { text-align: justify; }
+p > span[data-typebetter-align]:empty { display: none; }

@@ -1,3 +1,4 @@
+import { splitAlignmentMarker } from '../format/alignment-marker';
 import { EditorSelection, Transaction } from '@codemirror/state';
 import type { Editor } from 'obsidian';
 import { getLinePrefixLength, parseLine, transformLine, type OperationType } from '../format/color-spans';
@@ -19,7 +20,8 @@ export function proseLines(text: string, first = 0, last = Infinity): TextLine[]
 	let table = false;
 	const frontmatterEnd = lines[0]?.trim() === '---' ? lines.findIndex((line, i) => i > 0 && /^(?:---|\.\.\.)$/.test(line.trim())) : -1;
 	const tableDivider = (line: string) => /^\s*\|?\s*:?-{3,}:?\s*\|/.test(line);
-	for (const [index, line] of lines.entries()) {
+	for (const [index, raw] of lines.entries()) {
+		const { marker: align, body: line } = splitAlignmentMarker(raw);
 		if (index > last) break;
 		if (index <= frontmatterEnd) continue;
 		const quote = /^(?:\s*>[ \t]?)+/.exec(line)?.[0].length ?? 0;
@@ -67,7 +69,7 @@ export function proseLines(text: string, first = 0, last = Infinity): TextLine[]
 		const prefix = Math.max(listPrefix, getLinePrefixLength(body)) || /^\s*\d+\)\s+/.exec(body)?.[0].length || 0;
 		const from = quote + prefix;
 		const to = line.trimEnd().length;
-		if (from < to) prose.push({ index, line, from, to });
+		if (from < to) prose.push({ index, line: raw, from: from + align.length, to: to + align.length });
 	}
 	return prose;
 }

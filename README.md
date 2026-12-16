@@ -8,7 +8,7 @@ TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente8
 
 ## Latest release
 
-[2.5.5](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.5)
+[2.5.6](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.6)
 
 TypeBetter fixes Enter at the edge of styled text, can hide duplicate floating formatting bars, use the standard formatting shortcuts in editable notes and Canvas cards, and keep formatting active as you type. Plugin menus, settings, and messages are in English.
 
@@ -23,6 +23,8 @@ The setting applies only to that file. New unformatted text uses this size as yo
 Open a note for editing and use the **TypeBetter ribbon at the top**. Selecting text in a Markdown note or an editable Canvas text card opens a compact, labeled TypeBetter toolbar near the selection. This also works in Markdown Source mode, where raw note syntax may remain visible. Both are on by default. Turn off **Floating selection toolbar** or **Top formatting toolbar** under **Settings → TypeBetter** without disabling the commands or keyboard shortcuts.
 
 Use either toolbar to stack **bold, italic, underline, strikethrough, text color, highlight, and font size** on the same words. Try recoloring an already-bold word: the bold stays. Click an active **Bold**, **Italic**, **Underline**, or **Strikethrough** button again to remove just that style. To format new text, place the caret without selecting anything, click the styles you want in the note ribbon, then type. The ribbon applies those styles to what you type next, without changing existing words.
+
+**Paragraph alignment:** Select any part of one or more Markdown paragraphs, then choose **Alignment → Left, Center, Right, or Justify**. **Reset alignment** returns touched paragraphs to the theme default. This works in notes and editable Canvas text cards. Alignment skips lists, headings, quotes, and protected Markdown such as code, equations, and links rather than restructuring them.
 
 [See the original Inkwell toolbar](assets/inkwell_toolbar_compact.png).
 
