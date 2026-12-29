@@ -1,3 +1,5 @@
+import { decideSlashOpening, getNativeSlashState } from './slash-menu/native-slash';
+import { getTogglesSlashItems } from './slash-menu/toggles-bridge';
 import { paragraphAlignmentExtension } from './commands/paragraph-alignment';
 import { registerTypeBetterFormatHotkeys } from './editor/format-hotkeys';
 import type { ToolbarSurface } from './editor/toolbar-surface';
@@ -41,6 +43,10 @@ import { registerButtonPostProcessor } from './button/button-preview';
 
 export default class InkwellPlugin extends Plugin {
 	settings!: InkwellSettings;
+	handlesTogglesSlash(): boolean {
+		return !!this.settings && decideSlashOpening(this.settings, getNativeSlashState(this.app)) === 'open'
+			&& getTogglesSlashItems(this.app).length === 7;
+	}
 	readonly formatEditorActions = new Map<string,(surface: ToolbarSurface) => void>();
 	documentSizeManager!: DocumentSizeManager;
 	tracker!: EmbedSelectionTracker;

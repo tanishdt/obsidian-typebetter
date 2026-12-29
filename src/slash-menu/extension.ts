@@ -11,6 +11,7 @@ import {
 import type InkwellPlugin from '../main';
 import { filterSlashItems, getSlashTriggerInfo } from './matcher';
 import { createSlashMenuItems } from './items';
+import { getTogglesSlashItems, mergeTogglesSlashItems } from './toggles-bridge';
 import { SlashMenuView } from './slash-menu-view';
 import { checkSlashMenuOpening } from './slash-gate';
 import type { SlashMenuItem, SlashTriggerInfo } from './types';
@@ -243,7 +244,7 @@ export function createSlashMenuExtension(plugin: InkwellPlugin): Extension {
 
 			currentTrigger = trigger;
 			activeView = view;
-			const filtered = filterSlashItems(allItems, trigger.query);
+			const filtered = filterSlashItems(mergeTogglesSlashItems(allItems, getTogglesSlashItems(plugin.app), trigger.query), trigger.query);
 
 			if (!activeMenuView) {
 				activeMenuView = new SlashMenuView({

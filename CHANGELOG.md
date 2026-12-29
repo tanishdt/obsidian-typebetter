@@ -1,3 +1,6 @@
+## 2.5.7
+- Add optional Toggles for Obsidian slash menu integration for all seven toggle levels. Existing formatting, table behavior and native slash preferences are unchanged.
+
 # Changelog
 
 ## 2.5.5

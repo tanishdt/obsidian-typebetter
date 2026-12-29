@@ -8,7 +8,7 @@ TypeBetter is an independent fork of [Inkwell](https://github.com/martinbixente8
 
 ## Latest release
 
-[2.5.6](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.6)
+[2.5.7](https://github.com/tanishdt/obsidian-typebetter/releases/tag/2.5.7)
 
 TypeBetter fixes Enter at the edge of styled text, can hide duplicate floating formatting bars, use the standard formatting shortcuts in editable notes and Canvas cards, and keep formatting active as you type. Plugin menus, settings, and messages are in English.
 
@@ -61,3 +61,6 @@ npm run build
 ## Credit and license
 
 The original **Inkwell** plugin was created by **westkronos147** and the [Inkwell contributors](https://github.com/martinbixente89-lab/obsidian-inkwell/graphs/contributors). TypeBetter is based on [Inkwell 2.0.0](https://github.com/martinbixente89-lab/obsidian-inkwell/releases/tag/2.0.0). Original credit and the upstream [license](LICENSE) are retained.
+
+### Toggles for Obsidian integration (2.5.7)
+When Toggles for Obsidian 0.1.1 or later is enabled alongside the TypeBetter custom slash menu, type `/toggle` to see Toggle and H1–H6 Toggle. These use the dedicated Toggles plugin’s compatible markup. The original TypeBetter heading and callout actions remain available from their normal searches; no formatting behavior or menu preference is changed.
